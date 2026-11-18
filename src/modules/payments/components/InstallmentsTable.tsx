@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { DollarSign, Pencil, AlertCircle } from "lucide-react";
 import type { PaymentInstallmentItem } from "../types";
+import formatDateBR from "@/utils/format-date";
 
 // ==============================
 // Props
@@ -67,24 +68,6 @@ export default function InstallmentsTable({
             style: "currency",
             currency: "BRL",
         });
-    };
-
-    // ==============================
-    // 🔹 Helper: Formatar data
-    // ==============================
-    const formatDate = (dateString: string | null) => {
-        if (!dateString) return "-";
-        try {
-            const date = new Date(dateString);
-            if (isNaN(date.getTime())) return "-";
-            return date.toLocaleDateString("pt-BR", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-            });
-        } catch {
-            return "-";
-        }
     };
 
     // ==============================
@@ -219,7 +202,7 @@ export default function InstallmentsTable({
                                 <TableCell>
                                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                                         <Typography variant="body2">
-                                            {formatDate(installment.dueDate)}
+                                            {formatDateBR(installment.dueDate)}
                                         </Typography>
                                         {isOverdue && (
                                             <Tooltip title="Parcela vencida">
