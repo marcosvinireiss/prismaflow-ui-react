@@ -1,27 +1,19 @@
 import {
-    Drawer,
     Box,
     Typography,
-    IconButton,
     Button,
-    Divider,
     TextField,
     CircularProgress,
     Stack,
 } from "@mui/material";
-import { X, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { useNotification } from "@/context/NotificationContext";
+import EntityDrawer, { type DrawerMode } from "@/components/EntityDrawer";
 import type { AxiosError } from "axios";
 import type { ApiResponse } from "@/utils/apiResponse";
 import { useCreateBrand, useUpdateBrand } from "../hooks/useBrand";
 import type { Brand, CreateBrandPayload, UpdateBrandPayload } from "../types/brandTypes";
-
-// ==========================
-// 🔹 Tipagens e Props
-// ==========================
-type DrawerMode = "create" | "edit" | "view";
 
 interface BrandDrawerProps {
     open: boolean;
@@ -35,9 +27,6 @@ interface BrandDrawerProps {
     onCreateNew: () => void;
 }
 
-// ==========================
-// 🔹 Componente principal
-// ==========================
 export default function BrandDrawer({
     open,
     mode,
@@ -47,42 +36,27 @@ export default function BrandDrawer({
     onDelete,
     onCreated,
     onUpdated,
-    onCreateNew
+    onCreateNew,
 }: BrandDrawerProps) {
-    // ==========================
-    // 🔹 Formulário (React Hook Form)
-    // ==========================
-    const methods = useForm<{ name: string; isActive: boolean }>({
-        defaultValues: { name: "", isActive: true },
+    const methods = useForm<{ name: string }>({
+        defaultValues: { name: "" },
     });
     const inputRef = useRef<HTMLInputElement | null>(null);
     const { addNotification } = useNotification();
 
-    // ==========================
-    // 🔹 Estados derivados
-    // ==========================
     const isCreate = mode === "create";
     const isEdit = mode === "edit";
     const isView = mode === "view";
 
-    // ==========================
-    // 🔹 Hooks de mutação
-    // ==========================
     const { mutateAsync: createBrand, isPending: creating } = useCreateBrand();
     const { mutateAsync: updateBrand, isPending: updating } = useUpdateBrand();
 
-    // ==========================
-    // 🔹 Efeitos
-    // ==========================
-
-    // foca no input sempre que abre em modo create/edit
     useEffect(() => {
         if ((isCreate || isEdit) && open) {
             inputRef.current?.focus();
         }
     }, [isCreate, isEdit, open]);
 
-    // Resetar form sempre que abrir ou trocar modo
     useEffect(() => {
         if (!open) {
             methods.reset({ name: "" });
@@ -96,9 +70,6 @@ export default function BrandDrawer({
         }
     }, [open, isCreate, isEdit, isView, brand, methods]);
 
-    // ==========================
-    // 🔹 Submissão do formulário
-    // ==========================
     const handleSubmit = methods.handleSubmit(async (values) => {
         try {
             if (isCreate) {
@@ -119,173 +90,89 @@ export default function BrandDrawer({
         }
     });
 
-    // ==========================
-    // 🔹 Render
-    // ==========================
+    const drawerTitle = isCreate
+        ? "Adicionar marca"
+        : isEdit
+            ? "Editar marca"
+            : "Detalhes da marca";
+
     return (
-        <Drawer
-            anchor="right"
+        <EntityDrawer
             open={open}
+            title={drawerTitle}
+            mode={mode}
             onClose={onClose}
-            ModalProps={{ keepMounted: true }}
-            PaperProps={{
-                sx: {
-                    width: { xs: "100%", sm: 480, md: 520 },
-                    maxWidth: "100vw",
-                    p: { xs: 2, sm: 3 },
-                },
+            onEdit={onEdit}
+            onDelete={brand ? () => onDelete(brand) : undefined}
+            createNewLabel="Adicionar nova marca"
+            onCreateNew={() => {
+                methods.reset({ name: "" });
+                onCreateNew();
             }}
         >
-            {/* ========================== */}
-            {/* 🔹 Header */}
-            {/* ========================== */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    mb: 2,
-                }}
-            >
-                <Typography variant="h6" fontWeight="bold">
-                    {isCreate
-                        ? "Adicionar marca"
-                        : isEdit
-                            ? "Editar marca"
-                            : brand?.name || "Marca"}
-                </Typography>
+            {/* MODO VIEW */}
+            {isView && brand && (
+                <Box>
+                    <Typography
+                        variant="caption"
+                        fontWeight={600}
+                        color="text.secondary"
+                        sx={{
+                            textTransform: "uppercase",
+                            letterSpacing: 0.5,
+                            display: "block",
+                            mb: 0.5,
+                        }}
+                    >
+                        Nome
+                    </Typography>
+                    <Typography variant="h6" fontWeight={600} lineHeight={1.3}>
+                        {brand.name}
+                    </Typography>
+                </Box>
+            )}
 
-                <IconButton onClick={onClose}>
-                    <X size={20} />
-                </IconButton>
-            </Box>
+            {/* MODO CREATE / EDIT */}
+            {(isCreate || isEdit) && (
+                <FormProvider {...methods}>
+                    <form onSubmit={handleSubmit}>
+                        <Stack spacing={2.5}>
+                            <Box>
+                                <Typography variant="body2" fontWeight={500} mb={0.75}>
+                                    Nome da marca
+                                </Typography>
+                                <TextField
+                                    fullWidth
+                                    inputRef={inputRef}
+                                    size="small"
+                                    {...methods.register("name", { required: true })}
+                                    placeholder="Ex: Ray-Ban"
+                                />
+                            </Box>
 
-            <Divider sx={{ mb: 2 }} />
-
-            {/* ========================== */}
-            {/* 🔹 Conteúdo principal */}
-            {/* ========================== */}
-            <Box
-                sx={{
-                    flexGrow: 1,
-                    overflowY: "auto",
-                    maxHeight: "calc(100vh - 120px)",
-                    pb: 3,
-                }}
-            >
-                {/* ========================== */}
-                {/* 🔸 MODO VIEW */}
-                {/* ========================== */}
-                {isView && brand && (
-                    <Box>
-                        {/* Ações do modo view */}
-                        <Stack direction="row" spacing={1} mb={2}>
                             <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<Pencil size={14} />}
-                                onClick={onEdit}
+                                type="submit"
+                                variant="contained"
+                                fullWidth
+                                disabled={creating || updating}
+                                startIcon={
+                                    creating || updating ? (
+                                        <CircularProgress size={18} color="inherit" />
+                                    ) : undefined
+                                }
                             >
-                                Editar
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color="error"
-                                startIcon={<Trash2 size={14} />}
-                                onClick={() => onDelete(brand)}
-                            >
-                                Remover
+                                {isCreate
+                                    ? creating
+                                        ? "Criando..."
+                                        : "Criar marca"
+                                    : updating
+                                        ? "Salvando..."
+                                        : "Salvar alterações"}
                             </Button>
                         </Stack>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        {/* Detalhes da marca */}
-                        <Stack spacing={1}>
-                            <Row label="Nome" value={brand.name} />
-                            <Row label="Ativo" value={brand.isActive ? "Sim" : "Não"} />
-                        </Stack>
-
-                        <Divider sx={{ my: 3 }} />
-
-                        {/* Botão para adicionar nova marca */}
-                        <Button
-                            variant="contained"
-                            fullWidth
-                            onClick={() => {
-                                methods.reset({ name: "", isActive: true });
-                                onCreateNew(); // 🔹 dispara o callback do pai
-                            }}
-                        >
-                            Adicionar nova marca
-                        </Button>
-                    </Box>
-                )}
-
-                {/* ========================== */}
-                {/* 🔸 MODO CREATE / EDIT */}
-                {/* ========================== */}
-                {(isCreate || isEdit) && (
-                    <FormProvider {...methods}>
-                        <form onSubmit={handleSubmit}>
-                            <Stack spacing={2}>
-                                {/* Campo: Nome da marca */}
-                                <Box>
-                                    <Typography variant="body2" fontWeight={500} mb={0.5}>
-                                        Nome da marca
-                                    </Typography>
-                                    <TextField
-                                        fullWidth
-                                        inputRef={inputRef}
-                                        size="small"
-                                        {...methods.register("name", { required: true })}
-                                        placeholder="Ex: Ray-Ban"
-                                    />
-                                </Box>
-
-                                {/* Botão de ação */}
-                                <Button
-                                    type="submit"
-                                    variant="contained"
-                                    disabled={creating || updating}
-                                    startIcon={
-                                        creating || updating ? (
-                                            <CircularProgress size={18} />
-                                        ) : undefined
-                                    }
-                                >
-                                    {isCreate
-                                        ? creating
-                                            ? "Criando..."
-                                            : "Criar"
-                                        : updating
-                                            ? "Salvando..."
-                                            : "Salvar"}
-                                </Button>
-                            </Stack>
-                        </form>
-                    </FormProvider>
-                )}
-            </Box>
-        </Drawer>
-    );
-}
-
-// ==========================
-// 🔹 Subcomponente auxiliar
-// ==========================
-function Row({ label, value }: { label: string; value: string | number | null | undefined }) {
-    if (!value && value !== 0) return null;
-
-    return (
-        <Box sx={{ display: "flex", gap: 1 }}>
-            <Typography variant="body2" fontWeight={600}>
-                {label}:
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-                {value}
-            </Typography>
-        </Box>
+                    </form>
+                </FormProvider>
+            )}
+        </EntityDrawer>
     );
 }

@@ -1,8 +1,6 @@
 import {
-    Drawer,
     Box,
     Typography,
-    IconButton,
     Button,
     Divider,
     TextField,
@@ -10,10 +8,10 @@ import {
     Stack,
     Autocomplete,
 } from "@mui/material";
-import { X, Pencil, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import { Controller, FormProvider } from "react-hook-form";
 
+import EntityDrawer, { type DrawerMode } from "@/components/EntityDrawer";
 import { useProductDrawerController } from "../hooks/useProductDrawerController";
 import ProductView from "./ProductView";
 import ProductCreateBrandModal from "./ProductCreateBrandModal";
@@ -29,7 +27,7 @@ import PercentInput from "@/components/imask/PercentInput";
 // ==============================
 interface ProductDrawerProps {
     open: boolean;
-    mode: "create" | "edit" | "view";
+    mode: DrawerMode;
     product?: Product | null;
     onClose: () => void;
     onEdit: () => void;
@@ -53,7 +51,6 @@ export default function ProductDrawer({
     onUpdated,
     onCreateNew,
 }: ProductDrawerProps) {
-    // Controller
     const controller = useProductDrawerController({
         mode,
         product,
@@ -92,322 +89,237 @@ export default function ProductDrawer({
         }
     }, [open, isCreate, isEdit]);
 
-    // ==============================
-    // 🔹 Render
-    // ==============================
+    const drawerTitle = isCreate
+        ? "Adicionar produto"
+        : isEdit
+            ? "Editar produto"
+            : "Detalhes do produto";
+
     return (
         <>
-            <Drawer
-                anchor="right"
+            <EntityDrawer
                 open={open}
+                title={drawerTitle}
+                mode={mode}
                 onClose={onClose}
-                ModalProps={{ keepMounted: true }}
-                PaperProps={{
-                    sx: {
-                        width: { xs: "100%", sm: 520 },
-                        maxWidth: "100vw",
-                        p: { xs: 2, sm: 3 },
-                        display: "flex",
-                        flexDirection: "column",
-                    },
-                }}
+                onEdit={onEdit}
+                onDelete={product ? () => onDelete(product) : undefined}
+                createNewLabel="Adicionar novo produto"
+                onCreateNew={onCreateNew}
             >
-                {/* Header */}
-                <Box
-                    sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        mb: 2,
-                    }}
-                >
-                    <Typography variant="h6" fontWeight="bold">
-                        {isCreate
-                            ? "Adicionar produto"
-                            : isEdit
-                                ? "Editar produto"
-                                : product?.name || "Produto"}
-                    </Typography>
+                {/* 🔸 MODO VIEW */}
+                {isView && product && <ProductView product={product} />}
 
-                    <IconButton onClick={onClose}>
-                        <X size={20} />
-                    </IconButton>
-                </Box>
+                {/* 🔸 MODO CREATE / EDIT */}
+                {(isCreate || isEdit) && (
+                    <FormProvider {...methods}>
+                        <form onSubmit={handleSubmit}>
+                            <Stack spacing={2.5}>
+                                {/* Identificação */}
+                                <Box>
+                                    <SectionTitle>Identificação</SectionTitle>
 
-                <Divider sx={{ mb: 2 }} />
+                                    <Stack spacing={2}>
+                                        <Controller
+                                            name="name"
+                                            control={methods.control}
+                                            rules={{ required: "Informe o nome do produto" }}
+                                            render={({ field, fieldState }) => (
+                                                <TextField
+                                                    {...field}
+                                                    label="Nome"
+                                                    fullWidth
+                                                    size="small"
+                                                    error={!!fieldState.error}
+                                                    helperText={fieldState.error?.message}
+                                                />
+                                            )}
+                                        />
 
-                {/* Conteúdo principal */}
-                <Box
-                    sx={{
-                        flexGrow: 1,
-                        overflowY: "auto",
-                        maxHeight: "calc(100vh - 120px)",
-                        pb: 3,
-                    }}
-                >
-                    {/* ========================== */}
-                    {/* 🔸 MODO VIEW */}
-                    {/* ========================== */}
-                    {isView && product && (
-                        <Box>
-                            {/* Ações */}
-                            <Stack direction="row" spacing={1} mb={2}>
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    startIcon={<Pencil size={14} />}
-                                    onClick={onEdit}
-                                >
-                                    Editar
-                                </Button>
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    color="error"
-                                    startIcon={<Trash2 size={14} />}
-                                    onClick={() => onDelete(product)}
-                                >
-                                    Remover
-                                </Button>
-                            </Stack>
+                                        <Controller
+                                            name="description"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    {...field}
+                                                    label="Descrição"
+                                                    fullWidth
+                                                    size="small"
+                                                    multiline
+                                                    minRows={2}
+                                                />
+                                            )}
+                                        />
+                                    </Stack>
+                                </Box>
 
-                            <Divider sx={{ mb: 2 }} />
+                                <Divider />
 
-                            {/* Dados do produto */}
-                            <ProductView product={product} />
+                                {/* Preço e Cálculo */}
+                                <Box>
+                                    <SectionTitle>Preço e Cálculo</SectionTitle>
 
-                            <Divider sx={{ my: 3 }} />
+                                    <Stack spacing={2}>
+                                        <Controller
+                                            name="costPrice"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <CurrencyInput {...field} label="Preço de custo" fullWidth size="small" />
+                                            )}
+                                        />
 
-                            {/* Botão de adicionar novo produto */}
-                            <Button
-                                variant="contained"
-                                fullWidth
-                                onClick={onCreateNew}
-                            >
-                                Adicionar novo produto
-                            </Button>
-                        </Box>
-                    )}
+                                        <Controller
+                                            name="markupPercent"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <PercentInput {...field} label="Acréscimo (%)" fullWidth size="small" />
+                                            )}
+                                        />
 
-                    {/* ========================== */}
-                    {/* 🔸 MODO CREATE / EDIT */}
-                    {/* ========================== */}
-                    {(isCreate || isEdit) && (
-                        <FormProvider {...methods}>
-                            <form onSubmit={handleSubmit}>
-                                <Stack spacing={3}>
-                                    {/* Identificação */}
-                                    <Box>
-                                        <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                                            Identificação
-                                        </Typography>
+                                        <Controller
+                                            name="salePrice"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <CurrencyInput {...field} label="Preço de venda" fullWidth size="small" />
+                                            )}
+                                        />
+                                    </Stack>
+                                </Box>
 
-                                        <Stack spacing={2}>
-                                            <Controller
-                                                name="name"
-                                                control={methods.control}
-                                                rules={{ required: "Informe o nome do produto" }}
-                                                render={({ field, fieldState }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        label="Nome"
-                                                        fullWidth
-                                                        size="small"
-                                                        error={!!fieldState.error}
-                                                        helperText={fieldState.error?.message}
-                                                    />
-                                                )}
-                                            />
+                                <Divider />
 
-                                            <Controller
-                                                name="description"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        label="Descrição"
-                                                        fullWidth
-                                                        size="small"
-                                                        multiline
-                                                        minRows={2}
-                                                    />
-                                                )}
-                                            />
-                                        </Stack>
-                                    </Box>
+                                {/* Estoque */}
+                                <Box>
+                                    <SectionTitle>Estoque</SectionTitle>
 
-                                    <Divider />
+                                    <Stack direction="row" spacing={2}>
+                                        <Controller
+                                            name="stockQuantity"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    label="Quantidade em estoque"
+                                                    fullWidth
+                                                    size="small"
+                                                    type="number"
+                                                    value={typeof field.value === "number" ? field.value : 0}
+                                                    onChange={(e) =>
+                                                        field.onChange(e.target.value === "" ? 0 : Number(e.target.value))
+                                                    }
+                                                    inputProps={{ min: 0 }}
+                                                />
+                                            )}
+                                        />
 
-                                    {/* Preço e Cálculo */}
-                                    <Box>
-                                        <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                                            Preço e Cálculo
-                                        </Typography>
+                                        <Controller
+                                            name="minimumStock"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    label="Estoque mínimo"
+                                                    fullWidth
+                                                    size="small"
+                                                    type="number"
+                                                    value={typeof field.value === "number" ? field.value : 0}
+                                                    onChange={(e) =>
+                                                        field.onChange(e.target.value === "" ? 0 : Number(e.target.value))
+                                                    }
+                                                    inputProps={{ min: 0 }}
+                                                />
+                                            )}
+                                        />
+                                    </Stack>
+                                </Box>
 
-                                        <Stack spacing={2}>
-                                            <Controller
-                                                name="costPrice"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <CurrencyInput {...field} label="Preço de custo" fullWidth size="small" />
-                                                )}
-                                            />
+                                <Divider />
 
-                                            <Controller
-                                                name="markupPercent"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <PercentInput {...field} label="Acréscimo (%)" fullWidth size="small" />
-                                                )}
-                                            />
+                                {/* Categoria e Marca */}
+                                <Box>
+                                    <SectionTitle>Categoria e Marca</SectionTitle>
 
-                                            <Controller
-                                                name="salePrice"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <CurrencyInput {...field} label="Preço de venda" fullWidth size="small" />
-                                                )}
-                                            />
-                                        </Stack>
-                                    </Box>
+                                    <Stack spacing={2}>
+                                        <Controller
+                                            name="category"
+                                            control={methods.control}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    {...field}
+                                                    select
+                                                    label="Categoria"
+                                                    fullWidth
+                                                    size="small"
+                                                    SelectProps={{ native: true }}
+                                                >
+                                                    {Object.entries(ProductCategoryLabels).map(([key, label]) => (
+                                                        <option key={key} value={key}>
+                                                            {label}
+                                                        </option>
+                                                    ))}
+                                                </TextField>
+                                            )}
+                                        />
 
-                                    <Divider />
-
-                                    {/* Estoque */}
-                                    <Box>
-                                        <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                                            Estoque
-                                        </Typography>
-
-                                        <Stack direction="row" spacing={2}>
-                                            <Controller
-                                                name="stockQuantity"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        label="Quantidade em estoque"
-                                                        fullWidth
-                                                        size="small"
-                                                        type="number"
-                                                        value={typeof field.value === "number" ? field.value : 0}
-                                                        onChange={(e) =>
-                                                            field.onChange(e.target.value === "" ? 0 : Number(e.target.value))
-                                                        }
-                                                        inputProps={{ min: 0 }}
-                                                    />
-                                                )}
-                                            />
-
-                                            <Controller
-                                                name="minimumStock"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        label="Estoque mínimo"
-                                                        fullWidth
-                                                        size="small"
-                                                        type="number"
-                                                        value={typeof field.value === "number" ? field.value : 0}
-                                                        onChange={(e) =>
-                                                            field.onChange(e.target.value === "" ? 0 : Number(e.target.value))
-                                                        }
-                                                        inputProps={{ min: 0 }}
-                                                    />
-                                                )}
-                                            />
-                                        </Stack>
-                                    </Box>
-
-                                    <Divider />
-
-                                    {/* Categoria e Marca */}
-                                    <Box>
-                                        <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                                            Categoria e Marca
-                                        </Typography>
-
-                                        <Stack spacing={2}>
-                                            <Controller
-                                                name="category"
-                                                control={methods.control}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        select
-                                                        label="Categoria"
-                                                        fullWidth
-                                                        size="small"
-                                                        SelectProps={{ native: true }}
-                                                    >
-                                                        {Object.entries(ProductCategoryLabels).map(([key, label]) => (
-                                                            <option key={key} value={key}>
-                                                                {label}
-                                                            </option>
-                                                        ))}
-                                                    </TextField>
-                                                )}
-                                            />
-
-                                            <Autocomplete
-                                                size="small"
-                                                options={brandOptions}
-                                                getOptionLabel={(option: Brand) => option.name}
-                                                value={selectedBrand}
-                                                onChange={(_, newValue) => handleBrandChange(newValue)}
-                                                inputValue={brandSearch}                   
-                                                onInputChange={(_, value) => setBrandSearch(value)} 
-                                                filterOptions={(x) => x}                   
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                renderInput={(params) => (
-                                                    <TextField {...params} label="Marca" fullWidth size="small" />
-                                                )}
-                                                noOptionsText={
-                                                    <Button
-                                                        variant="text"
-                                                        color="primary"
-                                                        onClick={handleOpenCreateBrandModal}
-                                                    >
-                                                        Criar nova marca
-                                                    </Button>
-                                                }
-                                            />
-
-                                            <Button
-                                                variant="outlined"
-                                                size="small"
-                                                onClick={handleOpenCreateBrandModal}
-                                            >
-                                                + Nova marca
-                                            </Button>
-                                        </Stack>
-                                    </Box>
-
-                                    {/* Ações */}
-                                    <Box pt={2}>
-                                        <Button
-                                            type="submit"
-                                            variant="contained"
-                                            fullWidth
-                                            startIcon={
-                                                creating || updating ? <CircularProgress size={18} /> : undefined
+                                        <Autocomplete
+                                            size="small"
+                                            options={brandOptions}
+                                            getOptionLabel={(option: Brand) => option.name}
+                                            value={selectedBrand}
+                                            onChange={(_, newValue) => handleBrandChange(newValue)}
+                                            inputValue={brandSearch}
+                                            onInputChange={(_, value) => setBrandSearch(value)}
+                                            filterOptions={(x) => x}
+                                            isOptionEqualToValue={(option, value) => option.id === value.id}
+                                            renderInput={(params) => (
+                                                <TextField {...params} label="Marca" fullWidth size="small" />
+                                            )}
+                                            noOptionsText={
+                                                <Button
+                                                    variant="text"
+                                                    color="primary"
+                                                    onClick={handleOpenCreateBrandModal}
+                                                >
+                                                    Criar nova marca
+                                                </Button>
                                             }
-                                            disabled={creating || updating}
+                                        />
+
+                                        <Button
+                                            variant="outlined"
+                                            size="small"
+                                            onClick={handleOpenCreateBrandModal}
                                         >
-                                            {isCreate
-                                                ? creating
-                                                    ? "Criando..."
-                                                    : "Criar produto"
-                                                : updating
-                                                    ? "Salvando..."
-                                                    : "Salvar alterações"}
+                                            + Nova marca
                                         </Button>
-                                    </Box>
-                                </Stack>
-                            </form>
-                        </FormProvider>
-                    )}
-                </Box>
-            </Drawer>
+                                    </Stack>
+                                </Box>
+
+                                {/* Ações */}
+                                <Box pt={1}>
+                                    <Button
+                                        type="submit"
+                                        variant="contained"
+                                        fullWidth
+                                        startIcon={
+                                            creating || updating ? (
+                                                <CircularProgress size={18} color="inherit" />
+                                            ) : undefined
+                                        }
+                                        disabled={creating || updating}
+                                    >
+                                        {isCreate
+                                            ? creating
+                                                ? "Criando..."
+                                                : "Criar produto"
+                                            : updating
+                                                ? "Salvando..."
+                                                : "Salvar alterações"}
+                                    </Button>
+                                </Box>
+                            </Stack>
+                        </form>
+                    </FormProvider>
+                )}
+            </EntityDrawer>
 
             {/* Modal de criação de marca */}
             <ProductCreateBrandModal
@@ -416,5 +328,26 @@ export default function ProductDrawer({
                 onCreated={handleBrandCreated}
             />
         </>
+    );
+}
+
+// ==============================
+// 🔹 Subcomponente auxiliar
+// ==============================
+function SectionTitle({ children }: { children: React.ReactNode }) {
+    return (
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
+            sx={{
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1.5,
+            }}
+        >
+            {children}
+        </Typography>
     );
 }
