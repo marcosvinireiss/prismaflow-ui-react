@@ -1,4 +1,3 @@
-// components/EditInstallmentDialog.tsx
 import {
     Dialog,
     DialogTitle,
@@ -11,40 +10,36 @@ import {
     Alert,
     CircularProgress,
     Stack,
+    Grid,
+    IconButton,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { Pencil, Calendar } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import CurrencyInput from "@/components/imask/CurrencyInput";
 import type { PaymentInstallmentItem } from "../types";
 
-// ==============================
-// 🔹 Form values
-// ==============================
 interface EditInstallmentFormValues {
     sequence: number;
     amount: number;
-    dueDate: string; // ISO date string (YYYY-MM-DD)
+    dueDate: string;
 }
 
-// ==============================
-// 🔹 Props
-// ==============================
 interface EditInstallmentDialogProps {
     open: boolean;
     installment: PaymentInstallmentItem | null;
     onClose: () => void;
-    onConfirm: (installmentId: number, data: {
-        sequence?: number;
-        amount?: number;
-        dueDate?: string;
-    }) => Promise<void>;
+    onConfirm: (
+        installmentId: number,
+        data: {
+            sequence?: number;
+            amount?: number;
+            dueDate?: string;
+        }
+    ) => Promise<void>;
     loading?: boolean;
 }
 
-// ==============================
-// 🔹 Componente principal
-// ==============================
 export default function EditInstallmentDialog({
     open,
     installment,
@@ -52,20 +47,10 @@ export default function EditInstallmentDialog({
     onConfirm,
     loading = false,
 }: EditInstallmentDialogProps) {
-    // ==============================
-    // 🔹 Estados
-    // ==============================
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // ==============================
-    // 🔹 Form setup
-    // ==============================
-    const {
-        control,
-        handleSubmit,
-        reset,
-    } = useForm<EditInstallmentFormValues>({
+    const { control, handleSubmit, reset } = useForm<EditInstallmentFormValues>({
         defaultValues: {
             sequence: 1,
             amount: 0,
@@ -73,9 +58,6 @@ export default function EditInstallmentDialog({
         },
     });
 
-    // ==============================
-    // 🔹 Effect: Preencher form quando installment mudar
-    // ==============================
     useEffect(() => {
         if (installment && open) {
             reset({
@@ -85,22 +67,18 @@ export default function EditInstallmentDialog({
                     ? new Date(installment.dueDate).toISOString().split("T")[0]
                     : "",
             });
+            setError(null);
         }
     }, [installment, open, reset]);
 
-    // ==============================
-    // 🔹 Handler: Submit
-    // ==============================
     const onSubmit = async (data: EditInstallmentFormValues) => {
         if (!installment) return;
 
-        // Validação: valor não pode ser zero
         if (data.amount <= 0) {
             setError("O valor da parcela deve ser maior que zero.");
             return;
         }
 
-        // Validação: não pode editar se já foi paga
         if (installment.paidAmount > 0) {
             setError("Não é possível editar uma parcela que já possui pagamentos registrados.");
             return;
@@ -110,7 +88,6 @@ export default function EditInstallmentDialog({
         setError(null);
 
         try {
-            // Preparar dados para envio (apenas campos alterados)
             const updateData: {
                 sequence?: number;
                 amount?: number;
@@ -130,13 +107,11 @@ export default function EditInstallmentDialog({
                 : "";
 
             if (data.dueDate !== originalDueDate) {
-                // Converter para ISO string completo
                 updateData.dueDate = data.dueDate
                     ? new Date(data.dueDate).toISOString()
                     : undefined;
             }
 
-            // Verificar se há alterações
             if (Object.keys(updateData).length === 0) {
                 setError("Nenhuma alteração foi feita.");
                 setIsSubmitting(false);
@@ -144,21 +119,16 @@ export default function EditInstallmentDialog({
             }
 
             await onConfirm(installment.id, updateData);
-
-            // Resetar form e fechar
             reset();
             onClose();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (err: any) {
-            setError(err.message || "Erro ao atualizar parcela.");
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : "Erro ao atualizar parcela.";
+            setError(message);
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    // ==============================
-    // 🔹 Handler: Fechar dialog
-    // ==============================
     const handleClose = () => {
         if (!isSubmitting) {
             reset();
@@ -167,181 +137,130 @@ export default function EditInstallmentDialog({
         }
     };
 
-    // ==============================
-    // 🔹 Helpers: Formatação
-    // ==============================
-    const formatCurrency = (value: number) => {
-        return value.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-        });
-    };
-
-    // ==============================
-    // 🔹 Render: Se não tem parcela
-    // ==============================
     if (!installment) return null;
 
-    // Verificar se parcela já foi paga (não pode editar)
     const hasPayments = installment.paidAmount > 0;
 
-    // ==============================
-    // 🔹 Render: Dialog
-    // ==============================
     return (
         <Dialog
             open={open}
             onClose={handleClose}
             maxWidth="sm"
             fullWidth
-            PaperProps={{
-                sx: {
-                    borderRadius: 2,
-                }
-            }}
+            PaperProps={{ sx: { borderRadius: 2 } }}
         >
-            {/* ========================================= */}
-            {/* 🔹 Título */}
-            {/* ========================================= */}
-            <DialogTitle sx={{ pb: 1 }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Pencil size={24} />
-                    <Typography variant="h6" fontWeight={600}>
-                        Editar Parcela #{installment.sequence}
-                    </Typography>
-                </Box>
+            <DialogTitle
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    py: 2,
+                }}
+            >
+                <Typography variant="h6" fontWeight={600}>
+                    Editar Parcela #{installment.sequence}
+                </Typography>
+
+                <IconButton size="small" onClick={handleClose} disabled={isSubmitting}>
+                    <X size={18} />
+                </IconButton>
             </DialogTitle>
 
-            {/* ========================================= */}
-            {/* 🔹 Conteúdo */}
-            {/* ========================================= */}
             <DialogContent dividers>
                 <form onSubmit={handleSubmit(onSubmit)} id="edit-installment-form">
-                    <Stack spacing={3}>
-                        {/* Alerta se parcela já foi paga */}
+                    <Stack spacing={2.5}>
                         {hasPayments && (
-                            <Alert severity="warning">
-                                <strong>Atenção:</strong> Esta parcela já possui pagamentos registrados ({formatCurrency(installment.paidAmount)}).
-                                Não é recomendado editá-la.
+                            <Alert severity="warning" sx={{ fontSize: "0.85rem" }}>
+                                Esta parcela já possui{" "}
+                                <strong>{formatCurrency(installment.paidAmount)}</strong> pagos e
+                                não pode ser editada.
                             </Alert>
                         )}
 
-                        {/* Informações atuais */}
                         <Box>
-                            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                                Informações Atuais
+                            <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{
+                                    textTransform: "uppercase",
+                                    letterSpacing: 0.5,
+                                    display: "block",
+                                    mb: 1.5,
+                                }}
+                            >
+                                Dados da parcela
                             </Typography>
 
-                            <Stack spacing={1} sx={{ mt: 1.5 }}>
-                                <InfoRow
-                                    label="Número da parcela"
-                                    value={`#${installment.sequence}`}
-                                />
-                                <InfoRow
-                                    label="Valor"
-                                    value={formatCurrency(installment.amount)}
-                                />
-                                <InfoRow
-                                    label="Já pago"
-                                    value={formatCurrency(installment.paidAmount)}
-                                    valueColor={hasPayments ? "warning.main" : "text.secondary"}
-                                />
-                            </Stack>
+                            <Grid container spacing={1.5}>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <Controller
+                                        name="sequence"
+                                        control={control}
+                                        rules={{
+                                            required: "Obrigatório",
+                                            min: { value: 1, message: "Mín. 1" },
+                                        }}
+                                        render={({ field, fieldState }) => (
+                                            <TextField
+                                                {...field}
+                                                label="Parcela (#)"
+                                                type="number"
+                                                fullWidth
+                                                size="small"
+                                                error={!!fieldState.error}
+                                                helperText={fieldState.error?.message}
+                                                disabled={hasPayments}
+                                                inputProps={{ min: 1, step: 1 }}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                <Grid size={{ xs: 12, sm: 4.5 }}>
+                                    <Controller
+                                        name="amount"
+                                        control={control}
+                                        rules={{
+                                            required: "Informe o valor",
+                                            min: { value: 0.01, message: "Maior que zero" },
+                                        }}
+                                        render={({ field, fieldState }) => (
+                                            <CurrencyInput
+                                                {...field}
+                                                label="Valor"
+                                                fullWidth
+                                                size="small"
+                                                error={!!fieldState.error}
+                                                helperText={fieldState.error?.message}
+                                                disabled={hasPayments}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                <Grid size={{ xs: 12, sm: 4.5 }}>
+                                    <Controller
+                                        name="dueDate"
+                                        control={control}
+                                        render={({ field, fieldState }) => (
+                                            <TextField
+                                                {...field}
+                                                label="Vencimento"
+                                                type="date"
+                                                fullWidth
+                                                size="small"
+                                                disabled={hasPayments}
+                                                error={!!fieldState.error}
+                                                helperText={fieldState.error?.message}
+                                                InputLabelProps={{ shrink: true }}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+                            </Grid>
                         </Box>
 
-                        {/* Campos do formulário */}
-                        <Box>
-                            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                                Novos Dados
-                            </Typography>
-
-                            <Stack spacing={2} sx={{ mt: 1.5 }}>
-                                {/* Número da parcela (sequence) */}
-                                <Controller
-                                    name="sequence"
-                                    control={control}
-                                    rules={{
-                                        required: "Informe o número da parcela",
-                                        min: {
-                                            value: 1,
-                                            message: "O número deve ser maior que zero"
-                                        },
-                                    }}
-                                    render={({ field, fieldState }) => (
-                                        <TextField
-                                            {...field}
-                                            label="Número da parcela"
-                                            type="number"
-                                            fullWidth
-                                            size="small"
-                                            error={!!fieldState.error}
-                                            helperText={fieldState.error?.message || "Ordem sequencial da parcela"}
-                                            disabled={hasPayments}
-                                            inputProps={{
-                                                min: 1,
-                                                step: 1,
-                                            }}
-                                        />
-                                    )}
-                                />
-
-                                {/* Valor da parcela */}
-                                <Controller
-                                    name="amount"
-                                    control={control}
-                                    rules={{
-                                        required: "Informe o valor da parcela",
-                                        min: {
-                                            value: 0.01,
-                                            message: "O valor deve ser maior que zero"
-                                        },
-                                    }}
-                                    render={({ field, fieldState }) => (
-                                        <CurrencyInput
-                                            {...field}
-                                            label="Valor da parcela"
-                                            fullWidth
-                                            size="small"
-                                            error={!!fieldState.error}
-                                            helperText={fieldState.error?.message}
-                                            disabled={hasPayments}
-                                        />
-                                    )}
-                                />
-
-                                {/* Data de vencimento */}
-                                <Controller
-                                    name="dueDate"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <TextField
-                                            {...field}
-                                            label="Data de vencimento"
-                                            type="date"
-                                            fullWidth
-                                            size="small"
-                                            error={!!fieldState.error}
-                                            helperText={fieldState.error?.message || "Data em que a parcela vence"}
-                                            InputLabelProps={{
-                                                shrink: true,
-                                            }}
-                                            InputProps={{
-                                                startAdornment: (
-                                                    <Calendar size={16} style={{ marginRight: 8, opacity: 0.6 }} />
-                                                ),
-                                            }}
-                                        />
-                                    )}
-                                />
-                            </Stack>
-                        </Box>
-
-                        {/* Alerta informativo */}
-                        <Alert severity="info" sx={{ fontSize: "0.875rem" }}>
-                            <strong>Dica:</strong> Edite apenas parcelas que ainda não foram pagas para evitar inconsistências.
-                        </Alert>
-
-                        {/* Erro */}
                         {error && (
                             <Alert severity="error" onClose={() => setError(null)}>
                                 {error}
@@ -351,9 +270,6 @@ export default function EditInstallmentDialog({
                 </form>
             </DialogContent>
 
-            {/* ========================================= */}
-            {/* 🔹 Ações */}
-            {/* ========================================= */}
             <DialogActions sx={{ px: 3, py: 2 }}>
                 <Button
                     onClick={handleClose}
@@ -368,10 +284,10 @@ export default function EditInstallmentDialog({
                     variant="contained"
                     disabled={isSubmitting || loading || hasPayments}
                     startIcon={
-                        (isSubmitting || loading) ? (
-                            <CircularProgress size={18} color="inherit" />
+                        isSubmitting || loading ? (
+                            <CircularProgress size={16} color="inherit" />
                         ) : (
-                            <Pencil size={18} />
+                            <Pencil size={16} />
                         )
                     }
                 >
@@ -382,27 +298,9 @@ export default function EditInstallmentDialog({
     );
 }
 
-// ==============================
-// 🔹 Componente auxiliar: InfoRow
-// ==============================
-interface InfoRowProps {
-    label: string;
-    value: string;
-    valueColor?: string;
-}
-
-function InfoRow({ label, value, valueColor }: InfoRowProps) {
-    return (
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Typography variant="body2" color="text.secondary">
-                {label}:
-            </Typography>
-            <Typography
-                variant="body2"
-                color={valueColor || "text.primary"}
-            >
-                {value}
-            </Typography>
-        </Box>
-    );
+function formatCurrency(value: number) {
+    return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    });
 }

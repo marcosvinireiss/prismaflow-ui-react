@@ -10,21 +10,18 @@ import {
     Alert,
     CircularProgress,
     Stack,
-    Divider,
+    Grid,
+    IconButton,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
-import { useState } from "react";
-import { DollarSign, Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
+import { DollarSign, X } from "lucide-react";
 import CurrencyInput from "@/components/imask/CurrencyInput";
 import formatDateBR from "@/utils/format-date";
 import type { PaymentInstallmentItem } from "../types/paymentEntities";
 
-// ==============================
-// Tipagens
-// ==============================
 interface PayInstallmentFormValues {
     paidAmount: number;
-    // Data em que o pagamento foi de fato realizado — pode ser retroativa
     paidAt: string;
 }
 
@@ -36,9 +33,6 @@ interface PayInstallmentDialogProps {
     loading?: boolean;
 }
 
-// ==============================
-// Componente principal
-// ==============================
 export default function PayInstallmentDialog({
     open,
     installment,
@@ -49,20 +43,30 @@ export default function PayInstallmentDialog({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const { control, handleSubmit, reset, watch } = useForm<PayInstallmentFormValues>({
-        defaultValues: {
-            paidAmount: 0,
-            paidAt: new Date().toISOString().split("T")[0],
-        },
-    });
-
     const remainingAmount = installment
         ? Math.max(0, installment.amount - installment.paidAmount)
         : 0;
 
+    const { control, handleSubmit, reset, watch } = useForm<PayInstallmentFormValues>({
+        defaultValues: {
+            paidAmount: remainingAmount,
+            paidAt: new Date().toISOString().split("T")[0],
+        },
+    });
+
+    useEffect(() => {
+        if (open && installment) {
+            reset({
+                paidAmount: Math.max(0, installment.amount - installment.paidAmount),
+                paidAt: new Date().toISOString().split("T")[0],
+            });
+            setError(null);
+        }
+    }, [open, installment, reset]);
+
     const paidAmountValue = watch("paidAmount");
     const isPartialPayment = paidAmountValue > 0 && paidAmountValue < remainingAmount;
-    const willCompletePay = paidAmountValue >= remainingAmount;
+    const willCompletePay = paidAmountValue >= remainingAmount && remainingAmount > 0;
 
     const onSubmit = async (data: PayInstallmentFormValues) => {
         if (!installment) return;
@@ -83,12 +87,7 @@ export default function PayInstallmentDialog({
         setError(null);
 
         try {
-            // paidAt é convertido para ISO — o backend usa quando fornecido,
-            // caso contrário preenche automaticamente com a data atual
-            const paidAt = data.paidAt
-                ? new Date(data.paidAt).toISOString()
-                : undefined;
-
+            const paidAt = data.paidAt ? new Date(data.paidAt).toISOString() : undefined;
             await onConfirm(installment.id, data.paidAmount, paidAt);
             reset();
         } catch (err: unknown) {
@@ -107,11 +106,10 @@ export default function PayInstallmentDialog({
         onClose();
     };
 
-    // Preenche o formulário com o valor restante para quitação total
     const handlePayFull = () => {
         reset({
             paidAmount: remainingAmount,
-            paidAt: new Date().toISOString().split("T")[0],
+            paidAt: watch("paidAt") || new Date().toISOString().split("T")[0],
         });
     };
 
@@ -125,144 +123,156 @@ export default function PayInstallmentDialog({
             fullWidth
             PaperProps={{ sx: { borderRadius: 2 } }}
         >
-            <DialogTitle sx={{ pb: 1 }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <DollarSign size={24} />
-                    <Typography variant="h6" fontWeight={600}>
+            <DialogTitle
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    py: 2,
+                }}
+            >
+                <Box>
+                    <Typography variant="h6" fontWeight={600} lineHeight={1.2}>
                         Pagar Parcela #{installment.sequence}
                     </Typography>
+                    {installment.dueDate && (
+                        <Typography variant="caption" color="text.secondary">
+                            Vencimento em {formatDateBR(installment.dueDate)}
+                        </Typography>
+                    )}
                 </Box>
+
+                <IconButton size="small" onClick={handleClose} disabled={isSubmitting}>
+                    <X size={18} />
+                </IconButton>
             </DialogTitle>
 
             <DialogContent dividers>
                 <form onSubmit={handleSubmit(onSubmit)} id="pay-installment-form">
-                    <Stack spacing={3}>
-                        {/* Informações da parcela */}
+                    <Stack spacing={2.5}>
+                        {/* Resumo da Parcela */}
                         <Box>
-                            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                                Informações da Parcela
-                            </Typography>
-
-                            <Stack spacing={1} sx={{ mt: 1.5 }}>
-                                <InfoRow
-                                    label="Valor total"
-                                    value={formatCurrency(installment.amount)}
-                                />
-                                <InfoRow
-                                    label="Já pago"
-                                    value={formatCurrency(installment.paidAmount)}
-                                    valueColor={installment.paidAmount > 0 ? "success.main" : undefined}
-                                />
-                                <InfoRow
-                                    label="Valor restante"
-                                    value={formatCurrency(remainingAmount)}
-                                    valueColor="error.main"
-                                    bold
-                                />
-                                {installment.dueDate && (
-                                    <InfoRow
-                                        label="Vencimento"
-                                        value={formatDate(installment.dueDate)}
+                            <SectionTitle>Resumo da parcela</SectionTitle>
+                            <Grid container spacing={1.25}>
+                                <Grid size={4}>
+                                    <MetricBox
+                                        label="Valor total"
+                                        value={formatCurrency(installment.amount)}
                                     />
-                                )}
-                            </Stack>
+                                </Grid>
+                                <Grid size={4}>
+                                    <MetricBox
+                                        label="Já pago"
+                                        value={formatCurrency(installment.paidAmount)}
+                                    />
+                                </Grid>
+                                <Grid size={4}>
+                                    <MetricBox
+                                        label="Restante"
+                                        value={formatCurrency(remainingAmount)}
+                                        highlight
+                                    />
+                                </Grid>
+                            </Grid>
                         </Box>
 
-                        <Divider />
-
-                        {/* Formulário */}
+                        {/* Dados do Pagamento */}
                         <Box>
-                            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                                Dados do Pagamento
-                            </Typography>
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                mb={1}
+                            >
+                                <SectionTitle sx={{ mb: 0 }}>Dados do pagamento</SectionTitle>
 
-                            <Stack spacing={2} sx={{ mt: 1.5 }}>
-                                <Controller
-                                    name="paidAmount"
-                                    control={control}
-                                    rules={{
-                                        required: "Informe o valor a pagar",
-                                        min: {
-                                            value: 0.01,
-                                            message: "O valor deve ser maior que zero",
-                                        },
-                                        max: {
-                                            value: remainingAmount,
-                                            message: `O valor não pode ser maior que ${formatCurrency(remainingAmount)}`,
-                                        },
-                                    }}
-                                    render={({ field, fieldState }) => (
-                                        <CurrencyInput
-                                            value={field.value ?? 0}
-                                            onChange={field.onChange}
-                                            label="Valor a pagar"
-                                            fullWidth
-                                            size="small"
-                                            error={!!fieldState.error}
-                                            helperText={fieldState.error?.message}
-                                            autoFocus
-                                        />
-                                    )}
-                                />
-
-                                <Button
-                                    variant="outlined"
-                                    size="small"
-                                    onClick={handlePayFull}
-                                    disabled={isSubmitting}
-                                    sx={{ alignSelf: "flex-start" }}
-                                >
-                                    Pagar valor total ({formatCurrency(remainingAmount)})
-                                </Button>
-
-                                {/* Campo de data — permite registrar pagamentos retroativos */}
-                                <Controller
-                                    name="paidAt"
-                                    control={control}
-                                    rules={{ required: "Informe a data do pagamento" }}
-                                    render={({ field, fieldState }) => (
-                                        <TextField
-                                            {...field}
-                                            label="Data do pagamento"
-                                            type="date"
-                                            fullWidth
-                                            size="small"
-                                            error={!!fieldState.error}
-                                            helperText={
-                                                fieldState.error?.message ||
-                                                "Informe a data em que o pagamento foi realizado"
-                                            }
-                                            InputLabelProps={{ shrink: true }}
-                                            InputProps={{
-                                                startAdornment: (
-                                                    <Calendar
-                                                        size={16}
-                                                        style={{ marginRight: 8, opacity: 0.6 }}
-                                                    />
-                                                ),
-                                            }}
-                                        />
-                                    )}
-                                />
+                                {isPartialPayment && (
+                                    <Button
+                                        size="small"
+                                        variant="text"
+                                        onClick={handlePayFull}
+                                        disabled={isSubmitting}
+                                        sx={{ py: 0, minHeight: "auto", fontSize: "0.75rem" }}
+                                    >
+                                        Pagar restante ({formatCurrency(remainingAmount)})
+                                    </Button>
+                                )}
                             </Stack>
+
+                            <Grid container spacing={1.5}>
+                                <Grid size={{ xs: 12, sm: 6 }}>
+                                    <Controller
+                                        name="paidAmount"
+                                        control={control}
+                                        rules={{
+                                            required: "Informe o valor a pagar",
+                                            min: {
+                                                value: 0.01,
+                                                message: "Deve ser maior que zero",
+                                            },
+                                            max: {
+                                                value: remainingAmount,
+                                                message: `Máximo ${formatCurrency(remainingAmount)}`,
+                                            },
+                                        }}
+                                        render={({ field, fieldState }) => (
+                                            <CurrencyInput
+                                                value={field.value ?? 0}
+                                                onChange={field.onChange}
+                                                label="Valor a pagar"
+                                                fullWidth
+                                                size="small"
+                                                error={!!fieldState.error}
+                                                helperText={fieldState.error?.message}
+                                                autoFocus
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                <Grid size={{ xs: 12, sm: 6 }}>
+                                    <Controller
+                                        name="paidAt"
+                                        control={control}
+                                        rules={{ required: "Informe a data do pagamento" }}
+                                        render={({ field, fieldState }) => (
+                                            <TextField
+                                                {...field}
+                                                label="Data do pagamento"
+                                                type="date"
+                                                fullWidth
+                                                size="small"
+                                                error={!!fieldState.error}
+                                                helperText={fieldState.error?.message}
+                                                InputLabelProps={{ shrink: true }}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+                            </Grid>
                         </Box>
 
-                        {paidAmountValue > 0 && (
-                            <Box>
-                                {isPartialPayment && (
-                                    <Alert severity="info" sx={{ fontSize: "0.875rem" }}>
-                                        <strong>Pagamento parcial:</strong> Restará{" "}
+                        {/* Feedback dinâmico */}
+                        {paidAmountValue > 0 && paidAmountValue <= remainingAmount && (
+                            <Alert
+                                severity={isPartialPayment ? "info" : "success"}
+                                sx={{ py: 0.5, fontSize: "0.85rem" }}
+                            >
+                                {isPartialPayment ? (
+                                    <>
+                                        <strong>Pagamento parcial:</strong> restará{" "}
                                         {formatCurrency(remainingAmount - paidAmountValue)} após
-                                        este pagamento.
-                                    </Alert>
+                                        este lançamento.
+                                    </>
+                                ) : (
+                                    willCompletePay && (
+                                        <>
+                                            <strong>Quitação total:</strong> esta parcela será
+                                            marcada como paga.
+                                        </>
+                                    )
                                 )}
-                                {willCompletePay && (
-                                    <Alert severity="success" sx={{ fontSize: "0.875rem" }}>
-                                        <strong>Pagamento completo:</strong> Esta parcela será
-                                        quitada totalmente.
-                                    </Alert>
-                                )}
-                            </Box>
+                            </Alert>
                         )}
 
                         {error && (
@@ -289,9 +299,9 @@ export default function PayInstallmentDialog({
                     disabled={isSubmitting || loading}
                     startIcon={
                         isSubmitting || loading ? (
-                            <CircularProgress size={18} color="inherit" />
+                            <CircularProgress size={16} color="inherit" />
                         ) : (
-                            <DollarSign size={18} />
+                            <DollarSign size={16} />
                         )
                     }
                 >
@@ -303,25 +313,53 @@ export default function PayInstallmentDialog({
 }
 
 // ==============================
-// Componente auxiliar
+// Auxiliares
 // ==============================
-interface InfoRowProps {
-    label: string;
-    value: string;
-    valueColor?: string;
-    bold?: boolean;
+function SectionTitle({ children, sx }: { children: React.ReactNode; sx?: object }) {
+    return (
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
+            sx={{
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1,
+                ...sx,
+            }}
+        >
+            {children}
+        </Typography>
+    );
 }
 
-function InfoRow({ label, value, valueColor, bold = false }: InfoRowProps) {
+function MetricBox({
+    label,
+    value,
+    highlight = false,
+}: {
+    label: string;
+    value: string;
+    highlight?: boolean;
+}) {
     return (
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Typography variant="body2" color="text.secondary">
-                {label}:
+        <Box
+            sx={{
+                p: 1.25,
+                borderRadius: 1.5,
+                bgcolor: highlight ? "primary.50" : "action.hover",
+                border: "1px solid",
+                borderColor: highlight ? "primary.200" : "transparent",
+            }}
+        >
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
             </Typography>
             <Typography
-                variant="body2"
-                fontWeight={bold ? 600 : 400}
-                color={valueColor || "text.primary"}
+                variant="subtitle2"
+                fontWeight={700}
+                color={highlight ? "primary.main" : "text.primary"}
             >
                 {value}
             </Typography>
@@ -329,16 +367,9 @@ function InfoRow({ label, value, valueColor, bold = false }: InfoRowProps) {
     );
 }
 
-// ==============================
-// Helpers
-// ==============================
 function formatCurrency(value: number): string {
     return value.toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL",
     });
-}
-
-function formatDate(dateString: string | null): string {
-    return formatDateBR(dateString);
 }

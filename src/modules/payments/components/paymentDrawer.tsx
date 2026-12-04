@@ -1,19 +1,15 @@
-// src/modules/payments/components/paymentDrawer.tsx
 import {
-    Drawer,
-    Box,
-    Typography,
-    IconButton,
     Button,
     Divider,
     CircularProgress,
     Stack,
     Tooltip,
 } from "@mui/material";
-import { X, Pencil, CreditCard } from "lucide-react";
+import { Pencil, CreditCard, CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FormProvider } from "react-hook-form";
 
+import EntityDrawer from "@/components/EntityDrawer";
 import { usePaymentDrawerController } from "../hooks/usePaymentDrawerController";
 import PaymentView from "./PaymentView";
 import PaymentMethodsBuilder from "./PaymentMethodsBuilder";
@@ -21,9 +17,6 @@ import PaymentMethodsBuilder from "./PaymentMethodsBuilder";
 import type { PaymentStatus } from "../types/paymentEnums";
 import type { PaymentDetails, Payment } from "../types";
 
-// ==============================
-// Tipagens
-// ==============================
 interface PaymentDrawerProps {
     open: boolean;
     mode: "edit" | "view";
@@ -37,9 +30,6 @@ interface PaymentDrawerProps {
     onUpdated: (payment: Payment) => void;
 }
 
-// ==============================
-// Componente principal
-// ==============================
 export default function PaymentDrawer({
     open,
     mode,
@@ -85,7 +75,6 @@ export default function PaymentDrawer({
         setCurrentPayment(payment ?? null);
     }, [payment]);
 
-    // Atualiza status e reflete localmente sem aguardar o React Query
     const handleStatusChangeWithOptimisticUpdate = async (
         status: PaymentStatus,
         reason?: string
@@ -95,136 +84,104 @@ export default function PaymentDrawer({
         setCurrentPayment((prev) => (prev ? { ...prev, status } : prev));
     };
 
-    // Edição bloqueada quando qualquer método já foi pago — backend rejeita o replace
-    const isEditBlocked =
-        !!currentPayment?.methods?.some(
-            (m) => m.isPaid || m.installmentItems.some((installment) => installment.paidAt !== null)
-        );
+    // Edição bloqueada quando qualquer método já foi pago
+    const isEditBlocked = Boolean(
+        currentPayment?.methods?.some(
+            (m) =>
+                m.isPaid ||
+                m.installmentItems.some((installment) => installment.paidAt !== null)
+        )
+    );
+
+    const drawerTitle = isEdit
+        ? `Editar pagamento #${currentPayment?.id ?? ""}`
+        : `Detalhes do pagamento #${currentPayment?.id ?? ""}`;
 
     return (
-        <Drawer
-            anchor="right"
+        <EntityDrawer
             open={open}
+            title={drawerTitle}
+            mode={mode}
+            width={{ xs: "100%", sm: 620, md: 760 }}
             onClose={onClose}
-            ModalProps={{ keepMounted: true }}
-            PaperProps={{
-                sx: {
-                    width: { xs: "100%", sm: 600, md: 800 },
-                    maxWidth: "100vw",
-                    p: { xs: 2, sm: 3 },
-                    display: "flex",
-                    flexDirection: "column",
-                },
-            }}
-        >
-            {/* Header */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    mb: 2,
-                }}
-            >
-                <Typography variant="h6" fontWeight="bold">
-                    {isEdit
-                        ? `Editar pagamento #${currentPayment?.id}`
-                        : `Pagamento #${currentPayment?.id}`}
-                </Typography>
-
-                <IconButton onClick={onClose}>
-                    <X size={20} />
-                </IconButton>
-            </Box>
-
-            <Divider sx={{ mb: 2 }} />
-
-            {/* Conteúdo principal */}
-            <Box
-                sx={{
-                    flexGrow: 1,
-                    overflowY: "auto",
-                    maxHeight: "calc(100vh - 120px)",
-                    pb: 3,
-                }}
-            >
-                {/* MODO VIEW */}
-                {isView && currentPayment && (
-                    <Box>
-                        <Stack direction="row" spacing={1} mb={2} flexWrap="wrap">
-                            <Tooltip
-                                title={
-                                    isEditBlocked
-                                        ? "Não é possível editar: um ou mais métodos já foram pagos"
-                                        : ""
-                                }
-                            >
-                                {/* span necessário para Tooltip funcionar em botão desabilitado */}
-                                <span>
-                                    <Button
-                                        size="small"
-                                        variant="outlined"
-                                        startIcon={<Pencil size={14} />}
-                                        onClick={onEdit}
-                                        disabled={isEditBlocked}
-                                    >
-                                        Editar
-                                    </Button>
-                                </span>
-                            </Tooltip>
-                            {currentPayment.status === "PENDING" && (
+            extraActions={
+                isView &&
+                currentPayment && (
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <Tooltip
+                            title={
+                                isEditBlocked
+                                    ? "Não é possível editar: um ou mais métodos já foram pagos"
+                                    : ""
+                            }
+                        >
+                            <span>
                                 <Button
                                     size="small"
-                                    variant="contained"
-                                    color="success"
-                                    onClick={() =>
-                                        handleStatusChangeWithOptimisticUpdate("CONFIRMED")
-                                    }
+                                    variant="outlined"
+                                    startIcon={<Pencil size={14} />}
+                                    onClick={onEdit}
+                                    disabled={isEditBlocked}
                                 >
-                                    Confirmar
+                                    Editar
                                 </Button>
-                            )}
+                            </span>
+                        </Tooltip>
 
+                        {currentPayment.status === "PENDING" && (
+                            <Button
+                                size="small"
+                                variant="contained"
+                                color="success"
+                                startIcon={<CheckCircle size={14} />}
+                                onClick={() =>
+                                    handleStatusChangeWithOptimisticUpdate("CONFIRMED")
+                                }
+                            >
+                                Confirmar
+                            </Button>
+                        )}
+                    </Stack>
+                )
+            }
+        >
+            {/* MODO VIEW */}
+            {isView && currentPayment && (
+                <PaymentView
+                    paymentId={currentPayment.id}
+                    initialPayment={currentPayment}
+                    onPayInstallment={handlePayInstallment}
+                />
+            )}
+
+            {/* MODO EDIT */}
+            {isEdit && (
+                <FormProvider {...methods}>
+                    <form onSubmit={handleSubmit}>
+                        <Stack spacing={3}>
+                            <PaymentMethodsBuilder />
+
+                            <Divider />
+
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                fullWidth
+                                startIcon={
+                                    configuring ? (
+                                        <CircularProgress size={18} color="inherit" />
+                                    ) : (
+                                        <CreditCard size={18} />
+                                    )
+                                }
+                                disabled={configuring}
+                            >
+                                {configuring ? "Salvando..." : "Salvar pagamento"}
+                            </Button>
                         </Stack>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        <PaymentView
-                            paymentId={currentPayment.id}
-                            initialPayment={currentPayment}
-                            onPayInstallment={handlePayInstallment}
-                        />
-                    </Box>
-                )}
-
-                {/* MODO EDIT */}
-                {isEdit && (
-                    <FormProvider {...methods}>
-                        <form onSubmit={handleSubmit}>
-                            <Stack spacing={3}>
-                                {/* Builder de métodos — gerencia methods[] com validação da soma */}
-                                <PaymentMethodsBuilder />
-
-                                <Divider />
-
-                                <Button
-                                    type="submit"
-                                    variant="contained"
-                                    fullWidth
-                                    startIcon={
-                                        configuring
-                                            ? <CircularProgress size={18} />
-                                            : <CreditCard size={18} />
-                                    }
-                                    disabled={configuring}
-                                >
-                                    {configuring ? "Salvando..." : "Salvar pagamento"}
-                                </Button>
-                            </Stack>
-                        </form>
-                    </FormProvider>
-                )}
-            </Box>
-        </Drawer>
+                    </form>
+                </FormProvider>
+            )}
+        </EntityDrawer>
     );
 }

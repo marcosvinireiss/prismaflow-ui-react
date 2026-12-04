@@ -7,6 +7,7 @@ import {
     Alert,
     Button,
     Divider,
+    Grid,
 } from "@mui/material";
 import { useMemo, useState, useRef } from "react";
 import { useReactToPrint } from "react-to-print";
@@ -23,9 +24,6 @@ import type { PaymentInstallmentItem, PaymentMethodItem } from "../types/payment
 import type { PaymentDetails } from "../types";
 import formatDateBR from "@/utils/format-date";
 
-// ==============================
-// Props
-// ==============================
 interface PaymentViewProps {
     paymentId: number | undefined;
     initialPayment?: PaymentDetails | null;
@@ -36,9 +34,6 @@ interface PaymentViewProps {
     ) => Promise<void>;
 }
 
-// ==============================
-// Componente principal
-// ==============================
 export default function PaymentView({
     paymentId,
     initialPayment,
@@ -55,12 +50,10 @@ export default function PaymentView({
     const carnetRef = useRef<HTMLDivElement>(null);
 
     const { data: apiResponse, isLoading, error, isFetching } = useGetPaymentById(paymentId);
+
     const payment = useMemo(() => {
         const fetchedPayment = apiResponse?.data;
-
-        if (!fetchedPayment) {
-            return initialPayment ?? undefined;
-        }
+        if (!fetchedPayment) return initialPayment ?? undefined;
 
         return {
             ...fetchedPayment,
@@ -84,39 +77,25 @@ export default function PaymentView({
         `,
     });
 
-    const handleOpenPrintDialog = () => {
-        setPrintDialogOpen(true);
-    };
-
-    const handleClosePrintDialog = () => {
-        setPrintDialogOpen(false);
-    };
-
     const handleConfirmCarnetPrint = (logoSrc: string | null) => {
         setCarnetCoverLogoSrc(logoSrc);
         setPrintDialogOpen(false);
-        window.setTimeout(() => {
-            handlePrint();
-        }, 50);
+        window.setTimeout(() => handlePrint(), 50);
     };
 
-    // Valor pendente total do pagamento
     const pendingAmount = useMemo(() => {
         if (!payment) return 0;
         return Math.max(0, payment.total - payment.paidAmount);
     }, [payment]);
 
-    // Métodos que possuem parcelas
     const installmentMethods = useMemo(
-        () => payment?.methods.filter(
-            (m) => m.method === "INSTALLMENT" && m.installmentItems.length > 0
-        ) ?? [],
+        () =>
+            payment?.methods.filter(
+                (m) => m.method === "INSTALLMENT" && m.installmentItems.length > 0
+            ) ?? [],
         [payment]
     );
 
-    const hasInstallments = installmentMethods.length > 0;
-
-    // Resumo por método de parcelamento
     const installmentStatsByMethod = useMemo(() => {
         return installmentMethods.map((m) => {
             const paid = m.installmentItems.filter((i) => i.paidAt !== null).length;
@@ -135,7 +114,6 @@ export default function PaymentView({
         });
     }, [installmentMethods]);
 
-    // Achata todas as parcelas de todos os métodos para busca por id
     const allInstallmentItems = useMemo(
         () => payment?.methods.flatMap((m) => m.installmentItems) ?? [],
         [payment]
@@ -143,14 +121,17 @@ export default function PaymentView({
 
     const getStatusColor = (status: PaymentStatus) => {
         switch (status) {
-            case "CONFIRMED": return "success";
-            case "PENDING": return "warning";
-            case "CANCELED": return "error";
-            default: return "default";
+            case "CONFIRMED":
+                return "success";
+            case "PENDING":
+                return "warning";
+            case "CANCELED":
+                return "error";
+            default:
+                return "default";
         }
     };
 
-    // Handlers: pagar parcela
     const handleOpenPayDialog = (installmentId: number) => {
         const installment = allInstallmentItems.find((i) => i.id === installmentId);
         if (installment) {
@@ -171,12 +152,6 @@ export default function PaymentView({
         setSelectedInstallment(null);
     };
 
-    const handleClosePayDialog = () => {
-        setPayDialogOpen(false);
-        setSelectedInstallment(null);
-    };
-
-    // Handlers: editar parcela
     const handleOpenEditDialog = (installment: PaymentInstallmentItem) => {
         setSelectedInstallment(installment);
         setEditDialogOpen(true);
@@ -193,16 +168,10 @@ export default function PaymentView({
         setSelectedInstallment(null);
     };
 
-    const handleCloseEditDialog = () => {
-        setEditDialogOpen(false);
-        setSelectedInstallment(null);
-    };
-
-    // Estados de carregamento e erro
     if (!paymentId) {
         return (
-            <Alert severity="info" sx={{ mt: 2 }}>
-                Selecione um pagamento para visualizar os detalhes
+            <Alert severity="info">
+                Selecione um pagamento para visualizar os detalhes.
             </Alert>
         );
     }
@@ -210,8 +179,8 @@ export default function PaymentView({
     if (isLoading || isFetching) {
         return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight={200}>
-                <CircularProgress />
-                <Typography variant="body2" sx={{ ml: 2 }}>
+                <CircularProgress size={24} />
+                <Typography variant="body2" color="text.secondary" sx={{ ml: 1.5 }}>
                     Carregando detalhes do pagamento...
                 </Typography>
             </Box>
@@ -220,7 +189,7 @@ export default function PaymentView({
 
     if (error) {
         return (
-            <Alert severity="error" sx={{ mt: 2 }}>
+            <Alert severity="error">
                 Erro ao carregar detalhes do pagamento:{" "}
                 {error.response?.data?.message ?? error.message}
             </Alert>
@@ -228,196 +197,226 @@ export default function PaymentView({
     }
 
     if (!payment) {
-        return (
-            <Alert severity="warning" sx={{ mt: 2 }}>
-                Pagamento não encontrado
-            </Alert>
-        );
+        return <Alert severity="warning">Pagamento não encontrado.</Alert>;
     }
+
+    const saleDateFormatted = formatDateBR(payment.saleDate ?? payment.sale?.saleDate);
+    const lastPaymentFormatted = formatDateBR(payment.lastPaymentAt);
 
     return (
         <>
             <Stack spacing={3}>
-                {/* Informações Básicas */}
-                <Box component="section">
-                    <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                        Informações Básicas
-                    </Typography>
-                    <Stack spacing={1}>
-                        <Row label="ID" value={payment.id} />
-                        <Row label="ID da Venda" value={payment.saleId} />
-                        <Row label="Cliente" value={payment.clientName ?? "-"} />
-                        <Row
-                            label="Status"
-                            value={
-                                <Chip
-                                    label={PaymentStatusLabels[payment.status]}
-                                    color={getStatusColor(payment.status)}
-                                    size="small"
-                                />
-                            }
-                        />
-                    </Stack>
+                {/* 1. Identificação + Status */}
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        gap: 2,
+                    }}
+                >
+                    <Box>
+                        <Typography variant="h6" fontWeight={600} lineHeight={1.3}>
+                            {payment.clientName || "Cliente não informado"}
+                        </Typography>
+                        <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            display="block"
+                            sx={{ mt: 0.25 }}
+                        >
+                            Pagamento #{payment.id} • Venda #{payment.saleId}
+                        </Typography>
+                    </Box>
+
+                    <Chip
+                        label={PaymentStatusLabels[payment.status]}
+                        color={getStatusColor(payment.status)}
+                        size="small"
+                    />
                 </Box>
 
-                <Divider />
+                {/* 2. Valores */}
+                <Box>
+                    <SectionTitle>Valores</SectionTitle>
+                    <Grid container spacing={1.25}>
+                        <Grid size={{ xs: 12, sm: 4 }}>
+                            <MetricCard
+                                label="Valor Total"
+                                value={formatCurrency(payment.total)}
+                                highlight
+                            />
+                        </Grid>
+                        <Grid size={{ xs: 6, sm: 4 }}>
+                            <MetricCard
+                                label="Valor Pago"
+                                value={formatCurrency(payment.paidAmount)}
+                            />
+                        </Grid>
+                        <Grid size={{ xs: 6, sm: 4 }}>
+                            <MetricCard
+                                label="Valor Pendente"
+                                value={formatCurrency(pendingAmount)}
+                            />
+                        </Grid>
+                    </Grid>
 
-                {/* Métodos de Pagamento */}
-                <Box component="section">
-                    <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                        Métodos de Pagamento
-                    </Typography>
-                    <Stack spacing={1.5}>
-                        {payment.methods.length === 0 && (
-                            <Typography variant="body2" color="text.secondary">
-                                Nenhum método configurado
-                            </Typography>
-                        )}
-                        {payment.methods.map((m: PaymentMethodItem) => (
-                            <Box
-                                key={m.id}
-                                sx={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "flex-start",
-                                    gap: 1,
-                                }}
-                            >
-                                <Box>
-                                    <Typography variant="body2" fontWeight={600}>
-                                        {PaymentMethodLabels[m.method]}
-                                        {m.method === "INSTALLMENT" && m.installments
-                                            ? ` — ${m.installments}x`
-                                            : ""}
-                                    </Typography>
-                                    {/* Data do pagamento — apenas para métodos à vista já pagos */}
-                                    {m.paidAt && (
-                                        <Typography variant="caption" color="text.secondary">
-                                            Pago em {formatDateBR(m.paidAt)}
-                                        </Typography>
-                                    )}
-                                </Box>
-
-                                <Stack direction="row" spacing={1} alignItems="center">
-                                    <Typography variant="body2" color="text.secondary">
-                                        {formatCurrency(m.amount)}
-                                    </Typography>
-                                    <Chip
-                                        label={m.isPaid ? "Pago" : "Pendente"}
-                                        color={m.isPaid ? "success" : "default"}
-                                        size="small"
-                                    />
-                                </Stack>
-                            </Box>
-                        ))}
-                    </Stack>
-                </Box>
-
-                <Divider />
-
-                {/* Valores */}
-                <Box component="section">
-                    <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                        Valores
-                    </Typography>
-                    <Stack spacing={1}>
+                    <Stack
+                        spacing={0.75}
+                        divider={<Divider flexItem sx={{ borderStyle: "dashed" }} />}
+                        sx={{ mt: 1.5 }}
+                    >
                         <Row label="Subtotal" value={formatCurrency(payment.subtotal)} />
                         <Row label="Desconto" value={formatCurrency(payment.discount)} />
-                        <Row label="Valor Total" value={formatCurrency(payment.total)} />
-                        <Row label="Valor Pago" value={formatCurrency(payment.paidAmount)} />
-                        <Row label="Valor Pendente" value={formatCurrency(pendingAmount)} />
-                        <Row
-                            label="Parcelas Pagas"
-                            value={`${payment.installmentsPaid}`}
-                        />
+                        <Row label="Parcelas Pagas" value={payment.installmentsPaid} />
+                        <Row label="Data da venda" value={saleDateFormatted} />
+                        <Row label="Último pagamento" value={lastPaymentFormatted} />
                     </Stack>
                 </Box>
 
                 <Divider />
 
-                {/* Datas */}
-                <Box component="section">
-                    <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                        Datas
-                    </Typography>
-                    <Stack spacing={1}>
-                        <Row
-                            label="Data da venda"
-                            value={formatDateBR(payment.saleDate ?? payment.sale?.saleDate)}
-                        />
-                        <Row label="Último pagamento" value={formatDateBR(payment.lastPaymentAt)} />
-                    </Stack>
+                {/* 3. Métodos de Pagamento */}
+                <Box>
+                    <SectionTitle>Métodos de pagamento</SectionTitle>
+                    {payment.methods.length === 0 ? (
+                        <Typography variant="body2" color="text.secondary">
+                            Nenhum método configurado.
+                        </Typography>
+                    ) : (
+                        <Stack spacing={1.25}>
+                            {payment.methods.map((m: PaymentMethodItem) => (
+                                <Box
+                                    key={m.id}
+                                    sx={{
+                                        p: 1.5,
+                                        borderRadius: 1.5,
+                                        bgcolor: "action.hover",
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        gap: 2,
+                                    }}
+                                >
+                                    <Box>
+                                        <Typography variant="body2" fontWeight={600}>
+                                            {PaymentMethodLabels[m.method]}
+                                            {m.method === "INSTALLMENT" && m.installments
+                                                ? ` — ${m.installments}x`
+                                                : ""}
+                                        </Typography>
+                                        {m.paidAt && (
+                                            <Typography variant="caption" color="text.secondary">
+                                                Pago em {formatDateBR(m.paidAt)}
+                                            </Typography>
+                                        )}
+                                    </Box>
+
+                                    <Stack direction="row" spacing={1.25} alignItems="center">
+                                        <Typography variant="body2" fontWeight={600}>
+                                            {formatCurrency(m.amount)}
+                                        </Typography>
+                                        <Chip
+                                            label={m.isPaid ? "Pago" : "Pendente"}
+                                            color={m.isPaid ? "success" : "default"}
+                                            size="small"
+                                            variant={m.isPaid ? "filled" : "outlined"}
+                                        />
+                                    </Stack>
+                                </Box>
+                            ))}
+                        </Stack>
+                    )}
                 </Box>
 
-                {/* Resumo e tabela por método de parcelamento */}
-                {hasInstallments && installmentMethods.map((m, index) => (
-                    <Box key={m.id} component="section">
-                        <Divider sx={{ mb: 2 }} />
+                {/* 4. Resumo e Tabela por Método de Parcelamento */}
+                {installmentMethods.map((m, index) => {
+                    const stats = installmentStatsByMethod[index];
+                    const installmentValue = m.amount / (m.installments ?? 1);
 
-                        <Box
-                            sx={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center",
-                                mb: 1,
-                            }}
-                        >
-                            <Typography variant="subtitle1" fontWeight={600}>
-                                Carnê — {m.installments}x de{" "}
-                                {formatCurrency(m.amount / (m.installments ?? 1))}
-                            </Typography>
+                    return (
+                        <Box key={m.id}>
+                            <Divider sx={{ mb: 2.5 }} />
 
-                            {/* Botão de impressão apenas no primeiro método */}
-                            {index === 0 && (
-                                <Button
-                                    variant="outlined"
-                                    size="small"
-                                    startIcon={<Printer size={16} />}
-                                    onClick={handleOpenPrintDialog}
-                                >
-                                    Imprimir Carnê
-                                </Button>
-                            )}
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                flexWrap="wrap"
+                                gap={1}
+                                mb={1.5}
+                            >
+                                <Box>
+                                    <SectionTitle sx={{ mb: 0.25 }}>Carnê</SectionTitle>
+                                    <Typography variant="subtitle2" fontWeight={600}>
+                                        {m.installments}x de {formatCurrency(installmentValue)}
+                                    </Typography>
+                                </Box>
+
+                                {index === 0 && (
+                                    <Button
+                                        variant="outlined"
+                                        size="small"
+                                        startIcon={<Printer size={15} />}
+                                        onClick={() => setPrintDialogOpen(true)}
+                                    >
+                                        Imprimir Carnê
+                                    </Button>
+                                )}
+                            </Stack>
+
+                            {/* Resumo do carnê em grid compacto */}
+                            <Grid container spacing={1.25} mb={2}>
+                                <Grid size={{ xs: 6, sm: 3 }}>
+                                    <MetricCard
+                                        label="Total de Parcelas"
+                                        value={stats.total}
+                                        compact
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 6, sm: 3 }}>
+                                    <MetricCard
+                                        label="Parcelas Pagas"
+                                        value={`${stats.paid} de ${stats.total}`}
+                                        compact
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 6, sm: 3 }}>
+                                    <MetricCard
+                                        label="Total Pago"
+                                        value={formatCurrency(stats.totalPaid)}
+                                        compact
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 6, sm: 3 }}>
+                                    <MetricCard
+                                        label="Pendente"
+                                        value={formatCurrency(stats.totalPending)}
+                                        compact
+                                    />
+                                </Grid>
+                            </Grid>
+
+                            <SectionTitle>Detalhes das parcelas</SectionTitle>
+                            <InstallmentsTable
+                                installments={m.installmentItems}
+                                onPay={handleOpenPayDialog}
+                                onEdit={handleOpenEditDialog}
+                                loading={isFetching}
+                            />
                         </Box>
-
-                        {/* Resumo do método */}
-                        <Stack spacing={1} mb={2}>
-                            <Row
-                                label="Total de Parcelas"
-                                value={installmentStatsByMethod[index].total}
-                            />
-                            <Row
-                                label="Parcelas Pagas"
-                                value={`${installmentStatsByMethod[index].paid} de ${installmentStatsByMethod[index].total}`}
-                            />
-                            <Row
-                                label="Valor Total Pago"
-                                value={formatCurrency(installmentStatsByMethod[index].totalPaid)}
-                            />
-                            <Row
-                                label="Valor Pendente"
-                                value={formatCurrency(installmentStatsByMethod[index].totalPending)}
-                            />
-                        </Stack>
-
-                        {/* Tabela de parcelas do método */}
-                        <Typography variant="subtitle2" fontWeight={600} mb={1}>
-                            Detalhes das Parcelas
-                        </Typography>
-                        <InstallmentsTable
-                            installments={m.installmentItems}
-                            onPay={handleOpenPayDialog}
-                            onEdit={handleOpenEditDialog}
-                            loading={isFetching}
-                        />
-                    </Box>
-                ))}
+                    );
+                })}
             </Stack>
 
+            {/* Diálogos e template oculto de impressão */}
             <PayInstallmentDialog
                 open={payDialogOpen}
                 installment={selectedInstallment}
-                onClose={handleClosePayDialog}
+                onClose={() => {
+                    setPayDialogOpen(false);
+                    setSelectedInstallment(null);
+                }}
                 onConfirm={handleConfirmPay}
                 loading={isFetching}
             />
@@ -425,18 +424,20 @@ export default function PaymentView({
             <EditInstallmentDialog
                 open={editDialogOpen}
                 installment={selectedInstallment}
-                onClose={handleCloseEditDialog}
+                onClose={() => {
+                    setEditDialogOpen(false);
+                    setSelectedInstallment(null);
+                }}
                 onConfirm={handleConfirmEdit}
                 loading={isFetching}
             />
 
             <CarnetPrintDialog
                 open={printDialogOpen}
-                onClose={handleClosePrintDialog}
+                onClose={() => setPrintDialogOpen(false)}
                 onConfirm={handleConfirmCarnetPrint}
             />
 
-            {/* Template do carnê — oculto, usado apenas para impressão */}
             <Box sx={{ display: "none" }}>
                 <CarnetTemplate
                     ref={carnetRef}
@@ -449,34 +450,85 @@ export default function PaymentView({
 }
 
 // ==============================
-// Componente Row
+// Subcomponentes auxiliares
 // ==============================
-function Row({
+function SectionTitle({
+    children,
+    sx,
+}: {
+    children: React.ReactNode;
+    sx?: object;
+}) {
+    return (
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
+            sx={{
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1,
+                ...sx,
+            }}
+        >
+            {children}
+        </Typography>
+    );
+}
+
+function MetricCard({
     label,
     value,
+    highlight = false,
+    compact = false,
 }: {
     label: string;
-    value: string | number | React.ReactNode | null | undefined;
+    value: string | number;
+    highlight?: boolean;
+    compact?: boolean;
 }) {
-    if (value == null || value === "" || (typeof value === "number" && isNaN(value))) {
-        return null;
-    }
-
     return (
-        <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-            <Typography variant="body2" fontWeight={600} sx={{ minWidth: 140 }}>
-                {label}:
+        <Box
+            sx={{
+                p: compact ? 1.25 : 1.5,
+                borderRadius: 1.5,
+                bgcolor: highlight ? "primary.50" : "action.hover",
+                border: "1px solid",
+                borderColor: highlight ? "primary.200" : "transparent",
+            }}
+        >
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
             </Typography>
-            <Typography variant="body2" color="text.secondary" component="span">
+            <Typography
+                variant={compact ? "body2" : "subtitle1"}
+                fontWeight={700}
+                color={highlight ? "primary.main" : "text.primary"}
+            >
                 {value}
             </Typography>
         </Box>
     );
 }
 
-// ==============================
-// Helpers
-// ==============================
+function Row({ label, value }: { label: string; value: string | number | null | undefined }) {
+    if (value == null || value === "" || (typeof value === "number" && isNaN(value))) {
+        return null;
+    }
+
+    return (
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+                {label}
+            </Typography>
+            <Typography variant="body2" fontWeight={500} textAlign="right">
+                {value}
+            </Typography>
+        </Box>
+    );
+}
+
 function formatCurrency(value: number | undefined | null): string {
     if (value == null || isNaN(value)) return "R$ 0,00";
     return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

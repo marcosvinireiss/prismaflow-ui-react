@@ -1,4 +1,3 @@
-// components/InstallmentsTable.tsx
 import {
     Table,
     TableBody,
@@ -12,14 +11,13 @@ import {
     Tooltip,
     Box,
     Typography,
+    Button,
+    Stack,
 } from "@mui/material";
 import { DollarSign, Pencil, AlertCircle } from "lucide-react";
 import type { PaymentInstallmentItem } from "../types";
 import formatDateBR from "@/utils/format-date";
 
-// ==============================
-// Props
-// ==============================
 interface InstallmentsTableProps {
     installments: PaymentInstallmentItem[];
     onPay?: (installmentId: number, remainingAmount: number) => void;
@@ -28,9 +26,6 @@ interface InstallmentsTableProps {
     readOnly?: boolean;
 }
 
-// ==============================
-// 🔹 Componente principal
-// ==============================
 export default function InstallmentsTable({
     installments,
     onPay,
@@ -38,51 +33,33 @@ export default function InstallmentsTable({
     loading = false,
     readOnly = false,
 }: InstallmentsTableProps) {
-    // ==============================
-    // 🔹 Helper: Calcular status da parcela
-    // ==============================
     const getInstallmentStatus = (installment: PaymentInstallmentItem) => {
         const isPaid = installment.paidAmount >= installment.amount;
-        const isPartiallyPaid = installment.paidAmount > 0 && installment.paidAmount < installment.amount;
+        const isPartiallyPaid =
+            installment.paidAmount > 0 && installment.paidAmount < installment.amount;
 
-        // Verificar se está vencida (apenas se não estiver totalmente paga)
-        const isOverdue = !isPaid && installment.dueDate
-            ? new Date(installment.dueDate) < new Date()
-            : false;
+        // Considera vencida apenas após o fim do dia do vencimento
+        const isOverdue =
+            !isPaid && installment.dueDate
+                ? new Date(`${installment.dueDate.slice(0, 10)}T23:59:59`) < new Date()
+                : false;
 
         return { isPaid, isPartiallyPaid, isOverdue };
     };
 
-    // ==============================
-    // 🔹 Helper: Calcular valor restante
-    // ==============================
     const getRemainingAmount = (installment: PaymentInstallmentItem) => {
         return Math.max(0, installment.amount - installment.paidAmount);
     };
 
-    // ==============================
-    // 🔹 Helper: Formatar moeda
-    // ==============================
-    const formatCurrency = (value: number) => {
-        return value.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-        });
-    };
-
-    // ==============================
-    // 🔹 Render: Estado vazio
-    // ==============================
     if (!installments || installments.length === 0) {
         return (
             <Box
                 sx={{
-                    p: 4,
+                    p: 3,
                     textAlign: "center",
-                    border: "1px solid",
+                    border: "1px dashed",
                     borderColor: "divider",
-                    borderRadius: 1,
-                    bgcolor: "background.paper"
+                    borderRadius: 1.5,
                 }}
             >
                 <Typography variant="body2" color="text.secondary">
@@ -92,9 +69,6 @@ export default function InstallmentsTable({
         );
     }
 
-    // ==============================
-    // 🔹 Render: Tabela
-    // ==============================
     return (
         <TableContainer
             component={Paper}
@@ -102,106 +76,64 @@ export default function InstallmentsTable({
             sx={{
                 border: "1px solid",
                 borderColor: "divider",
-                borderRadius: 1,
+                borderRadius: 1.5,
             }}
         >
             <Table size="small">
-                {/* ========================================= */}
-                {/* 🔹 Cabeçalho */}
-                {/* ========================================= */}
                 <TableHead>
-                    <TableRow sx={{ bgcolor: "grey.50" }}>
-                        <TableCell sx={{ fontWeight: 600, width: 80 }}>
-                            #
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
+                    <TableRow sx={{ bgcolor: "action.hover" }}>
+                        <TableCell sx={{ fontWeight: 600, width: 48 }}>#</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>Vencimento</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }} align="right">
                             Valor
                         </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
+                        <TableCell sx={{ fontWeight: 600 }} align="right">
                             Pago
                         </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
+                        <TableCell sx={{ fontWeight: 600 }} align="right">
                             Restante
                         </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
-                            Vencimento
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
+                        <TableCell sx={{ fontWeight: 600 }} align="center">
                             Status
                         </TableCell>
                         {!readOnly && (
-                            <TableCell sx={{ fontWeight: 600, width: 120 }} align="right">
+                            <TableCell sx={{ fontWeight: 600 }} align="right">
                                 Ações
                             </TableCell>
                         )}
                     </TableRow>
                 </TableHead>
 
-                {/* ========================================= */}
-                {/* 🔹 Corpo da tabela */}
-                {/* ========================================= */}
                 <TableBody>
                     {installments.map((installment) => {
-                        const { isPaid, isPartiallyPaid, isOverdue } = getInstallmentStatus(installment);
+                        const { isPaid, isPartiallyPaid, isOverdue } =
+                            getInstallmentStatus(installment);
                         const remainingAmount = getRemainingAmount(installment);
 
                         return (
                             <TableRow
                                 key={installment.id}
                                 sx={{
-                                    "&:hover": {
-                                        bgcolor: "action.hover",
-                                    },
-                                    // Destacar parcelas vencidas
-                                    ...(isOverdue && {
-                                        bgcolor: "error.50",
-                                    }),
-                                    // Destacar parcelas pagas
-                                    ...(isPaid && {
-                                        bgcolor: "success.50",
-                                    }),
+                                    "&:last-child td": { borderBottom: 0 },
+                                    "&:hover": { bgcolor: "action.hover" },
                                 }}
                             >
                                 {/* Sequência */}
                                 <TableCell>
-                                    <Typography variant="body2" fontWeight={600}>
+                                    <Typography variant="body2" fontWeight={600} color="text.secondary">
                                         {installment.sequence}
-                                    </Typography>
-                                </TableCell>
-
-                                {/* Valor */}
-                                <TableCell>
-                                    <Typography variant="body2">
-                                        {formatCurrency(installment.amount)}
-                                    </Typography>
-                                </TableCell>
-
-                                {/* Valor Pago */}
-                                <TableCell>
-                                    <Typography
-                                        variant="body2"
-                                        color={isPartiallyPaid ? "warning.main" : "text.primary"}
-                                        fontWeight={isPartiallyPaid ? 600 : 400}
-                                    >
-                                        {formatCurrency(installment.paidAmount)}
-                                    </Typography>
-                                </TableCell>
-
-                                {/* Valor Restante */}
-                                <TableCell>
-                                    <Typography
-                                        variant="body2"
-                                        color={remainingAmount > 0 ? "error.main" : "success.main"}
-                                        fontWeight={remainingAmount > 0 ? 600 : 400}
-                                    >
-                                        {formatCurrency(remainingAmount)}
                                     </Typography>
                                 </TableCell>
 
                                 {/* Data de Vencimento */}
                                 <TableCell>
-                                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                                        <Typography variant="body2">
+                                    <Stack direction="row" alignItems="center" spacing={0.75}>
+                                        <Typography
+                                            variant="body2"
+                                            color={isOverdue ? "error.main" : "text.primary"}
+                                            fontWeight={isOverdue ? 600 : 400}
+                                            sx={{ fontVariantNumeric: "tabular-nums" }}
+                                        >
                                             {formatDateBR(installment.dueDate)}
                                         </Typography>
                                         {isOverdue && (
@@ -209,38 +141,78 @@ export default function InstallmentsTable({
                                                 <AlertCircle size={14} color="#d32f2f" />
                                             </Tooltip>
                                         )}
-                                    </Box>
+                                    </Stack>
+                                </TableCell>
+
+                                {/* Valor */}
+                                <TableCell align="right">
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ fontVariantNumeric: "tabular-nums" }}
+                                    >
+                                        {formatCurrency(installment.amount)}
+                                    </Typography>
+                                </TableCell>
+
+                                {/* Valor Pago */}
+                                <TableCell align="right">
+                                    <Typography
+                                        variant="body2"
+                                        color={
+                                            isPaid
+                                                ? "success.main"
+                                                : isPartiallyPaid
+                                                    ? "warning.main"
+                                                    : "text.secondary"
+                                        }
+                                        fontWeight={installment.paidAmount > 0 ? 600 : 400}
+                                        sx={{ fontVariantNumeric: "tabular-nums" }}
+                                    >
+                                        {formatCurrency(installment.paidAmount)}
+                                    </Typography>
+                                </TableCell>
+
+                                {/* Valor Restante */}
+                                <TableCell align="right">
+                                    <Typography
+                                        variant="body2"
+                                        color={remainingAmount > 0 ? "text.primary" : "text.disabled"}
+                                        fontWeight={remainingAmount > 0 ? 600 : 400}
+                                        sx={{ fontVariantNumeric: "tabular-nums" }}
+                                    >
+                                        {formatCurrency(remainingAmount)}
+                                    </Typography>
                                 </TableCell>
 
                                 {/* Status */}
-                                <TableCell>
+                                <TableCell align="center">
                                     {isPaid ? (
                                         <Chip
                                             label="Paga"
                                             color="success"
                                             size="small"
-                                            sx={{ fontWeight: 500 }}
+                                            variant="outlined"
                                         />
                                     ) : isPartiallyPaid ? (
                                         <Chip
                                             label="Parcial"
                                             color="warning"
                                             size="small"
-                                            sx={{ fontWeight: 500 }}
+                                            variant="outlined"
                                         />
                                     ) : isOverdue ? (
                                         <Chip
                                             label="Vencida"
                                             color="error"
                                             size="small"
-                                            sx={{ fontWeight: 500 }}
+                                            variant="filled"
                                         />
                                     ) : (
                                         <Chip
                                             label="Pendente"
                                             color="default"
                                             size="small"
-                                            sx={{ fontWeight: 500 }}
+                                            variant="outlined"
                                         />
                                     )}
                                 </TableCell>
@@ -248,35 +220,49 @@ export default function InstallmentsTable({
                                 {/* Ações */}
                                 {!readOnly && (
                                     <TableCell align="right">
-                                        <Box sx={{ display: "flex", gap: 0.5, justifyContent: "flex-end" }}>
-                                            {/* Botão Pagar - apenas para parcelas não totalmente pagas */}
+                                        <Stack
+                                            direction="row"
+                                            spacing={0.5}
+                                            justifyContent="flex-end"
+                                            alignItems="center"
+                                        >
                                             {!isPaid && onPay && (
-                                                <Tooltip title={`Pagar ${formatCurrency(remainingAmount)}`}>
-                                                    <IconButton
+                                                <Tooltip
+                                                    title={`Registrar pagamento de ${formatCurrency(remainingAmount)}`}
+                                                >
+                                                    <Button
                                                         size="small"
+                                                        variant="outlined"
                                                         color="primary"
-                                                        onClick={() => onPay(installment.id, remainingAmount)}
+                                                        startIcon={<DollarSign size={13} />}
+                                                        onClick={() =>
+                                                            onPay(installment.id, remainingAmount)
+                                                        }
                                                         disabled={loading}
+                                                        sx={{
+                                                            py: 0.25,
+                                                            px: 1,
+                                                            minWidth: "auto",
+                                                            fontSize: "0.75rem",
+                                                        }}
                                                     >
-                                                        <DollarSign size={16} />
-                                                    </IconButton>
+                                                        Pagar
+                                                    </Button>
                                                 </Tooltip>
                                             )}
 
-                                            {/* Botão Editar */}
                                             {onEdit && (
                                                 <Tooltip title="Editar parcela">
                                                     <IconButton
                                                         size="small"
-                                                        color="default"
                                                         onClick={() => onEdit(installment)}
                                                         disabled={loading}
                                                     >
-                                                        <Pencil size={16} />
+                                                        <Pencil size={15} />
                                                     </IconButton>
                                                 </Tooltip>
                                             )}
-                                        </Box>
+                                        </Stack>
                                     </TableCell>
                                 )}
                             </TableRow>
@@ -286,4 +272,11 @@ export default function InstallmentsTable({
             </Table>
         </TableContainer>
     );
+}
+
+function formatCurrency(value: number) {
+    return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    });
 }
