@@ -31,7 +31,7 @@ export type ColumnDef<T extends object> = {
     render?: (row: T) => React.ReactNode;
 };
 
-type PFTableProps<T extends object> = {
+type TableComponentProps<T extends object> = {
     columns: ColumnDef<T>[];
     rows: T[];
     loading?: boolean;
@@ -53,7 +53,7 @@ type PFTableProps<T extends object> = {
 // ==========================
 // 🔹 Componente principal
 // ==========================
-export default function PFTable<T extends object>({
+export default function TableComponent<T extends object>({
     columns,
     rows,
     loading = false,
@@ -70,7 +70,7 @@ export default function PFTable<T extends object>({
     onSelectRow,
     onSelectAll,
     isRowDisabled,
-}: PFTableProps<T>) {
+}: TableComponentProps<T>) {
     const pageRowIds = rows.map((r, i) => (getRowId ? getRowId(r, i) : i));
     const allSelected =
         pageRowIds.length > 0 && pageRowIds.every((id) => selectedRows.includes(id));

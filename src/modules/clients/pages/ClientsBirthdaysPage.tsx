@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Paper } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import formatDateBR from "@/utils/format-date";
 import BirthdayMessageModal from "../components/BirthdayMessageModal";
 import type { Client } from "../types/clientTypes";
@@ -91,7 +91,7 @@ export default function ClientsBirthdaysPage() {
             />
 
             {/* 🔹 Tabela */}
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={clients}
                 total={total}

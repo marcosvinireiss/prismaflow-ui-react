@@ -1,5 +1,5 @@
 import { Button, FormControl, InputLabel, MenuItem, Paper, Select } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import ClientDrawer from "../components/client-drawer/ClientDrawer";
@@ -139,7 +139,7 @@ export default function ClientsPage() {
             />
 
             {/* Tabela */}
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={clients}
                 total={total}

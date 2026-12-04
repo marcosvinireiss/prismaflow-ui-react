@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Paper } from "@mui/material";
 
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useNotification } from "@/context/NotificationContext";
@@ -116,7 +116,7 @@ export default function ClientPrescriptionsPage() {
                 addLabel="Nova Receita"
             />
 
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={prescriptions}
                 total={total}

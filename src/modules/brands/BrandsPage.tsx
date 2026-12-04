@@ -1,5 +1,5 @@
 import { Paper, Button } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import type { Brand } from "./types/brandTypes";
@@ -94,7 +94,7 @@ export default function BrandsPage() {
             />
 
             {/* Tabela */}
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={brands}
                 total={total}

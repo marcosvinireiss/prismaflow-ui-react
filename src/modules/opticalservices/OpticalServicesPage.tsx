@@ -1,5 +1,5 @@
 import { Paper, Button } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import type { OpticalService } from "./types/opticalServiceTypes";
@@ -108,7 +108,7 @@ export default function OpticalServicesPage() {
             {/* ========================== */}
             {/* 🔹 Tabela */}
             {/* ========================== */}
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={services}
                 total={total}

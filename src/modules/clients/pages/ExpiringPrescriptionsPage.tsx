@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Paper, Button, Stack } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import formatDateBR from "@/utils/format-date";
 import PFDateToolbar from "../components/PFDateToolbar";
 
@@ -185,7 +185,7 @@ export default function ExpiringPrescriptionsPage() {
             />
 
             {/* 🔹 Tabela */}
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={prescriptions}
                 total={total}

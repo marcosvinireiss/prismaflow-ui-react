@@ -1,7 +1,7 @@
 // src/modules/expenses/ExpensesPage.tsx
 
 import { Paper, Button, MenuItem, TextField } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
+import TableComponent, { type ColumnDef } from "@/components/pf-table/TableComponent";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import type { Expense } from "./types/expenseTypes";
@@ -145,7 +145,7 @@ export default function ExpensesPage() {
             />
 
             {/* Tabela */}
-            <PFTable
+            <TableComponent
                 columns={columns}
                 rows={expenses}
                 total={total}
