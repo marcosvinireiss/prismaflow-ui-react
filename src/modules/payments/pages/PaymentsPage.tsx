@@ -1,7 +1,7 @@
 // src/modules/payments/pages/PaymentsPage.tsx
 import { Paper, Box } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import TopToolbar from "@/components/crud/TopToolbar";
+import PFTable, { type ColumnDef } from "@/components/PFTable";
+import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import formatDateBR from "@/utils/format-date";
 import PaymentDrawer from "../components/paymentDrawer";
 import PaymentFilters from "../components/PaymentFilters";

@@ -9,7 +9,7 @@ type PFMaintenanceProps = {
     backUrl?: string;
 };
 
-export default function PFMaintenance({
+export default function Maintenance({
     title = "Página em manutenção",
     description = "Estamos trabalhando para disponibilizar esta funcionalidade em breve.",
     onRefresh,

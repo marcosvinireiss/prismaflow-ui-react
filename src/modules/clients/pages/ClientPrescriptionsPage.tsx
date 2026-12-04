@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Paper } from "@mui/material";
 
-import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import TopToolbar from "@/components/crud/TopToolbar";
-import ConfirmDialog from "@/components/crud/ConfirmDialog";
+import PFTable, { type ColumnDef } from "@/components/PFTable";
+import TopToolbar from "@/components/top-tool-bar/TopToolbar";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { useNotification } from "@/context/NotificationContext";
 
 import PrescriptionModal from "@/modules/clients/components/prescriptionModal/PrescriptionModal";

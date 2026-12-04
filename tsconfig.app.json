@@ -24,7 +24,6 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
 
-    /* ⬇️ Adicione essas duas linhas abaixo */
     "baseUrl": ".", 
     "paths": {
       "@/*": ["src/*"]

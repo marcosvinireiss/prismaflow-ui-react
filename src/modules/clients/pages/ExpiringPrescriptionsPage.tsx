@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Paper, Button, Stack } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
+import PFTable, { type ColumnDef } from "@/components/PFTable";
 import formatDateBR from "@/utils/format-date";
 import PFDateToolbar from "../components/PFDateToolbar";
 

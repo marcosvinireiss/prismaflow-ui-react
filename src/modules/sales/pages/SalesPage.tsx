@@ -1,7 +1,7 @@
 import { Paper, Button } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import TopToolbar from "@/components/crud/TopToolbar";
-import ConfirmDialog from "@/components/crud/ConfirmDialog";
+import PFTable, { type ColumnDef } from "@/components/PFTable";
+import TopToolbar from "@/components/top-tool-bar/TopToolbar";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { useSalesPageController } from "../hooks/useSalesPageController";
 import type { Sale } from "../types/salesTypes";
 import formatDateBR from "@/utils/format-date";
