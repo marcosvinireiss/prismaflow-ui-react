@@ -1,0 +1,21 @@
+{
+    "version": "1.0",
+    "name": "PrismaFlow",
+    "description": "Sistema de gestão para óticas independentes: receitas oftalmológicas, vendas, crediário próprio e fluxo de caixa.",
+    "url": "https://prismaflow.vercel.app",
+    "documentation": "https://prismaflow.vercel.app/llms.txt",
+    "resources": [
+        {
+            "name": "landing_page",
+            "type": "webpage",
+            "url": "https://prismaflow.vercel.app/",
+            "description": "Página oficial do PrismaFlow com simulador interativo e cadastro para óticas fundadoras."
+        },
+        {
+            "name": "app_login",
+            "type": "application",
+            "url": "https://prismaflow.vercel.app/login",
+            "description": "Autenticação de usuários e acesso ao painel administrativo do PrismaFlow."
+        }
+    ]
+}

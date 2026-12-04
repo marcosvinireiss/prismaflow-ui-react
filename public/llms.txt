@@ -1,0 +1,15 @@
+# PrismaFlow
+
+> Sistema web de gestão desenvolvido para óticas independentes organizarem receitas oftalmológicas, vendas no balcão, crediário próprio com carnê A4 e fluxo de caixa diário de forma simples e acessível.
+
+## Principais Páginas
+
+- [Página Inicial e Simulador Interativo](https://prismaflow.vercel.app/): Apresentação completa do sistema, simulador de atendimento em 4 etapas e inscrição para o grupo de óticas fundadoras.
+- [Acesso ao Sistema (Login)](https://prismaflow.vercel.app/login): Portal de acesso exclusivo para óticas e colaboradores cadastrados.
+- [Portfólio do Criador](https://marcosvinireiss.vercel.app/): Projetos e informações técnicas sobre Marcos Vinícius, desenvolvedor responsável pelo PrismaFlow.
+
+## Funcionalidades Principais
+
+- [Simulador do Fluxo de Balcão](https://prismaflow.vercel.app/#simulador): Demonstração prática de visão diária, receita multifocal com cálculo automático de adição, emissão de carnê e fechamento de caixa.
+- [Oferta de Lançamento](https://prismaflow.vercel.app/#cadastro): Condições especiais de implantação e suporte direto para as 15 primeiras óticas fundadoras.
+- [História e Origem](https://prismaflow.vercel.app/#criador): Contexto real de criação do sistema dentro da rotina da Ótica Cristã e Ótica Reis em São Luís, Maranhão.

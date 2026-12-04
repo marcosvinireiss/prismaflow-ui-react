@@ -1,33 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/icons/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Título ajustado -->
-    <title>PrismaFlow</title>
+    <!-- Título padrão da guia do browser -->
+    <title>PrismaFlow | Sistema Simples para Gestão de Óticas</title>
 
-    <!-- Metatags -->
+    <!-- SEO Primário -->
     <meta
       name="description"
-      content="PrismaFlow é um ERP + CRM moderno que traz clareza e fluidez para a gestão de óticas independentes. Organize sua ótica com simplicidade e inovação."
+      content="Controle receitas oftalmológicas, vendas no balcão, crediário próprio com carnê A4 e o caixa da sua ótica sem planilhas e sem pagar caro."
     />
     <meta
       name="keywords"
-      content="PrismaFlow, ERP ótica, CRM ótica, gestão de óticas, sistema ótica, organização ótica"
+      content="sistema para ótica, gestão de ótica, programa para ótica, controle de receitas ótica, carnê crediário ótica, PrismaFlow"
     />
-    <meta name="author" content="PrismaFlow" />
+    <meta name="author" content="Marcos Vinícius — PrismaFlow" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prismaflow.vercel.app/" />
+    <link rel="ard" type="application/json" href="/.well-known/ard.json" />
 
-    <!-- Social (Open Graph) -->
-    <meta property="og:title" content="PrismaFlow — Gestão que flui" />
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/icons/logo.png" />
+    <link rel="apple-touch-icon" href="/icons/logo.png" />
+
+    <!-- Open Graph / WhatsApp / LinkedIn / Facebook -->
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PrismaFlow" />
+    <meta property="og:url" content="https://prismaflow.vercel.app/" />
+    <meta
+      property="og:title"
+      content="PrismaFlow | O sistema da sua ótica sem pagar caro"
+    />
     <meta
       property="og:description"
-      content="ERP + CRM feito para óticas independentes. Clareza, fluidez e modernidade na sua gestão."
+      content="Receitas com cálculo automático, vendas no balcão, carnê próprio em A4 e caixa organizado. Feito dentro de uma ótica real."
     />
-    <meta property="og:image" content="/icons/logo-prismaflow.ico" />
-    <link rel="icon" href="/icons/logo-prismaflow.ico" />
-    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://prismaflow.vercel.app/images/og-prismaflow.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PrismaFlow — Sistema de Gestão para Óticas"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="PrismaFlow | O sistema da sua ótica sem pagar caro"
+    />
+    <meta
+      name="twitter:description"
+      content="Controle receitas, vendas, crediário próprio e caixa da sua ótica de forma simples."
+    />
+    <meta
+      name="twitter:image"
+      content="https://prismaflow.vercel.app/images/og-prismaflow.png"
+    />
+
+    <!-- Dados Estruturados (JSON-LD para Google Rich Results) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PrismaFlow",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "pt-BR",
+        "description": "Sistema de gestão para óticas independentes com controle de receitas oftalmológicas, vendas, crediário próprio com carnê A4 e fluxo de caixa.",
+        "url": "https://prismaflow.vercel.app/",
+        "author": {
+          "@type": "Person",
+          "name": "Marcos Vinícius",
+          "url": "https://marcosvinireiss.vercel.app/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "BRL",
+          "availability": "https://schema.org/LimitedAvailability",
+          "description": "Condição especial de lançamento para as 15 primeiras óticas fundadoras."
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
