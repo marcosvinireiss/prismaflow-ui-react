@@ -4,9 +4,9 @@ import {
     Box,
     Button,
     Chip,
-    CircularProgress,
     Collapse,
     Container,
+    Divider,
     Grid,
     MenuItem,
     Paper,
@@ -16,24 +16,25 @@ import {
 } from "@mui/material";
 import {
     ArrowRight,
-    Award,
     CheckCircle2,
-    MailPlus,
+    Lock,
+    Mail,
     MessageCircle,
     ShieldCheck,
+    Sparkles,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useNotification } from "@/context/NotificationContext";
 import {
-    buildWhatsAppUrl,
+    buildLeadWhatsAppUrl,
+    FOUNDERS_REMAINING_SLOTS,
     FOUNDERS_TOTAL_SLOTS,
     LAUNCH_YEAR,
+    type LeadPayload,
     submitFounderLead,
+    validateBusinessEmail,
 } from "../services/leadService";
-import type {
-    FounderLeadPayload,
-    LeadSubmissionResult,
-} from "../types/landingTypes";
 
 const EMAIL_DOMAINS = [
     "gmail.com",
@@ -41,6 +42,20 @@ const EMAIL_DOMAINS = [
     "outlook.com",
     "yahoo.com.br",
     "icloud.com",
+];
+
+const STORES_OPTIONS = [
+    "1 loja",
+    "2 lojas",
+    "3 ou mais lojas",
+    "Ainda vou abrir minha ótica",
+];
+
+const FOUNDER_BENEFITS = [
+    "Desconto vitalício na mensalidade garantido em contrato",
+    "Ajuda direta na importação dos clientes e receitas do sistema antigo",
+    "Atendimento direto comigo no WhatsApp, sem robô nem fila",
+    "Sem fidelidade e sem multa de cancelamento",
 ];
 
 function formatBrazilianPhone(value: string): string {
@@ -53,129 +68,148 @@ function formatBrazilianPhone(value: string): string {
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
-const FOUNDER_BENEFITS = [
-    "Mensalidade vitalícia com desconto exclusivo garantido",
-    "Prioridade na implantação e ajuda para organizar seus cadastros",
-    "Contato direto com quem desenvolve o sistema para pedir melhorias",
-    "Sem fidelidade ou multa de cancelamento",
-];
-
 export default function FoundersOfferFormSection() {
-    const [submitting, setSubmitting] = useState(false);
+    const { addNotification } = useNotification();
+    const formOpenedAtRef = useRef<number>(Date.now());
+
     const [showEmailField, setShowEmailField] = useState(false);
-    const [result, setResult] = useState<LeadSubmissionResult | null>(null);
+    const [submittedLead, setSubmittedLead] = useState<LeadPayload | null>(null);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const {
         control,
         handleSubmit,
         watch,
-        formState: { errors },
-    } = useForm<FounderLeadPayload>({
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<LeadPayload>({
         defaultValues: {
-            ownerName: "",
-            opticalStoreName: "",
+            name: "",
+            opticalName: "",
             whatsapp: "",
             email: "",
-            storesCount: "1",
+            storesCount: "1 loja",
+            website: "",
         },
     });
 
-    const emailValue = watch("email") ?? "";
+    const emailValue = watch("email") || "";
 
-    const emailOptions = useMemo(() => {
+    const emailSuggestions = useMemo(() => {
         const trimmed = emailValue.trim();
-        if (!trimmed) return [];
-
-        const atIndex = trimmed.indexOf("@");
-        if (atIndex === -1) {
-            return EMAIL_DOMAINS.map((domain) => `${trimmed}@${domain}`);
-        }
-
-        const localPart = trimmed.slice(0, atIndex);
-        const typedDomain = trimmed.slice(atIndex + 1).toLowerCase();
-        if (!localPart) return [];
+        if (!trimmed || !trimmed.includes("@")) return [];
+        const [prefix, typedDomain = ""] = trimmed.split("@");
+        if (!prefix) return [];
 
         return EMAIL_DOMAINS.filter((domain) =>
-            domain.startsWith(typedDomain)
-        ).map((domain) => `${localPart}@${domain}`);
+            domain.startsWith(typedDomain.toLowerCase())
+        ).map((domain) => `${prefix}@${domain}`);
     }, [emailValue]);
 
-    const onSubmit = async (data: FounderLeadPayload) => {
-        setSubmitting(true);
+    const onSubmit = async (data: LeadPayload) => {
+        setSubmitError(null);
         try {
-            const response = await submitFounderLead(data);
-            setResult(response);
-        } finally {
-            setSubmitting(false);
+            const payload: LeadPayload = {
+                ...data,
+                formOpenedAt: formOpenedAtRef.current,
+            };
+
+            await submitFounderLead(payload);
+            setSubmittedLead(payload);
+
+            addNotification(
+                payload.email?.trim()
+                    ? "Vaga reservada! Enviamos uma confirmação no seu e-mail e logo te chamo no WhatsApp."
+                    : "Vaga reservada! Em breve vou te chamar no WhatsApp.",
+                "success"
+            );
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "Não foi possível concluir seu cadastro agora. Tente novamente ou fale direto no WhatsApp.";
+            setSubmitError(message);
+            addNotification(message, "error");
         }
     };
 
-    const handleReset = () => {
-        setResult(null);
-        setShowEmailField(false);
+    const handleResetForm = () => {
+        setSubmittedLead(null);
+        setSubmitError(null);
+        formOpenedAtRef.current = Date.now();
+        reset({
+            name: "",
+            opticalName: "",
+            whatsapp: "",
+            email: "",
+            storesCount: "1 loja",
+            website: "",
+        });
     };
 
     return (
         <Box
             id="cadastro"
             component="section"
-            sx={(theme) => ({
+            sx={{
                 py: { xs: 6, sm: 8, md: 11 },
-                borderBottom: "1px solid",
+                borderTop: "1px solid",
                 borderColor: "divider",
-                backgroundImage:
-                    theme.palette.mode === "dark"
-                        ? "radial-gradient(circle at 80% 30%, rgba(59, 130, 246, 0.12), transparent 55%)"
-                        : "radial-gradient(circle at 80% 30%, rgba(37, 99, 235, 0.06), transparent 55%)",
-            })}
+                bgcolor: "background.default",
+            }}
         >
             <Container maxWidth="lg">
                 <Grid container spacing={{ xs: 4, md: 6 }} alignItems="center">
                     {/* Coluna Esquerda: Oferta das 15 Vagas Fundadoras */}
                     <Grid size={{ xs: 12, md: 6 }}>
-                        <Stack spacing={2.25} alignItems="flex-start">
+                        <Stack spacing={2.5}>
                             <Chip
-                                icon={<Award size={14} />}
-                                label={`Turma Fundadora • Lançamento ${LAUNCH_YEAR}`}
+                                icon={<Sparkles size={14} />}
+                                label={`Turma Fundadora ${LAUNCH_YEAR} • ${FOUNDERS_REMAINING_SLOTS} de ${FOUNDERS_TOTAL_SLOTS} vagas disponíveis`}
                                 size="small"
                                 sx={{
+                                    alignSelf: "flex-start",
+                                    height: "auto",
+                                    py: 0.5,
+                                    px: 0.75,
                                     bgcolor: "primary.50",
                                     color: "primary.main",
                                     border: "1px solid",
                                     borderColor: "primary.200",
                                     fontWeight: 600,
-                                    "& .MuiChip-icon": { color: "primary.main" },
+                                    "& .MuiChip-label": {
+                                        whiteSpace: "normal",
+                                        lineHeight: 1.35,
+                                    },
                                 }}
                             />
 
                             <Typography
                                 variant="h2"
                                 sx={{
-                                    fontSize: { xs: "1.65rem", sm: "2rem", md: "2.35rem" },
+                                    fontSize: { xs: "1.7rem", sm: "2.15rem", md: "2.45rem" },
                                     fontWeight: 800,
-                                    lineHeight: 1.18,
+                                    lineHeight: 1.15,
                                     letterSpacing: "-0.025em",
                                 }}
                             >
-                                Apenas as{" "}
-                                <Box component="span" sx={{ color: "primary.main" }}>
-                                    {FOUNDERS_TOTAL_SLOTS} primeiras óticas
-                                </Box>{" "}
-                                terão mensalidade vitalícia com desconto.
+                                Entre no grupo das {FOUNDERS_TOTAL_SLOTS} primeiras óticas com
+                                condição de lançamento.
                             </Typography>
 
                             <Typography
                                 variant="body1"
                                 color="text.secondary"
-                                sx={{ fontSize: { xs: "0.95rem", md: "1rem" }, lineHeight: 1.65 }}
+                                lineHeight={1.7}
                             >
-                                O lançamento oficial acontece em{" "}
-                                <strong>{LAUNCH_YEAR}</strong>. Quem entrar agora na lista
-                                VIP garante o menor valor mensal congelado para sempre e
-                                acompanhamento próximo na implantação da loja.
+                                Estou abrindo apenas {FOUNDERS_TOTAL_SLOTS} vagas nesta primeira
+                                fase para acompanhar cada implantação de perto, migrar seus
+                                dados antigos e ajustar cada detalhe à rotina da sua loja.
                             </Typography>
 
-                            <Stack spacing={1.5} pt={0.5}>
+                            <Divider />
+
+                            <Stack spacing={1.5}>
                                 {FOUNDER_BENEFITS.map((benefit) => (
                                     <Stack
                                         key={benefit}
@@ -183,339 +217,360 @@ export default function FoundersOfferFormSection() {
                                         spacing={1.25}
                                         alignItems="flex-start"
                                     >
-                                        <Box
-                                            sx={{
-                                                mt: 0.2,
-                                                color: "primary.main",
-                                                flexShrink: 0,
-                                            }}
+                                        <CheckCircle2
+                                            size={18}
+                                            color="#16a34a"
+                                            style={{ marginTop: 2, flexShrink: 0 }}
+                                        />
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={500}
+                                            color="text.primary"
+                                            lineHeight={1.5}
                                         >
-                                            <CheckCircle2 size={18} strokeWidth={2.2} />
-                                        </Box>
-                                        <Typography variant="body2" fontWeight={500} lineHeight={1.55}>
                                             {benefit}
                                         </Typography>
                                     </Stack>
                                 ))}
                             </Stack>
-
-                            <Box pt={0.5}>
-                                <Button
-                                    component="a"
-                                    href={buildWhatsAppUrl()}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    variant="text"
-                                    size="small"
-                                    startIcon={<MessageCircle size={16} />}
-                                    sx={{ fontWeight: 600, px: 0 }}
-                                >
-                                    Prefere conversar antes? Chame direto no WhatsApp
-                                </Button>
-                            </Box>
                         </Stack>
                     </Grid>
 
-                    {/* Coluna Direita: Formulário Mobile-First */}
+                    {/* Coluna Direita: Card do Formulário */}
                     <Grid size={{ xs: 12, md: 6 }}>
                         <Paper
                             elevation={0}
-                            sx={(theme) => ({
+                            sx={{
                                 p: { xs: 2.5, sm: 3.5, md: 4 },
-                                borderRadius: { xs: 2.5, md: 3 },
-                                border: "1.5px solid",
-                                borderColor: result ? "success.main" : "primary.200",
+                                borderRadius: 3,
+                                border: "1px solid",
+                                borderColor: "divider",
                                 bgcolor: "background.paper",
-                                boxShadow:
-                                    theme.palette.mode === "dark"
-                                        ? "0 20px 40px rgba(0, 0, 0, 0.45)"
-                                        : "0 16px 36px rgba(15, 23, 42, 0.06)",
-                            })}
+                            }}
                         >
-                            {result ? (
-                                <Stack spacing={2.5} textAlign="center" py={2}>
-                                    <Box
-                                        sx={{
-                                            width: 52,
-                                            height: 52,
-                                            borderRadius: "50%",
-                                            bgcolor: "success.50",
-                                            color: "success.main",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            mx: "auto",
-                                        }}
-                                    >
-                                        <CheckCircle2 size={28} />
-                                    </Box>
+                            {!submittedLead ? (
+                                <Box
+                                    component="form"
+                                    onSubmit={handleSubmit(onSubmit)}
+                                    noValidate
+                                >
+                                    <Stack spacing={2.25}>
+                                        <Box>
+                                            <Typography variant="h6" fontWeight={800}>
+                                                Reserve sua vaga fundadora
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                color="text.secondary"
+                                                mt={0.25}
+                                            >
+                                                Leva menos de 30 segundos. Sem cartão de crédito e
+                                                sem compromisso.
+                                            </Typography>
+                                        </Box>
 
-                                    <Box>
-                                        <Typography variant="h6" fontWeight={700}>
-                                            Reserva registrada!
-                                        </Typography>
-                                        <Typography
-                                            variant="body2"
-                                            color="text.secondary"
-                                            sx={{ mt: 0.75, lineHeight: 1.6 }}
+                                        {submitError && (
+                                            <Alert severity="error" sx={{ borderRadius: 2 }}>
+                                                {submitError}
+                                            </Alert>
+                                        )}
+
+                                        {/* Campo Honeypot invisível para bloquear bots */}
+                                        <Controller
+                                            name="website"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <Box
+                                                    aria-hidden="true"
+                                                    sx={{
+                                                        position: "absolute",
+                                                        left: "-9999px",
+                                                        width: "1px",
+                                                        height: "1px",
+                                                        overflow: "hidden",
+                                                    }}
+                                                >
+                                                    <input
+                                                        {...field}
+                                                        type="text"
+                                                        tabIndex={-1}
+                                                        autoComplete="off"
+                                                        placeholder="Não preencha este campo"
+                                                    />
+                                                </Box>
+                                            )}
+                                        />
+
+                                        {/* Nome */}
+                                        <Controller
+                                            name="name"
+                                            control={control}
+                                            rules={{
+                                                required: "Informe seu nome",
+                                                minLength: {
+                                                    value: 2,
+                                                    message: "Digite seu nome completo",
+                                                },
+                                            }}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    {...field}
+                                                    label="Seu nome"
+                                                    placeholder="Ex.: Carlos Eduardo"
+                                                    size="small"
+                                                    fullWidth
+                                                    error={!!errors.name}
+                                                    helperText={errors.name?.message}
+                                                />
+                                            )}
+                                        />
+
+                                        {/* Nome da Ótica */}
+                                        <Controller
+                                            name="opticalName"
+                                            control={control}
+                                            rules={{
+                                                required: "Informe o nome da sua ótica",
+                                                minLength: {
+                                                    value: 2,
+                                                    message: "Digite o nome da ótica",
+                                                },
+                                            }}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    {...field}
+                                                    label="Nome da ótica"
+                                                    placeholder="Ex.: Ótica Visão Clara"
+                                                    size="small"
+                                                    fullWidth
+                                                    error={!!errors.opticalName}
+                                                    helperText={errors.opticalName?.message}
+                                                />
+                                            )}
+                                        />
+
+                                        {/* WhatsApp */}
+                                        <Controller
+                                            name="whatsapp"
+                                            control={control}
+                                            rules={{
+                                                required: "Informe seu WhatsApp com DDD",
+                                                validate: (val) => {
+                                                    const digits = (val || "").replace(/\D/g, "");
+                                                    return (
+                                                        digits.length >= 10 ||
+                                                        "Digite um WhatsApp válido com DDD"
+                                                    );
+                                                },
+                                            }}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    {...field}
+                                                    onChange={(e) =>
+                                                        field.onChange(
+                                                            formatBrazilianPhone(e.target.value)
+                                                        )
+                                                    }
+                                                    label="WhatsApp com DDD"
+                                                    placeholder="(98) 99999-9999"
+                                                    size="small"
+                                                    fullWidth
+                                                    inputProps={{ inputMode: "tel" }}
+                                                    error={!!errors.whatsapp}
+                                                    helperText={errors.whatsapp?.message}
+                                                />
+                                            )}
+                                        />
+
+                                        {/* Quantidade de lojas */}
+                                        <Controller
+                                            name="storesCount"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    {...field}
+                                                    select
+                                                    label="Quantas lojas você tem hoje?"
+                                                    size="small"
+                                                    fullWidth
+                                                >
+                                                    {STORES_OPTIONS.map((opt) => (
+                                                        <MenuItem key={opt} value={opt}>
+                                                            {opt}
+                                                        </MenuItem>
+                                                    ))}
+                                                </TextField>
+                                            )}
+                                        />
+
+                                        {/* Revelação Progressiva do E-mail Opcional */}
+                                        {!showEmailField && (
+                                            <Box>
+                                                <Button
+                                                    type="button"
+                                                    variant="text"
+                                                    size="small"
+                                                    startIcon={<Mail size={15} />}
+                                                    onClick={() => setShowEmailField(true)}
+                                                    sx={{
+                                                        px: 0.5,
+                                                        fontWeight: 600,
+                                                        color: "text.secondary",
+                                                        "&:hover": {
+                                                            color: "primary.main",
+                                                            bgcolor: "transparent",
+                                                        },
+                                                    }}
+                                                >
+                                                    Adicionar meu e-mail (opcional)
+                                                </Button>
+                                            </Box>
+                                        )}
+
+                                        <Collapse in={showEmailField} unmountOnExit>
+                                            <Controller
+                                                name="email"
+                                                control={control}
+                                                rules={{
+                                                    validate: (val) => {
+                                                        const result = validateBusinessEmail(val);
+                                                        return result.valid || result.message;
+                                                    },
+                                                }}
+                                                render={({ field }) => (
+                                                    <Autocomplete
+                                                        freeSolo
+                                                        options={emailSuggestions}
+                                                        inputValue={field.value || ""}
+                                                        onInputChange={(_, newValue) =>
+                                                            field.onChange(newValue)
+                                                        }
+                                                        onChange={(_, newValue) =>
+                                                            field.onChange(
+                                                                typeof newValue === "string"
+                                                                    ? newValue
+                                                                    : ""
+                                                            )
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <TextField
+                                                                {...params}
+                                                                label="E-mail para receber confirmação (opcional)"
+                                                                placeholder="voce@suaotica.com.br"
+                                                                size="small"
+                                                                fullWidth
+                                                                error={!!errors.email}
+                                                                helperText={
+                                                                    errors.email?.message ||
+                                                                    "Enviaremos o resumo da sua vaga fundadora por e-mail"
+                                                                }
+                                                            />
+                                                        )}
+                                                    />
+                                                )}
+                                            />
+                                        </Collapse>
+
+                                        {/* Botão Principal */}
+                                        <Button
+                                            type="submit"
+                                            variant="contained"
+                                            size="large"
+                                            fullWidth
+                                            disabled={isSubmitting}
+                                            endIcon={<ArrowRight size={18} />}
+                                            sx={{
+                                                py: 1.35,
+                                                fontWeight: 700,
+                                                fontSize: "0.95rem",
+                                            }}
                                         >
-                                            Sua ótica já entrou na fila de prioridade para as{" "}
-                                            <strong>{FOUNDERS_TOTAL_SLOTS} vagas fundadoras</strong>.
-                                            Clique abaixo para abrir o WhatsApp com seus dados e
-                                            falar diretamente conosco:
-                                        </Typography>
-                                    </Box>
+                                            {isSubmitting
+                                                ? "Reservando sua vaga..."
+                                                : "Garantir minha vaga fundadora"}
+                                        </Button>
+
+                                        {/* Segurança / LGPD */}
+                                        <Stack
+                                            direction="row"
+                                            alignItems="center"
+                                            justifyContent="center"
+                                            spacing={0.75}
+                                            sx={{ color: "text.secondary" }}
+                                        >
+                                            <Lock size={13} />
+                                            <Typography variant="caption">
+                                                Seus dados ficam protegidos e nunca enviamos
+                                                spam.
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                </Box>
+                            ) : (
+                                /* Estado de Sucesso Confirmado */
+                                <Stack spacing={2.5} py={1}>
+                                    <Stack direction="row" spacing={1.5} alignItems="center">
+                                        <Box
+                                            sx={{
+                                                width: 44,
+                                                height: 44,
+                                                borderRadius: 2,
+                                                bgcolor: "success.50",
+                                                color: "success.main",
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                flexShrink: 0,
+                                            }}
+                                        >
+                                            <ShieldCheck size={24} />
+                                        </Box>
+                                        <Box>
+                                            <Typography variant="h6" fontWeight={800}>
+                                                Cadastro recebido com sucesso!
+                                            </Typography>
+                                            <Typography variant="body2" color="text.secondary">
+                                                Vaga pré-reservada para{" "}
+                                                <strong>{submittedLead.opticalName}</strong>.
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+
+                                    <Alert severity="success" sx={{ borderRadius: 2 }}>
+                                        {submittedLead.email?.trim()
+                                            ? `Enviamos uma confirmação para ${submittedLead.email.trim()} e em breve vou te chamar no WhatsApp ${submittedLead.whatsapp}.`
+                                            : `Em breve vou te chamar pessoalmente no WhatsApp ${submittedLead.whatsapp} para apresentar o PrismaFlow.`}
+                                    </Alert>
 
                                     <Button
                                         component="a"
-                                        href={result.whatsappUrl}
+                                        href={buildLeadWhatsAppUrl(submittedLead)}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         variant="contained"
-                                        color="success"
                                         size="large"
                                         fullWidth
                                         startIcon={<MessageCircle size={18} />}
-                                        sx={{ py: 1.35, fontWeight: 700 }}
+                                        sx={{
+                                            py: 1.35,
+                                            fontWeight: 700,
+                                            bgcolor: "#16a34a",
+                                            "&:hover": { bgcolor: "#15803d" },
+                                        }}
                                     >
-                                        Continuar no WhatsApp
+                                        Adiantar conversa no WhatsApp agora
                                     </Button>
 
                                     <Button
-                                        size="small"
+                                        type="button"
                                         variant="text"
-                                        onClick={handleReset}
-                                        sx={{ color: "text.secondary" }}
+                                        size="small"
+                                        onClick={handleResetForm}
+                                        sx={{ color: "text.secondary", fontWeight: 500 }}
                                     >
                                         Cadastrar outra ótica
                                     </Button>
                                 </Stack>
-                            ) : (
-                                <>
-                                    <Stack spacing={0.5} mb={2.5}>
-                                        <Typography
-                                            variant="caption"
-                                            fontWeight={700}
-                                            color="primary.main"
-                                            sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}
-                                        >
-                                            Lista VIP sem compromisso
-                                        </Typography>
-                                        <Typography variant="h5" fontWeight={800}>
-                                            Reserve sua vaga fundadora
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            Leva menos de 30 segundos. Entraremos em contato pelo
-                                            seu WhatsApp.
-                                        </Typography>
-                                    </Stack>
-
-                                    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                                        <Stack spacing={2}>
-                                            <Controller
-                                                name="ownerName"
-                                                control={control}
-                                                rules={{
-                                                    required: "Informe seu nome",
-                                                    minLength: {
-                                                        value: 3,
-                                                        message: "Digite pelo menos 3 caracteres",
-                                                    },
-                                                }}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        fullWidth
-                                                        size="small"
-                                                        label="Seu nome *"
-                                                        placeholder="Ex: Marcos Vinícius"
-                                                        error={!!errors.ownerName}
-                                                        helperText={errors.ownerName?.message}
-                                                    />
-                                                )}
-                                            />
-
-                                            <Controller
-                                                name="opticalStoreName"
-                                                control={control}
-                                                rules={{
-                                                    required: "Informe o nome da sua ótica",
-                                                    minLength: {
-                                                        value: 2,
-                                                        message: "Digite o nome da ótica",
-                                                    },
-                                                }}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        fullWidth
-                                                        size="small"
-                                                        label="Nome da ótica *"
-                                                        placeholder="Ex: Ótica Visão Clara"
-                                                        error={!!errors.opticalStoreName}
-                                                        helperText={errors.opticalStoreName?.message}
-                                                    />
-                                                )}
-                                            />
-
-                                            <Controller
-                                                name="whatsapp"
-                                                control={control}
-                                                rules={{
-                                                    required: "Informe seu WhatsApp",
-                                                    validate: (val) =>
-                                                        val.replace(/\D/g, "").length >= 10 ||
-                                                        "Digite um WhatsApp válido com DDD",
-                                                }}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        fullWidth
-                                                        size="small"
-                                                        label="WhatsApp com DDD *"
-                                                        placeholder="(98) 99999-9999"
-                                                        onChange={(e) =>
-                                                            field.onChange(
-                                                                formatBrazilianPhone(e.target.value)
-                                                            )
-                                                        }
-                                                        inputProps={{ inputMode: "tel" }}
-                                                        error={!!errors.whatsapp}
-                                                        helperText={errors.whatsapp?.message}
-                                                    />
-                                                )}
-                                            />
-
-                                            <Controller
-                                                name="storesCount"
-                                                control={control}
-                                                render={({ field }) => (
-                                                    <TextField
-                                                        {...field}
-                                                        select
-                                                        fullWidth
-                                                        size="small"
-                                                        label="Quantas lojas sua ótica possui?"
-                                                    >
-                                                        <MenuItem value="1">1 loja</MenuItem>
-                                                        <MenuItem value="2-3">2 a 3 lojas</MenuItem>
-                                                        <MenuItem value="4+">4 ou mais lojas</MenuItem>
-                                                    </TextField>
-                                                )}
-                                            />
-
-                                            {/* Botão discreto para revelar o campo opcional de e-mail */}
-                                            {!showEmailField && (
-                                                <Box>
-                                                    <Button
-                                                        type="button"
-                                                        size="small"
-                                                        variant="text"
-                                                        startIcon={<MailPlus size={15} />}
-                                                        onClick={() => setShowEmailField(true)}
-                                                        sx={{
-                                                            px: 0.5,
-                                                            color: "text.secondary",
-                                                            fontWeight: 500,
-                                                            fontSize: "0.82rem",
-                                                            "&:hover": { color: "primary.main" },
-                                                        }}
-                                                    >
-                                                        Adicionar meu e-mail (opcional)
-                                                    </Button>
-                                                </Box>
-                                            )}
-
-                                            {/* Input de E-mail Opcional com Autocomplete de Domínios */}
-                                            <Collapse in={showEmailField} unmountOnExit>
-                                                <Controller
-                                                    name="email"
-                                                    control={control}
-                                                    rules={{
-                                                        pattern: {
-                                                            value: /^$|^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                                            message: "Digite um e-mail válido",
-                                                        },
-                                                    }}
-                                                    render={({ field }) => (
-                                                        <Autocomplete
-                                                            freeSolo
-                                                            size="small"
-                                                            options={emailOptions}
-                                                            inputValue={field.value ?? ""}
-                                                            onInputChange={(_, newValue) =>
-                                                                field.onChange(newValue)
-                                                            }
-                                                            onChange={(_, newValue) =>
-                                                                field.onChange(
-                                                                    typeof newValue === "string"
-                                                                        ? newValue
-                                                                        : ""
-                                                                )
-                                                            }
-                                                            renderInput={(params) => (
-                                                                <TextField
-                                                                    {...params}
-                                                                    fullWidth
-                                                                    autoFocus
-                                                                    type="email"
-                                                                    label="Seu melhor e-mail (opcional)"
-                                                                    placeholder="voce@gmail.com"
-                                                                    error={!!errors.email}
-                                                                    helperText={
-                                                                        errors.email?.message ??
-                                                                        "Para receber novidades do lançamento em 2027"
-                                                                    }
-                                                                />
-                                                            )}
-                                                        />
-                                                    )}
-                                                />
-                                            </Collapse>
-
-                                            <Button
-                                                type="submit"
-                                                variant="contained"
-                                                size="large"
-                                                fullWidth
-                                                disabled={submitting}
-                                                endIcon={
-                                                    submitting ? (
-                                                        <CircularProgress size={17} color="inherit" />
-                                                    ) : (
-                                                        <ArrowRight size={17} />
-                                                    )
-                                                }
-                                                sx={{ py: 1.35, fontWeight: 700 }}
-                                            >
-                                                {submitting
-                                                    ? "Enviando reserva..."
-                                                    : "Quero minha vaga fundadora"}
-                                            </Button>
-
-                                            <Alert
-                                                icon={<ShieldCheck size={16} />}
-                                                severity="info"
-                                                sx={{
-                                                    py: 0,
-                                                    px: 0,
-                                                    bgcolor: "transparent",
-                                                    color: "text.secondary",
-                                                    border: "none",
-                                                    "& .MuiAlert-icon": {
-                                                        color: "text.secondary",
-                                                        mr: 1,
-                                                    },
-                                                }}
-                                            >
-                                                <Typography variant="caption">
-                                                    Sem cobrança agora. Seus dados são usados
-                                                    apenas para reservar sua vaga.
-                                                </Typography>
-                                            </Alert>
-                                        </Stack>
-                                    </form>
-                                </>
                             )}
                         </Paper>
                     </Grid>
