@@ -11,7 +11,7 @@ export default function LandingLayout({ children }: LandingLayoutProps) {
             sx={{
                 minHeight: "100vh",
                 width: "100%",
-                overflowX: "hidden",
+                overflowX: "clip",
                 display: "flex",
                 flexDirection: "column",
                 bgcolor: "background.default",

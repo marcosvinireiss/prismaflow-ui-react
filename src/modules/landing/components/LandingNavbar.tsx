@@ -173,7 +173,7 @@ export default function LandingNavbar() {
                         <Button
                             size="small"
                             variant="text"
-                            onClick={() => router.push("/")}
+                            onClick={() => router.push("/login")}
                             sx={{
                                 display: { xs: "none", sm: "inline-flex" },
                                 color: "text.secondary",
@@ -181,7 +181,7 @@ export default function LandingNavbar() {
                                 fontSize: "0.85rem",
                             }}
                         >
-                            Entrar na loja
+                            Fazer login
                         </Button>
 
                         <Button

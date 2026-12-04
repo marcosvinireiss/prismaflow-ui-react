@@ -59,7 +59,7 @@ export default function SaleFormManager() {
                             width: "100%",
                             minWidth: { lg: 340 },
                             position: { lg: "sticky" },
-                            top: { lg: 24 },
+                            top: { lg: 74 },
                             alignSelf: "flex-start",
                         }}
                     >
