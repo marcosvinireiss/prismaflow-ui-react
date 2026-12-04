@@ -7,10 +7,14 @@ import {
     Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { MessageCircle, ArrowUp } from "lucide-react";
+import { ArrowUp, ArrowUpRight, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "@/routes/hooks";
-import { buildWhatsAppUrl, LAUNCH_YEAR } from "../services/leadService";
+import {
+    buildWhatsAppUrl,
+    FOUNDER_PORTFOLIO_URL,
+    LAUNCH_YEAR,
+} from "../services/leadService";
 
 export default function LandingFooter() {
     const theme = useTheme();
@@ -31,10 +35,10 @@ export default function LandingFooter() {
             component="footer"
             sx={{
                 mt: "auto",
-                py: { xs: 5, md: 6 },
+                py: { xs: 4, sm: 5 },
                 borderTop: "1px solid",
                 borderColor: "divider",
-                bgcolor: "background.paper",
+                bgcolor: "background.default",
             }}
         >
             <Container maxWidth="lg">
@@ -44,7 +48,6 @@ export default function LandingFooter() {
                     alignItems={{ xs: "flex-start", md: "center" }}
                     spacing={3}
                 >
-                    {/* Marca e Descrição */}
                     <Stack spacing={1}>
                         <Box
                             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -58,24 +61,23 @@ export default function LandingFooter() {
                                     onError={() => setImgError(true)}
                                 />
                             ) : (
-                                <Typography variant="h6" fontWeight={700}>
+                                <Typography variant="h6" fontWeight={800}>
                                     PrismaFlow
                                 </Typography>
                             )}
                         </Box>
 
                         <Typography variant="body2" color="text.secondary" maxWidth={380}>
-                            Gestão óptica simples, rápida e acessível para óticas de pequeno e
-                            médio porte.
+                            Feito dentro da rotina real de uma ótica para simplificar
+                            receitas, vendas, crediário e caixa.
                         </Typography>
                     </Stack>
 
-                    {/* Links Rápidos */}
                     <Stack
-                        direction="row"
-                        flexWrap="wrap"
-                        alignItems="center"
-                        gap={1.5}
+                        direction={{ xs: "column", sm: "row" }}
+                        alignItems={{ xs: "stretch", sm: "center" }}
+                        spacing={1.25}
+                        sx={{ width: { xs: "100%", sm: "auto" } }}
                     >
                         <Button
                             size="small"
@@ -83,7 +85,20 @@ export default function LandingFooter() {
                             onClick={() => router.push("/")}
                             sx={{ color: "text.secondary", fontWeight: 500 }}
                         >
-                            Acessar sistema
+                            Entrar na loja
+                        </Button>
+
+                        <Button
+                            component="a"
+                            href={FOUNDER_PORTFOLIO_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            size="small"
+                            variant="text"
+                            endIcon={<ArrowUpRight size={14} />}
+                            sx={{ color: "text.secondary", fontWeight: 500 }}
+                        >
+                            Portfólio do criador
                         </Button>
 
                         <Button
@@ -125,7 +140,7 @@ export default function LandingFooter() {
                     </Typography>
 
                     <Typography variant="caption" color="text.secondary">
-                        Desenvolvido para óticas que valorizam agilidade e clareza.
+                        Desenvolvido por Marcos Vinícius • São Luís, MA.
                     </Typography>
                 </Stack>
             </Container>

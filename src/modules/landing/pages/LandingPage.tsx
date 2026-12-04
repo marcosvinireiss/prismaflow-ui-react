@@ -1,12 +1,13 @@
 import { Box } from "@mui/material";
 import LandingLayout from "../layout/LandingLayout";
 import LandingNavbar from "../components/LandingNavbar";
-import HeroSection from "../components/HeroSection";
-import PainSolutionSection from "../components/PainSolutionSection";
-import FeaturesSection from "../components/FeaturesSection";
+import HeroInteractiveSection from "../components/hero-interactive-section/HeroInteractiveSection.tsx";
+import EditorialManifestoSection from "../components/EditorialManifestoSection";
 import FoundersOfferFormSection from "../components/FoundersOfferFormSection";
 import FaqSection from "../components/FaqSection";
+import FounderStorySection from "../components/FounderStorySection";
 import LandingFooter from "../components/LandingFooter";
+
 
 export default function LandingPage() {
     return (
@@ -14,11 +15,11 @@ export default function LandingPage() {
             <LandingNavbar />
 
             <Box component="main" sx={{ flexGrow: 1 }}>
-                <HeroSection />
-                <PainSolutionSection />
-                <FeaturesSection />
+                <HeroInteractiveSection />
+                <EditorialManifestoSection />
                 <FoundersOfferFormSection />
                 <FaqSection />
+                <FounderStorySection />
             </Box>
 
             <LandingFooter />

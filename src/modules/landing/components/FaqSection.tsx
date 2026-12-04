@@ -14,23 +14,23 @@ import { FOUNDERS_TOTAL_SLOTS, LAUNCH_YEAR } from "../services/leadService";
 const FAQ_ITEMS = [
     {
         question: "Como funciona o desconto vitalício para as 15 primeiras óticas?",
-        answer: `As primeiras ${FOUNDERS_TOTAL_SLOTS} óticas que confirmarem participação na turma fundadora de ${LAUNCH_YEAR} garantem uma mensalidade reduzida vitalícia — ou seja, enquanto mantiverem a assinatura ativa, nunca pagarão o valor cheio de tabela.`,
+        answer: `As primeiras ${FOUNDERS_TOTAL_SLOTS} óticas que confirmarem participação na turma fundadora de ${LAUNCH_YEAR} garantem uma mensalidade reduzida congelada para sempre — enquanto mantiverem a assinatura ativa, nunca pagam o valor cheio de tabela.`,
     },
     {
-        question: "Preciso instalar algum programa nos computadores da ótica?",
-        answer: "Não. O PrismaFlow funciona 100% na nuvem diretamente pelo navegador, em computadores, notebooks ou tablets, com backup automático e acesso seguro de onde você estiver.",
+        question: "Preciso instalar algum programa nos computadores da loja?",
+        answer: "Não. Você acessa direto pelo navegador no computador, notebook ou celular, sem precisar instalar nada e sem risco de perder seus dados se o computador estragar.",
     },
     {
-        question: "O sistema emite carnê para crediário próprio?",
-        answer: "Sim! Você pode parcelar vendas no crediário próprio da ótica, acompanhar parcelas pagas ou vencidas e imprimir carnês em folha A4 já personalizados com a logomarca da sua loja.",
+        question: "O sistema imprime carnê para crediário próprio?",
+        answer: "Sim. Você parcela a venda no crediário próprio da ótica, acompanha quem pagou ou está em atraso e imprime o carnê em folha A4 já com a logomarca da sua loja.",
     },
     {
-        question: "Atende óticas com mais de uma loja (filiais)?",
-        answer: "Sim. O PrismaFlow já possui estrutura multifilial e controle de permissões por perfil de usuário (administrador, gerente, vendedor), permitindo acompanhar cada unidade com clareza.",
+        question: "Serve para quem tem mais de uma loja?",
+        answer: "Sim. Você acompanha cada loja separadamente ou juntas, controlando o que cada vendedor ou gerente pode acessar no sistema.",
     },
     {
-        question: "Preencher o formulário gera algum compromisso financeiro agora?",
-        answer: "Nenhum. O cadastro serve apenas para reservar sua prioridade na lista VIP de fundadores e liberar uma conversa direta pelo WhatsApp para apresentarmos o sistema.",
+        question: "Preencher o formulário gera alguma cobrança agora?",
+        answer: "Nenhuma. O cadastro serve apenas para guardar seu lugar na fila das 15 vagas fundadoras e abrir uma conversa rápida pelo WhatsApp.",
     },
 ];
 
@@ -38,30 +38,40 @@ export default function FaqSection() {
     const [expanded, setExpanded] = useState<number | false>(0);
 
     return (
-        <Box id="faq" component="section" sx={{ py: { xs: 8, md: 11 } }}>
+        <Box
+            id="faq"
+            component="section"
+            sx={{ py: { xs: 6, sm: 8, md: 11 } }}
+        >
             <Container maxWidth="md">
-                <Stack spacing={1.5} textAlign="center" maxWidth={600} mx="auto" mb={5}>
+                <Stack
+                    spacing={1.25}
+                    textAlign={{ xs: "left", sm: "center" }}
+                    maxWidth={600}
+                    mx="auto"
+                    mb={{ xs: 3.5, md: 5 }}
+                >
                     <Typography
                         variant="caption"
                         fontWeight={700}
                         color="primary.main"
                         sx={{ textTransform: "uppercase", letterSpacing: 1 }}
                     >
-                        Perguntas Frequentes
+                        Tire suas dúvidas
                     </Typography>
                     <Typography
                         variant="h2"
                         sx={{
-                            fontSize: { xs: "1.65rem", md: "2.1rem" },
-                            fontWeight: 700,
+                            fontSize: { xs: "1.6rem", sm: "2rem" },
+                            fontWeight: 800,
                             letterSpacing: "-0.02em",
                         }}
                     >
-                        Dúvidas sobre o PrismaFlow
+                        Perguntas frequentes
                     </Typography>
                 </Stack>
 
-                <Stack spacing={1.5}>
+                <Stack spacing={1.25}>
                     {FAQ_ITEMS.map((item, index) => (
                         <Accordion
                             key={item.question}
@@ -83,13 +93,15 @@ export default function FaqSection() {
                         >
                             <AccordionSummary
                                 expandIcon={<ChevronDown size={18} />}
-                                sx={{ px: 2.5, py: 0.75 }}
+                                sx={{ px: { xs: 2, sm: 2.5 }, py: 0.75 }}
                             >
                                 <Typography variant="subtitle2" fontWeight={700}>
                                     {item.question}
                                 </Typography>
                             </AccordionSummary>
-                            <AccordionDetails sx={{ px: 2.5, pb: 2.5, pt: 0 }}>
+                            <AccordionDetails
+                                sx={{ px: { xs: 2, sm: 2.5 }, pb: 2.25, pt: 0 }}
+                            >
                                 <Typography
                                     variant="body2"
                                     color="text.secondary"
