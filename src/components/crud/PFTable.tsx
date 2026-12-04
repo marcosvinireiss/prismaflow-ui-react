@@ -13,10 +13,10 @@ import {
     Card,
     CardContent,
     Divider,
-    Checkbox, // 🆕
+    Checkbox,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { Inbox } from "lucide-react";
-import PFRowActionsMenu from "./PFRowActionsMenu";
 import type { ReactNode } from "react";
 
 // ==========================
@@ -39,14 +39,9 @@ type PFTableProps<T extends object> = {
     pageSize: number;
     onPageChange: (page: number) => void;
     onPageSizeChange: (size: number) => void;
-    onView?: (row: T) => void;
-    onEdit?: (row: T) => void;
-    onDelete?: (row: T) => void;
     onRowClick?: (id: string | number, row: T) => void;
-    customActionsMenu?: ReactNode;
+    customActionsMenu?: (row: T) => ReactNode;
     getRowId?: (row: T, index: number) => string | number;
-
-    // 🆕 Novas props
     selectable?: boolean;
     selectedRows?: (string | number)[];
     onSelectRow?: (id: string | number, checked: boolean) => void;
@@ -66,37 +61,33 @@ export default function PFTable<T extends object>({
     pageSize,
     onPageChange,
     onPageSizeChange,
-    onView,
-    onEdit,
-    onDelete,
     onRowClick,
     customActionsMenu,
     getRowId,
-
-    // 🆕 Novas props
     selectable = false,
     selectedRows = [],
     onSelectRow,
     onSelectAll,
     isRowDisabled,
 }: PFTableProps<T>) {
-    // ==========================
-    // 🧮 Seleção (página atual)
-    // ==========================
     const pageRowIds = rows.map((r, i) => (getRowId ? getRowId(r, i) : i));
-    const allSelected = pageRowIds.length > 0 && pageRowIds.every((id) => selectedRows.includes(id));
+    const allSelected =
+        pageRowIds.length > 0 && pageRowIds.every((id) => selectedRows.includes(id));
     const someSelected = pageRowIds.some((id) => selectedRows.includes(id));
 
-    // ==========================
-    // 🔹 Render
-    // ==========================
+    const hasCustomActions = Boolean(customActionsMenu);
+    const totalColSpan =
+        columns.length + (selectable ? 1 : 0) + (hasCustomActions ? 1 : 0);
+
     return (
         <Paper
             elevation={0}
             sx={{
-                borderColor: "grey.200",
+                border: { xs: "none", sm: "1px solid" },
+                borderColor: { sm: "divider" },
+                borderRadius: 2,
                 overflow: "hidden",
-                p: { xs: 1, sm: 0 },
+                bgcolor: { xs: "transparent", sm: "background.paper" },
             }}
         >
             {/* ========================== */}
@@ -115,17 +106,17 @@ export default function PFTable<T extends object>({
                         minWidth: 600,
                         "& th, & td": {
                             whiteSpace: "nowrap",
-                            px: { xs: 1, sm: 2 },
+                            px: { xs: 1.5, sm: 2 },
                         },
                     }}
                 >
                     {/* Cabeçalho */}
                     <TableHead>
-                        <TableRow sx={{ backgroundColor: "grey.100" }}>
-                            {/* 🆕 Checkbox geral */}
+                        <TableRow sx={{ bgcolor: "action.hover" }}>
                             {selectable && (
                                 <TableCell padding="checkbox">
                                     <Checkbox
+                                        size="small"
                                         checked={allSelected}
                                         indeterminate={someSelected && !allSelected}
                                         onChange={(e) =>
@@ -139,25 +130,26 @@ export default function PFTable<T extends object>({
                                 <TableCell
                                     key={String(col.key)}
                                     align={col.align || "left"}
-                                    sx={{ width: col.width, py: 1 }}
+                                    sx={{ width: col.width, py: 1.25 }}
                                 >
                                     <Typography
                                         variant="caption"
                                         fontWeight={600}
                                         color="text.secondary"
-                                        sx={{ textTransform: "uppercase" }}
+                                        sx={{ textTransform: "uppercase", letterSpacing: 0.4 }}
                                     >
                                         {col.label}
                                     </Typography>
                                 </TableCell>
                             ))}
-                            {(onView || onEdit || onDelete || customActionsMenu) && (
-                                <TableCell align="right" sx={{ py: 1 }}>
+
+                            {hasCustomActions && (
+                                <TableCell align="right" sx={{ py: 1.25 }}>
                                     <Typography
                                         variant="caption"
                                         fontWeight={600}
                                         color="text.secondary"
-                                        sx={{ textTransform: "uppercase" }}
+                                        sx={{ textTransform: "uppercase", letterSpacing: 0.4 }}
                                     >
                                         Ações
                                     </Typography>
@@ -168,36 +160,42 @@ export default function PFTable<T extends object>({
 
                     {/* Corpo */}
                     <TableBody>
-                        {/* ========================== */}
-                        {/* 🔸 Estado de Loading */}
-                        {/* ========================== */}
+                        {/* Estado de Loading */}
                         {loading &&
-                            Array.from({ length: pageSize }).map((_, i) => (
-                                <TableRow key={`skeleton-${i}`}>
+                            Array.from({ length: Math.min(pageSize, 10) }).map((_, i) => (
+                                <TableRow
+                                    key={`skeleton-${i}`}
+                                    sx={{
+                                        bgcolor: i % 2 === 1 ? "action.hover" : "transparent",
+                                    }}
+                                >
                                     {selectable && (
                                         <TableCell padding="checkbox">
-                                            <Skeleton variant="circular" width={24} height={24} />
+                                            <Skeleton variant="rounded" width={18} height={18} />
                                         </TableCell>
                                     )}
                                     {columns.map((col) => (
-                                        <TableCell key={String(col.key)}>
-                                            <Skeleton variant="text" />
+                                        <TableCell key={String(col.key)} sx={{ py: 1.5 }}>
+                                            <Skeleton variant="text" width="80%" />
                                         </TableCell>
                                     ))}
-                                    {(onView || onEdit || onDelete || customActionsMenu) && (
-                                        <TableCell>
-                                            <Skeleton variant="circular" width={24} height={24} />
+                                    {hasCustomActions && (
+                                        <TableCell align="right" sx={{ py: 1.5 }}>
+                                            <Skeleton
+                                                variant="circular"
+                                                width={24}
+                                                height={24}
+                                                sx={{ ml: "auto" }}
+                                            />
                                         </TableCell>
                                     )}
                                 </TableRow>
                             ))}
 
-                        {/* ========================== */}
-                        {/* 🔸 Estado Vazio */}
-                        {/* ========================== */}
+                        {/* Estado Vazio */}
                         {!loading && rows.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={columns.length + (selectable ? 2 : 1)}>
+                                <TableCell colSpan={totalColSpan} sx={{ borderBottom: 0 }}>
                                     <Box
                                         sx={{
                                             textAlign: "center",
@@ -205,18 +203,16 @@ export default function PFTable<T extends object>({
                                             color: "text.secondary",
                                         }}
                                     >
-                                        <Inbox size={32} style={{ marginBottom: 8 }} />
-                                        <Typography variant="body2">
-                                            Nenhum dado encontrado
+                                        <Inbox size={32} style={{ opacity: 0.35, marginBottom: 8 }} />
+                                        <Typography variant="body2" fontWeight={500}>
+                                            Nenhum registro encontrado
                                         </Typography>
                                     </Box>
                                 </TableCell>
                             </TableRow>
                         )}
 
-                        {/* ========================== */}
-                        {/* 🔸 Linhas de Dados */}
-                        {/* ========================== */}
+                        {/* Linhas de Dados com Cores Alternadas */}
                         {!loading &&
                             rows.map((row, rowIndex) => {
                                 const rowId = getRowId ? getRowId(row, rowIndex) : rowIndex;
@@ -226,22 +222,35 @@ export default function PFTable<T extends object>({
                                 return (
                                     <TableRow
                                         key={rowId}
-                                        hover
-                                        onClick={() => onRowClick?.(rowId, row)}
-                                        sx={{
-                                            cursor: onRowClick ? "pointer" : "default",
-                                            opacity: disabled ? 0.5 : 1, // 🆕
+                                        selected={isSelected}
+                                        onClick={() => !disabled && onRowClick?.(rowId, row)}
+                                        sx={(theme) => ({
+                                            cursor:
+                                                onRowClick && !disabled ? "pointer" : "default",
+                                            opacity: disabled ? 0.5 : 1,
+                                            bgcolor: isSelected
+                                                ? alpha(theme.palette.primary.main, 0.08)
+                                                : rowIndex % 2 === 1
+                                                  ? alpha(theme.palette.action.hover, 0.5)
+                                                  : "transparent",
+                                            transition: "background-color 0.15s ease",
+                                            "&:hover": {
+                                                bgcolor: isSelected
+                                                    ? alpha(theme.palette.primary.main, 0.12)
+                                                    : theme.palette.action.hover,
+                                            },
                                             "&:last-child td": { borderBottom: 0 },
-                                        }}
+                                        })}
                                     >
-                                        {/* 🆕 Checkbox por linha */}
                                         {selectable && (
                                             <TableCell
                                                 padding="checkbox"
                                                 onClick={(e) => e.stopPropagation()}
                                             >
                                                 <Checkbox
+                                                    size="small"
                                                     checked={isSelected}
+                                                    disabled={disabled}
                                                     onChange={(e) =>
                                                         onSelectRow?.(rowId, e.target.checked)
                                                     }
@@ -258,33 +267,18 @@ export default function PFTable<T extends object>({
                                                 {col.render
                                                     ? col.render(row)
                                                     : col.key in row
-                                                        ? String(row[col.key as keyof T])
-                                                        : ""}
+                                                      ? String(row[col.key as keyof T] ?? "")
+                                                      : ""}
                                             </TableCell>
                                         ))}
 
-                                        {(onView || onEdit || onDelete || customActionsMenu) && (
+                                        {customActionsMenu && (
                                             <TableCell
                                                 align="right"
-                                                sx={{
-                                                    py: 1.5,
-                                                    cursor: "default",
-                                                }}
+                                                sx={{ py: 1.5, cursor: "default" }}
                                                 onClick={(e) => e.stopPropagation()}
                                             >
-                                                {customActionsMenu ? (
-                                                    customActionsMenu
-                                                ) : (
-                                                    <PFRowActionsMenu
-                                                        onView={onView ? () => onView(row) : undefined}
-                                                        onEdit={onEdit ? () => onEdit(row) : undefined}
-                                                        onDelete={
-                                                            onDelete
-                                                                ? () => onDelete(row)
-                                                                : undefined
-                                                        }
-                                                    />
-                                                )}
+                                                {customActionsMenu(row)}
                                             </TableCell>
                                         )}
                                     </TableRow>
@@ -301,34 +295,31 @@ export default function PFTable<T extends object>({
                 sx={{
                     display: { xs: "flex", sm: "none" },
                     flexDirection: "column",
-                    gap: 1,
+                    gap: 1.25,
                 }}
             >
-                {/* 🔸 Loading */}
                 {loading &&
-                    Array.from({ length: pageSize }).map((_, i) => (
-                        <Card key={`skeleton-card-${i}`} variant="outlined">
+                    Array.from({ length: Math.min(pageSize, 5) }).map((_, i) => (
+                        <Card key={`skeleton-card-${i}`} variant="outlined" sx={{ borderRadius: 2 }}>
                             <CardContent>
                                 {columns.map((col) => (
-                                    <Skeleton key={String(col.key)} variant="text" width="80%" />
+                                    <Skeleton key={String(col.key)} variant="text" width="75%" />
                                 ))}
                             </CardContent>
                         </Card>
                     ))}
 
-                {/* 🔸 Estado vazio */}
                 {!loading && rows.length === 0 && (
-                    <Card variant="outlined">
-                        <CardContent sx={{ textAlign: "center", color: "text.secondary" }}>
-                            <Inbox size={32} style={{ marginBottom: 8 }} />
-                            <Typography variant="body2">
+                    <Card variant="outlined" sx={{ borderRadius: 2 }}>
+                        <CardContent sx={{ textAlign: "center", py: 4, color: "text.secondary" }}>
+                            <Inbox size={32} style={{ opacity: 0.35, marginBottom: 8 }} />
+                            <Typography variant="body2" fontWeight={500}>
                                 Nenhum registro encontrado
                             </Typography>
                         </CardContent>
                     </Card>
                 )}
 
-                {/* 🔸 Linhas (cards) */}
                 {!loading &&
                     rows.map((row, rowIndex) => {
                         const rowId = getRowId ? getRowId(row, rowIndex) : rowIndex;
@@ -337,71 +328,76 @@ export default function PFTable<T extends object>({
 
                         return (
                             <Card
-                                key={`card-${rowIndex}`}
+                                key={`card-${rowId}`}
                                 variant="outlined"
-                                onClick={() => onRowClick?.(rowId, row)}
-                                sx={{
-                                    cursor: onRowClick ? "pointer" : "default",
-                                    opacity: disabled ? 0.5 : 1, // 🆕
-                                }}
+                                onClick={() => !disabled && onRowClick?.(rowId, row)}
+                                sx={(theme) => ({
+                                    borderRadius: 2,
+                                    cursor: onRowClick && !disabled ? "pointer" : "default",
+                                    opacity: disabled ? 0.5 : 1,
+                                    borderColor: isSelected ? "primary.main" : "divider",
+                                    bgcolor: isSelected
+                                        ? alpha(theme.palette.primary.main, 0.04)
+                                        : "background.paper",
+                                })}
                             >
-                                <CardContent>
-                                    {/* 🆕 Checkbox no topo */}
+                                <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
                                     {selectable && (
                                         <Box
                                             display="flex"
-                                            justifyContent="flex-start"
+                                            justifyContent="space-between"
+                                            alignItems="center"
                                             mb={1}
                                             onClick={(e) => e.stopPropagation()}
                                         >
                                             <Checkbox
+                                                size="small"
+                                                sx={{ ml: -1 }}
                                                 checked={isSelected}
+                                                disabled={disabled}
                                                 onChange={(e) =>
                                                     onSelectRow?.(rowId, e.target.checked)
                                                 }
                                             />
+                                            {customActionsMenu && customActionsMenu(row)}
                                         </Box>
                                     )}
 
-                                    {columns.map((col, j) => (
-                                        <Box key={j} sx={{ mb: 1 }}>
-                                            <Typography
-                                                variant="caption"
-                                                fontWeight={600}
-                                                color="text.secondary"
-                                            >
-                                                {col.label}
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {col.render
-                                                    ? col.render(row)
-                                                    : col.key in row
-                                                        ? String(row[col.key as keyof T])
-                                                        : ""}
-                                            </Typography>
-                                        </Box>
-                                    ))}
+                                    <Box
+                                        sx={{
+                                            display: "grid",
+                                            gridTemplateColumns: "repeat(2, 1fr)",
+                                            gap: 1.25,
+                                        }}
+                                    >
+                                        {columns.map((col, j) => (
+                                            <Box key={j}>
+                                                <Typography
+                                                    variant="caption"
+                                                    color="text.secondary"
+                                                    display="block"
+                                                >
+                                                    {col.label}
+                                                </Typography>
+                                                <Typography variant="body2" fontWeight={500}>
+                                                    {col.render
+                                                        ? col.render(row)
+                                                        : col.key in row
+                                                          ? String(row[col.key as keyof T] ?? "")
+                                                          : ""}
+                                                </Typography>
+                                            </Box>
+                                        ))}
+                                    </Box>
 
-                                    {(onView || onEdit || onDelete || customActionsMenu) && (
+                                    {!selectable && customActionsMenu && (
                                         <>
-                                            <Divider sx={{ my: 1 }} />
+                                            <Divider sx={{ my: 1.25 }} />
                                             <Box
                                                 textAlign="right"
                                                 onClick={(e) => e.stopPropagation()}
                                             >
-                                                {customActionsMenu ? (
-                                                    customActionsMenu
-                                                ) : (
-                                                    <PFRowActionsMenu
-                                                        onView={onView ? () => onView(row) : undefined}
-                                                        onEdit={onEdit ? () => onEdit(row) : undefined}
-                                                        onDelete={
-                                                            onDelete
-                                                                ? () => onDelete(row)
-                                                                : undefined
-                                                        }
-                                                    />
-                                                )}
+                                                {customActionsMenu(row)}
                                             </Box>
                                         </>
                                     )}
@@ -420,13 +416,13 @@ export default function PFTable<T extends object>({
                 page={page}
                 onPageChange={(_, newPage) => onPageChange(newPage)}
                 rowsPerPage={pageSize}
-                onRowsPerPageChange={(e) =>
-                    onPageSizeChange(parseInt(e.target.value, 10))
-                }
+                onRowsPerPageChange={(e) => onPageSizeChange(parseInt(e.target.value, 10))}
                 rowsPerPageOptions={[5, 10, 20, 50]}
+                labelRowsPerPage="Linhas por página:"
                 sx={{
-                    borderTop: "1px solid",
-                    borderColor: "grey.200",
+                    borderTop: { xs: "none", sm: "1px solid" },
+                    borderColor: "divider",
+                    mt: { xs: 1, sm: 0 },
                     px: { xs: 1, sm: 2 },
                     ".MuiTablePagination-toolbar": {
                         flexDirection: { xs: "column", sm: "row" },
