@@ -1,8 +1,6 @@
 import {
-    Drawer,
     Box,
     Typography,
-    IconButton,
     Button,
     Divider,
     TextField,
@@ -15,20 +13,19 @@ import {
     FormControlLabel,
     Checkbox,
 } from "@mui/material";
-import { X, Pencil, Trash2, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { FormProvider } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
-import { useClientDrawerController } from "../hooks/useClientDrawerController";
-import type { Client } from "../types/clientTypes";
-import { GenderLabels, type Gender } from "../types/clientTypes";
-import formatDateBR from "@/utils/format-date";
+import EntityDrawer, { type DrawerMode } from "@/components/EntityDrawer";
+import { useClientDrawerController } from "../../hooks/useClientDrawerController";
+import ClientView from "./ClientView";
+import type { Client } from "../../types/clientTypes";
+import { GenderLabels } from "../../types/clientTypes";
 
 // ==========================
 // 🔹 Tipagens e Props
 // ==========================
-type DrawerMode = "create" | "edit" | "view";
-
 interface ClientDrawerProps {
     open: boolean;
     mode: DrawerMode;
@@ -74,165 +71,50 @@ export default function ClientDrawer({
         onUpdated,
     });
 
-    const title = isCreate
+    const drawerTitle = isCreate
         ? "Adicionar cliente"
         : isEdit
             ? "Editar cliente"
-            : client?.name || "Cliente";
+            : "Detalhes do cliente";
 
-    // ==========================
-    // 🔹 Render
-    // ==========================
     return (
-        <Drawer
-            anchor="right"
+        <EntityDrawer
             open={open}
+            title={drawerTitle}
+            mode={mode}
+            width={{ xs: "100%", sm: 600, md: 680 }}
             onClose={onClose}
-            ModalProps={{ keepMounted: true }}
-            PaperProps={{
-                sx: {
-                    width: { xs: "100%", sm: 600, md: 700 },
-                    maxWidth: "100vw",
-                    p: { xs: 2, sm: 3 },
-                },
+            onEdit={onEdit}
+            onDelete={client ? () => onDelete(client) : undefined}
+            extraActions={
+                client && (
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<Eye size={14} />}
+                        onClick={() => navigate(`/clients/${client.id}/prescriptions`)}
+                    >
+                        Ver receitas
+                    </Button>
+                )
+            }
+            createNewLabel="Adicionar novo cliente"
+            onCreateNew={() => {
+                methods.reset();
+                onCreateNew();
             }}
         >
-            {/* ========================== */}
-            {/* 🔹 Header */}
-            {/* ========================== */}
-            <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    mb: 2,
-                }}
-            >
-                <Typography variant="h6" fontWeight="bold">
-                    {title}
-                </Typography>
-                <IconButton onClick={onClose}>
-                    <X size={20} />
-                </IconButton>
-            </Box>
+            {/* 🔸 MODO VIEW */}
+            {isView && client && <ClientView client={client} />}
 
-            <Divider sx={{ mb: 2 }} />
-
-            {/* ========================== */}
-            {/* 🔹 Conteúdo principal */}
-            {/* ========================== */}
-            <Box
-                sx={{
-                    flexGrow: 1,
-                    overflowY: "auto",
-                    maxHeight: "calc(100vh - 120px)",
-                    pb: 3,
-                }}
-            >
-                {/* ========================== */}
-                {/* 🔸 MODO VIEW */}
-                {/* ========================== */}
-                {isView && client && (
-                    <Box>
-                        <Stack direction="row" spacing={1} mb={2}>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<Pencil size={14} />}
-                                onClick={onEdit}
-                            >
-                                Editar
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color="error"
-                                startIcon={<Trash2 size={14} />}
-                                onClick={() => onDelete(client)}
-                            >
-                                Remover
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<Eye size={14} />}
-                                onClick={() =>
-                                    navigate(`/clients/${client.id}/prescriptions`)
-                                }
-                            >
-                                Ver receitas
-                            </Button>
-                        </Stack>
-
-                        <Divider sx={{ mb: 2 }} />
-
-                        <Stack spacing={1}>
-                            <Row label="Nome" value={client.name} />
-                            <Row label="Apelido" value={client.nickname} />
-                            <Row label="CPF" value={client.cpf} />
-                            <Row label="RG" value={client.rg} />
-                            <Row
-                                label="Data de nascimento"
-                                value={formatDateBR(client.bornDate)}
-                            />
-                            <Row
-                                label="Gênero"
-                                value={
-                                    client.gender
-                                        ? GenderLabels[client.gender as Gender]
-                                        : null
-                                }
-                            />
-                            <Row label="Pai" value={client.fatherName} />
-                            <Row label="Mãe" value={client.motherName} />
-                            <Row label="Cônjuge" value={client.spouse} />
-                            <Row label="Empresa" value={client.company} />
-                            <Row label="Ocupação" value={client.occupation} />
-                            <Row label="E-mail" value={client.email} />
-                            <Row label="Telefone 1" value={client.phone01} />
-                            <Row label="Telefone 2" value={client.phone02} />
-                            <Row label="Telefone 3" value={client.phone03} />
-                            <Row label="Referência 1" value={client.reference01} />
-                            <Row label="Referência 2" value={client.reference02} />
-                            <Row label="Referência 3" value={client.reference03} />
-                            <Row label="Rua" value={client.street} />
-                            <Row label="Número" value={client.number} />
-                            <Row label="Bairro" value={client.neighborhood} />
-                            <Row label="Complemento" value={client.complement} />
-                            <Row label="Cidade" value={client.city} />
-                            <Row label="UF" value={client.uf} />
-                            <Row label="CEP" value={client.cep} />
-                            <Row
-                                label="Negativado"
-                                value={client.isBlacklisted ? "Sim" : "Não"}
-                            />
-                            <Row label="Observações" value={client.obs} />
-                        </Stack>
-
-                        <Divider sx={{ my: 3 }} />
-
-                        <Button
-                            variant="contained"
-                            fullWidth
-                            onClick={() => {
-                                methods.reset();
-                                onCreateNew();
-                            }}
-                        >
-                            Adicionar novo cliente
-                        </Button>
-                    </Box>
-                )}
-
-                {/* ========================== */}
-                {/* 🔸 MODO CREATE / EDIT */}
-                {/* ========================== */}
-                {(isCreate || isEdit) && (
-                    <FormProvider {...methods}>
-                        <form onSubmit={onSubmit}>
-                            <Stack spacing={3}>
-                                {/* Seção: Dados pessoais */}
-                                <SectionTitle title="Dados pessoais" />
+            {/* 🔸 MODO CREATE / EDIT */}
+            {(isCreate || isEdit) && (
+                <FormProvider {...methods}>
+                    <form onSubmit={onSubmit}>
+                        <Stack spacing={2.5}>
+                            {/* Seção: Dados pessoais */}
+                            <Box>
+                                <SectionTitle>Dados pessoais</SectionTitle>
                                 <Stack spacing={2}>
                                     <TextField
                                         label="Nome completo"
@@ -304,10 +186,13 @@ export default function ClientDrawer({
                                         {...methods.register("spouse")}
                                     />
                                 </Stack>
+                            </Box>
 
-                                <Divider />
+                            <Divider />
 
-                                <SectionTitle title="Profissional" />
+                            {/* Seção: Profissional */}
+                            <Box>
+                                <SectionTitle>Profissional</SectionTitle>
                                 <Stack spacing={2}>
                                     <TextField
                                         label="Empresa"
@@ -322,11 +207,13 @@ export default function ClientDrawer({
                                         {...methods.register("occupation")}
                                     />
                                 </Stack>
+                            </Box>
 
-                                <Divider />
+                            <Divider />
 
-                                {/* Seção: Contato */}
-                                <SectionTitle title="Contato" />
+                            {/* Seção: Contato */}
+                            <Box>
+                                <SectionTitle>Contato</SectionTitle>
                                 <Stack spacing={2}>
                                     <TextField
                                         label="E-mail"
@@ -355,10 +242,13 @@ export default function ClientDrawer({
                                         />
                                     </Box>
                                 </Stack>
+                            </Box>
 
-                                <Divider />
+                            <Divider />
 
-                                <SectionTitle title="Referências" />
+                            {/* Seção: Referências */}
+                            <Box>
+                                <SectionTitle>Referências</SectionTitle>
                                 <Stack spacing={2}>
                                     <TextField
                                         label="Referência 1"
@@ -379,10 +269,13 @@ export default function ClientDrawer({
                                         {...methods.register("reference03")}
                                     />
                                 </Stack>
+                            </Box>
 
-                                <Divider />
+                            <Divider />
 
-                                <SectionTitle title="Endereço" />
+                            {/* Seção: Endereço */}
+                            <Box>
+                                <SectionTitle>Endereço</SectionTitle>
                                 <Stack spacing={2}>
                                     <Box sx={{ display: "flex", gap: 2 }}>
                                         <TextField
@@ -433,77 +326,73 @@ export default function ClientDrawer({
                                         />
                                     </Box>
                                 </Stack>
+                            </Box>
 
-                                <Divider />
+                            <Divider />
 
-                                <SectionTitle title="Outros" />
-                                <FormControlLabel
-                                    control={<Checkbox {...methods.register("isBlacklisted")} />}
-                                    label="Cliente Negativado?"
-                                />
-                                <TextField
-                                    label="Observações"
-                                    fullWidth
-                                    multiline
-                                    minRows={3}
-                                    size="small"
-                                    {...methods.register("obs")}
-                                />
+                            {/* Seção: Outros */}
+                            <Box>
+                                <SectionTitle>Outros</SectionTitle>
+                                <Stack spacing={1.5}>
+                                    <FormControlLabel
+                                        control={<Checkbox {...methods.register("isBlacklisted")} />}
+                                        label="Cliente Negativado?"
+                                    />
+                                    <TextField
+                                        label="Observações"
+                                        fullWidth
+                                        multiline
+                                        minRows={3}
+                                        size="small"
+                                        {...methods.register("obs")}
+                                    />
+                                </Stack>
+                            </Box>
 
-                                <Button
-                                    type="submit"
-                                    variant="contained"
-                                    disabled={creating || updating}
-                                    startIcon={
-                                        creating || updating ? (
-                                            <CircularProgress size={18} />
-                                        ) : undefined
-                                    }
-                                >
-                                    {isCreate
-                                        ? creating
-                                            ? "Criando..."
-                                            : "Criar"
-                                        : updating
-                                            ? "Salvando..."
-                                            : "Salvar"}
-                                </Button>
-                            </Stack>
-                        </form>
-                    </FormProvider>
-                )}
-            </Box>
-        </Drawer>
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                fullWidth
+                                disabled={creating || updating}
+                                startIcon={
+                                    creating || updating ? (
+                                        <CircularProgress size={18} color="inherit" />
+                                    ) : undefined
+                                }
+                            >
+                                {isCreate
+                                    ? creating
+                                        ? "Criando..."
+                                        : "Criar cliente"
+                                    : updating
+                                        ? "Salvando..."
+                                        : "Salvar alterações"}
+                            </Button>
+                        </Stack>
+                    </form>
+                </FormProvider>
+            )}
+        </EntityDrawer>
     );
 }
 
 // ==========================
-// 🔹 Subcomponentes auxiliares
+// 🔹 Subcomponente auxiliar
 // ==========================
-function Row({
-    label,
-    value,
-}: {
-    label: string;
-    value: string | number | null | undefined;
-}) {
-    if (!value && value !== 0) return null;
+function SectionTitle({ children }: { children: React.ReactNode }) {
     return (
-        <Box sx={{ display: "flex", gap: 1 }}>
-            <Typography variant="body2" fontWeight={600}>
-                {label}:
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-                {value}
-            </Typography>
-        </Box>
-    );
-}
-
-function SectionTitle({ title }: { title: string }) {
-    return (
-        <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
-            {title}
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
+            sx={{
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1.5,
+            }}
+        >
+            {children}
         </Typography>
     );
 }

@@ -2,7 +2,7 @@ import { Button, FormControl, InputLabel, MenuItem, Paper, Select } from "@mui/m
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
 import PFTopToolbar from "@/components/crud/PFTopToolbar";
 import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
-import ClientDrawer from "../components/ClientDrawer";
+import ClientDrawer from "../components/client-drawer/ClientDrawer";
 import { useClientPageController } from "../hooks/useClientPageController";
 import type { Client } from "../types/clientTypes";
 import { useSelectBranches } from "@/modules/branch/useBranch";

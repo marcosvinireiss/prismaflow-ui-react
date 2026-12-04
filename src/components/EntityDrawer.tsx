@@ -20,6 +20,8 @@ interface EntityDrawerProps {
     onDelete?: () => void;
     onCreateNew?: () => void;
     createNewLabel?: string;
+    extraActions?: React.ReactNode;
+    width?: { xs?: string | number; sm?: string | number; md?: string | number };
     children: React.ReactNode;
 }
 
@@ -32,6 +34,8 @@ export default function EntityDrawer({
     onDelete,
     onCreateNew,
     createNewLabel = "Adicionar novo",
+    extraActions,
+    width = { xs: "100%", sm: 480, md: 520 },
     children,
 }: EntityDrawerProps) {
     const isView = mode === "view";
@@ -44,7 +48,7 @@ export default function EntityDrawer({
             ModalProps={{ keepMounted: true }}
             PaperProps={{
                 sx: {
-                    width: { xs: "100%", sm: 480, md: 520 },
+                    width,
                     maxWidth: "100vw",
                     display: "flex",
                     flexDirection: "column",
@@ -83,26 +87,29 @@ export default function EntityDrawer({
                 {isView ? (
                     <Box>
                         {/* Barra de Ações */}
-                        {(onEdit || onDelete) && (
+                        {(onEdit || onDelete || extraActions) && (
                             <>
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"
                                     alignItems="center"
+                                    flexWrap="wrap"
+                                    gap={1}
                                     mb={2.5}
                                 >
-                                    {onEdit ? (
-                                        <Button
-                                            size="small"
-                                            variant="outlined"
-                                            startIcon={<Pencil size={14} />}
-                                            onClick={onEdit}
-                                        >
-                                            Editar
-                                        </Button>
-                                    ) : (
-                                        <Box />
-                                    )}
+                                    <Stack direction="row" spacing={1} alignItems="center">
+                                        {onEdit && (
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                startIcon={<Pencil size={14} />}
+                                                onClick={onEdit}
+                                            >
+                                                Editar
+                                            </Button>
+                                        )}
+                                        {extraActions}
+                                    </Stack>
 
                                     {onDelete && (
                                         <Button
