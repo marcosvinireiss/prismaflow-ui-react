@@ -1,18 +1,18 @@
 import type { NavItem } from "@/layout/components/sidebar/Sidebar";
 
 export const navData: NavItem[] = [
-  { title: "Página Inicial", path: "/", icon: "Home" },
+  { title: "Início", path: "/", icon: "Home" },
   { title: "Marcas", path: "/brands", icon: "Tag" },
-  { title: "Produtos", path: "/products", icon: "ShoppingCart" },
-  { title: "Serviços", path: "/services", icon: "Box" },
+  { title: "Produtos", path: "/products", icon: "Glasses" },
+  { title: "Serviços", path: "/services", icon: "Wrench" },
   {
     title: "Clientes",
     icon: "Users",
     children: [
       {
-        title: "Lista de Clientes",
+        title: "Todos os Clientes",
         path: "/clients",
-        icon: "List",
+        icon: "Users",
       },
       {
         title: "Aniversariantes",
@@ -22,31 +22,31 @@ export const navData: NavItem[] = [
       {
         title: "Receitas Vencidas",
         path: "/expiring-prescriptions",
-        icon: "AlertTriangle",
+        icon: "FileWarning",
       },
     ],
   },
-  { title: "Vendas", path: "/sales", icon: "DollarSign" },
+  { title: "Vendas", path: "/sales", icon: "ShoppingBag" },
   {
     title: "Pagamentos",
     icon: "CreditCard",
     children: [
       {
-        title: "Lista de Pagamentos",
+        title: "Todos os Pagamentos",
         path: "/payments",
-        icon: "List",
+        icon: "Receipt",
       },
-      // {
-      //   title: "Parcelas Vencidas",
-      //   path: "/overdue-installments",
-      //   icon: "AlertCircle",
-      // },
+      {
+        title: "Parcelas Vencidas",
+        path: "/overdue-installments",
+        icon: "CalendarClock",
+      },
     ],
   },
   {
     title: "Despesas",
     path: "/expenses",
-    icon: "FileText",
+    icon: "TrendingDown",
   },
   { title: "Balanço", path: "/dashboard", icon: "BarChart2" },
 ];
