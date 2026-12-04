@@ -1,8 +1,3 @@
-// Caixa Atualizado & Pós-Venda: Mostra o saldo do caixa 
-// atualizado na hora com a entrada da venda e o lembrete 
-// automático agendado para o retorno do cliente, com botões 
-// para Reiniciar simulação ou Garantir vaga fundadora.
-
 import {
     Box,
     Button,
@@ -20,6 +15,7 @@ import {
     RotateCcw,
     Wallet,
 } from "lucide-react";
+import AnimatedNumber from "./AnimatedNumber";
 
 type Step3CashAndAfterSalesProps = {
     onRestart: () => void;
@@ -31,37 +27,57 @@ export default function Step3CashAndAfterSales({
     onReserveSlot,
 }: Step3CashAndAfterSalesProps) {
     return (
-        <Fade in timeout={350}>
-            <Box>
+        <Box
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                height: "100%",
+                gap: { xs: 1.5, md: 2.5 },
+            }}
+        >
+            {/* Grupo 1: Cabeçalho */}
+            <Fade in timeout={300}>
                 <Stack
-                    direction={{ xs: "column", sm: "row" }}
+                    direction="row"
                     justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    spacing={1.5}
-                    mb={2.5}
+                    alignItems="center"
+                    spacing={1}
                 >
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                        <CheckCircle2 size={20} color="#16a34a" />
-                        <Typography variant="subtitle1" fontWeight={700}>
-                            Venda concluída! Caixa atualizado e retorno programado
+                    <Stack direction="row" alignItems="center" spacing={1} minWidth={0}>
+                        <CheckCircle2
+                            size={19}
+                            color="#16a34a"
+                            style={{ flexShrink: 0 }}
+                        />
+                        <Typography
+                            variant="subtitle1"
+                            fontWeight={700}
+                            noWrap
+                            sx={{ fontSize: { xs: "0.9rem", sm: "1.05rem" } }}
+                        >
+                            Venda concluída! Tudo atualizado
                         </Typography>
                     </Stack>
 
                     <Chip
-                        label="Tudo registrado automaticamente"
+                        label="Automático"
                         size="small"
                         color="success"
-                        sx={{ fontWeight: 600 }}
+                        sx={{ fontWeight: 600, flexShrink: 0 }}
                     />
                 </Stack>
+            </Fade>
 
-                <Grid container spacing={2} mb={3}>
-                    {/* Card Caixa */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+            {/* Grupo 2: Cards de Resultado em Cascade */}
+            <Grid container spacing={{ xs: 1.25, sm: 2 }}>
+                {/* Card Caixa */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Fade in timeout={350} style={{ transitionDelay: "120ms" }}>
                         <Paper
                             elevation={0}
                             sx={{
-                                p: 2.25,
+                                p: { xs: 1.5, sm: 2.25 },
                                 height: "100%",
                                 borderRadius: 2,
                                 border: "1px solid",
@@ -69,12 +85,18 @@ export default function Step3CashAndAfterSales({
                                 bgcolor: "success.50",
                             }}
                         >
-                            <Stack direction="row" alignItems="center" spacing={1} mb={1}>
-                                <Wallet size={16} color="#16a34a" />
+                            <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={0.75}
+                                mb={{ xs: 0.5, sm: 1 }}
+                            >
+                                <Wallet size={15} color="#16a34a" />
                                 <Typography
                                     variant="caption"
                                     fontWeight={700}
                                     color="success.main"
+                                    sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
                                 >
                                     CAIXA DO DIA ATUALIZADO
                                 </Typography>
@@ -83,28 +105,44 @@ export default function Step3CashAndAfterSales({
                             <Typography
                                 variant="h5"
                                 fontWeight={800}
-                                sx={{ fontVariantNumeric: "tabular-nums" }}
+                                sx={{
+                                    fontVariantNumeric: "tabular-nums",
+                                    fontSize: { xs: "1.05rem", sm: "1.35rem" },
+                                }}
                             >
-                                + R$ 190,00 na entrada hoje
+                                +{" "}
+                                <AnimatedNumber
+                                    value={190}
+                                    prefix="R$ "
+                                    decimals={2}
+                                    duration={650}
+                                />{" "}
+                                na entrada hoje
                             </Typography>
 
                             <Typography
                                 variant="body2"
                                 color="text.secondary"
-                                sx={{ mt: 0.75, lineHeight: 1.55 }}
+                                sx={{
+                                    mt: { xs: 0.5, sm: 0.75 },
+                                    lineHeight: 1.5,
+                                    fontSize: { xs: "0.76rem", sm: "0.875rem" },
+                                }}
                             >
-                                As outras 4 parcelas de R$ 190,00 já entraram no contas a
-                                receber da loja com alerta automático no vencimento.
+                                As outras 4 parcelas já entraram no contas a receber com
+                                aviso automático no vencimento.
                             </Typography>
                         </Paper>
-                    </Grid>
+                    </Fade>
+                </Grid>
 
-                    {/* Card Pós-Venda */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+                {/* Card Pós-Venda */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Fade in timeout={350} style={{ transitionDelay: "240ms" }}>
                         <Paper
                             elevation={0}
                             sx={{
-                                p: 2.25,
+                                p: { xs: 1.5, sm: 2.25 },
                                 height: "100%",
                                 borderRadius: 2,
                                 border: "1px solid",
@@ -112,44 +150,60 @@ export default function Step3CashAndAfterSales({
                                 bgcolor: "primary.50",
                             }}
                         >
-                            <Stack direction="row" alignItems="center" spacing={1} mb={1}>
-                                <BellRing size={16} color="#2563eb" />
+                            <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={0.75}
+                                mb={{ xs: 0.5, sm: 1 }}
+                            >
+                                <BellRing size={15} color="#2563eb" />
                                 <Typography
                                     variant="caption"
                                     fontWeight={700}
                                     color="primary.main"
+                                    sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
                                 >
-                                    RETORNO GARANTIDO EM 12 MESES
+                                    RETORNO EM 12 MESES
                                 </Typography>
                             </Stack>
 
-                            <Typography variant="subtitle1" fontWeight={700}>
+                            <Typography
+                                variant="subtitle1"
+                                fontWeight={700}
+                                sx={{ fontSize: { xs: "0.95rem", sm: "1.05rem" } }}
+                            >
                                 Lembrete de receita vencida agendado
                             </Typography>
 
                             <Typography
                                 variant="body2"
                                 color="text.secondary"
-                                sx={{ mt: 0.75, lineHeight: 1.55 }}
+                                sx={{
+                                    mt: { xs: 0.5, sm: 0.75 },
+                                    lineHeight: 1.5,
+                                    fontSize: { xs: "0.76rem", sm: "0.875rem" },
+                                }}
                             >
-                                Quando a receita da Helena estiver perto de vencer, o
-                                sistema avisa na tela inicial para você chamá-la no
-                                WhatsApp e renovar os óculos.
+                                Quando a receita vencer, o sistema avisa na tela inicial
+                                para você chamar a Helena no WhatsApp.
                             </Typography>
                         </Paper>
-                    </Grid>
+                    </Fade>
                 </Grid>
+            </Grid>
 
+            {/* Grupo 3: Ações Finais */}
+            <Fade in timeout={350} style={{ transitionDelay: "360ms" }}>
                 <Stack
-                    direction={{ xs: "column", sm: "row" }}
+                    direction={{ xs: "column-reverse", sm: "row" }}
                     justifyContent="space-between"
                     alignItems={{ xs: "stretch", sm: "center" }}
-                    spacing={1.5}
+                    spacing={1}
                 >
                     <Button
                         size="small"
                         variant="text"
-                        startIcon={<RotateCcw size={15} />}
+                        startIcon={<RotateCcw size={14} />}
                         onClick={onRestart}
                         sx={{ color: "text.secondary", fontWeight: 600 }}
                     >
@@ -166,7 +220,7 @@ export default function Step3CashAndAfterSales({
                         Quero isso na minha ótica
                     </Button>
                 </Stack>
-            </Box>
-        </Fade>
+            </Fade>
+        </Box>
     );
 }

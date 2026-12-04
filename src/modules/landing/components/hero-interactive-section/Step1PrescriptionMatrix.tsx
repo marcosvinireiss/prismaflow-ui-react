@@ -1,7 +1,3 @@
-// Ficha de Receita: Preenche automaticamente com fade-in a 
-// matriz clínica OD × OE (Longe + Adição + Perto calculado) 
-// e exibe o resumo do cliente + CTA Adicionar receita à venda.
-
 import {
     Box,
     Button,
@@ -19,66 +15,86 @@ type Step1PrescriptionMatrixProps = {
     onNextStep: () => void;
 };
 
-const COLUMNS = ["Esférico", "Cilíndrico", "Eixo", "DNP", "Altura"];
+const COLUMNS = ["Esf.", "Cil.", "Eixo", "DNP", "Alt."];
 
 export default function Step1PrescriptionMatrix({
     onNextStep,
 }: Step1PrescriptionMatrixProps) {
     return (
-        <Fade in timeout={350}>
-            <Box>
-                {/* Cabeçalho da Etapa */}
+        <Box
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                height: "100%",
+                gap: { xs: 1.5, md: 2.5 },
+            }}
+        >
+            {/* Grupo 1: Cabeçalho da Receita */}
+            <Fade in timeout={300}>
                 <Stack
-                    direction={{ xs: "column", sm: "row" }}
+                    direction="row"
                     justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    spacing={1.5}
-                    mb={2.5}
+                    alignItems="center"
+                    spacing={1}
                 >
-                    <Stack direction="row" alignItems="center" spacing={1.25}>
+                    <Stack direction="row" alignItems="center" spacing={1.25} minWidth={0}>
                         <Box
                             sx={{
-                                width: 34,
-                                height: 34,
+                                width: { xs: 30, sm: 34 },
+                                height: { xs: 30, sm: 34 },
                                 borderRadius: 1.5,
                                 bgcolor: "primary.50",
                                 color: "primary.main",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
+                                flexShrink: 0,
                             }}
                         >
-                            <User size={17} />
+                            <User size={16} />
                         </Box>
-                        <Box>
-                            <Typography variant="subtitle1" fontWeight={700}>
-                                Cliente: Helena Soares • Receita Multifocal
+                        <Box minWidth={0}>
+                            <Typography
+                                variant="subtitle1"
+                                fontWeight={700}
+                                noWrap
+                                sx={{ fontSize: { xs: "0.9rem", sm: "1rem" } }}
+                            >
+                                Helena Soares • Multifocal
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                                Graus preenchidos lado a lado (OD × OE) com cálculo
-                                automático de perto pela adição (+2,00)
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                display="block"
+                                noWrap
+                                sx={{ fontSize: { xs: "0.72rem", sm: "0.78rem" } }}
+                            >
+                                Adição +2,00 calculada automaticamente no grau de perto
                             </Typography>
                         </Box>
                     </Stack>
 
                     <Chip
-                        icon={<CheckCircle2 size={14} />}
-                        label="Validade: 12 meses"
+                        icon={<CheckCircle2 size={13} />}
+                        label="12 meses"
                         size="small"
                         color="success"
                         variant="outlined"
-                        sx={{ fontWeight: 600 }}
+                        sx={{ fontWeight: 600, flexShrink: 0 }}
                     />
                 </Stack>
+            </Fade>
 
-                {/* Matrizes Longe e Perto Lado a Lado */}
-                <Grid container spacing={2} mb={3}>
-                    {/* Bloco Longe */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+            {/* Grupo 2: Matrizes Longe e Perto com Cascade */}
+            <Grid container spacing={{ xs: 1.25, sm: 2 }}>
+                {/* Bloco Longe */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Fade in timeout={350} style={{ transitionDelay: "120ms" }}>
                         <Paper
                             elevation={0}
                             sx={{
-                                p: 2,
+                                p: { xs: 1.35, sm: 2 },
                                 borderRadius: 2,
                                 border: "1px solid",
                                 borderColor: "divider",
@@ -89,11 +105,15 @@ export default function Step1PrescriptionMatrix({
                                 direction="row"
                                 alignItems="center"
                                 justifyContent="space-between"
-                                mb={1.5}
+                                mb={{ xs: 0.75, sm: 1.25 }}
                             >
                                 <Stack direction="row" alignItems="center" spacing={0.75}>
-                                    <Eye size={15} />
-                                    <Typography variant="caption" fontWeight={700}>
+                                    <Eye size={14} />
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight={700}
+                                        sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
+                                    >
                                         GRAU DE LONGE
                                     </Typography>
                                 </Stack>
@@ -101,6 +121,7 @@ export default function Step1PrescriptionMatrix({
                                     variant="caption"
                                     fontWeight={700}
                                     color="primary.main"
+                                    sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
                                 >
                                     Adição: +2,00
                                 </Typography>
@@ -110,9 +131,9 @@ export default function Step1PrescriptionMatrix({
                             <Box
                                 sx={{
                                     display: "grid",
-                                    gridTemplateColumns: "48px repeat(5, 1fr)",
+                                    gridTemplateColumns: "40px repeat(5, 1fr)",
                                     gap: 0.5,
-                                    pb: 0.75,
+                                    pb: 0.5,
                                     borderBottom: "1px solid",
                                     borderColor: "divider",
                                     textAlign: "center",
@@ -125,7 +146,7 @@ export default function Step1PrescriptionMatrix({
                                         variant="caption"
                                         color="text.secondary"
                                         fontWeight={600}
-                                        fontSize="0.68rem"
+                                        fontSize="0.65rem"
                                     >
                                         {col}
                                     </Typography>
@@ -136,11 +157,11 @@ export default function Step1PrescriptionMatrix({
                             <Box
                                 sx={(theme) => ({
                                     display: "grid",
-                                    gridTemplateColumns: "48px repeat(5, 1fr)",
+                                    gridTemplateColumns: "40px repeat(5, 1fr)",
                                     gap: 0.5,
-                                    py: 1,
+                                    py: { xs: 0.65, sm: 0.9 },
                                     px: 0.5,
-                                    mt: 0.75,
+                                    mt: 0.5,
                                     borderRadius: 1.25,
                                     bgcolor: alpha(theme.palette.primary.main, 0.08),
                                     alignItems: "center",
@@ -152,7 +173,7 @@ export default function Step1PrescriptionMatrix({
                                     label="OD"
                                     size="small"
                                     color="primary"
-                                    sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                    sx={{ height: 18, fontSize: "0.64rem", fontWeight: 700 }}
                                 />
                                 <Typography variant="caption" fontWeight={700}>+1,50</Typography>
                                 <Typography variant="caption" fontWeight={600}>-0,50</Typography>
@@ -165,9 +186,9 @@ export default function Step1PrescriptionMatrix({
                             <Box
                                 sx={{
                                     display: "grid",
-                                    gridTemplateColumns: "48px repeat(5, 1fr)",
+                                    gridTemplateColumns: "40px repeat(5, 1fr)",
                                     gap: 0.5,
-                                    py: 1,
+                                    py: { xs: 0.65, sm: 0.9 },
                                     px: 0.5,
                                     mt: 0.5,
                                     borderRadius: 1.25,
@@ -181,7 +202,7 @@ export default function Step1PrescriptionMatrix({
                                     label="OE"
                                     size="small"
                                     variant="outlined"
-                                    sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                    sx={{ height: 18, fontSize: "0.64rem", fontWeight: 700 }}
                                 />
                                 <Typography variant="caption" fontWeight={700}>+1,75</Typography>
                                 <Typography variant="caption" fontWeight={600}>-0,75</Typography>
@@ -190,14 +211,16 @@ export default function Step1PrescriptionMatrix({
                                 <Typography variant="caption" fontWeight={600}>18,5</Typography>
                             </Box>
                         </Paper>
-                    </Grid>
+                    </Fade>
+                </Grid>
 
-                    {/* Bloco Perto (Calculado Automaticamente) */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+                {/* Bloco Perto */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Fade in timeout={350} style={{ transitionDelay: "240ms" }}>
                         <Paper
                             elevation={0}
                             sx={{
-                                p: 2,
+                                p: { xs: 1.35, sm: 2 },
                                 borderRadius: 2,
                                 border: "1px solid",
                                 borderColor: "divider",
@@ -208,11 +231,15 @@ export default function Step1PrescriptionMatrix({
                                 direction="row"
                                 alignItems="center"
                                 justifyContent="space-between"
-                                mb={1.5}
+                                mb={{ xs: 0.75, sm: 1.25 }}
                             >
                                 <Stack direction="row" alignItems="center" spacing={0.75}>
-                                    <Eye size={15} />
-                                    <Typography variant="caption" fontWeight={700}>
+                                    <Eye size={14} />
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight={700}
+                                        sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
+                                    >
                                         GRAU DE PERTO (AUTOMÁTICO)
                                     </Typography>
                                 </Stack>
@@ -220,6 +247,10 @@ export default function Step1PrescriptionMatrix({
                                     variant="caption"
                                     color="text.secondary"
                                     fontWeight={600}
+                                    sx={{
+                                        fontSize: { xs: "0.68rem", sm: "0.75rem" },
+                                        display: { xs: "none", sm: "block" },
+                                    }}
                                 >
                                     Longe + Adição
                                 </Typography>
@@ -229,9 +260,9 @@ export default function Step1PrescriptionMatrix({
                             <Box
                                 sx={{
                                     display: "grid",
-                                    gridTemplateColumns: "48px repeat(5, 1fr)",
+                                    gridTemplateColumns: "40px repeat(5, 1fr)",
                                     gap: 0.5,
-                                    pb: 0.75,
+                                    pb: 0.5,
                                     borderBottom: "1px solid",
                                     borderColor: "divider",
                                     textAlign: "center",
@@ -244,7 +275,7 @@ export default function Step1PrescriptionMatrix({
                                         variant="caption"
                                         color="text.secondary"
                                         fontWeight={600}
-                                        fontSize="0.68rem"
+                                        fontSize="0.65rem"
                                     >
                                         {col}
                                     </Typography>
@@ -255,11 +286,11 @@ export default function Step1PrescriptionMatrix({
                             <Box
                                 sx={(theme) => ({
                                     display: "grid",
-                                    gridTemplateColumns: "48px repeat(5, 1fr)",
+                                    gridTemplateColumns: "40px repeat(5, 1fr)",
                                     gap: 0.5,
-                                    py: 1,
+                                    py: { xs: 0.65, sm: 0.9 },
                                     px: 0.5,
-                                    mt: 0.75,
+                                    mt: 0.5,
                                     borderRadius: 1.25,
                                     bgcolor: alpha(theme.palette.primary.main, 0.08),
                                     alignItems: "center",
@@ -271,7 +302,7 @@ export default function Step1PrescriptionMatrix({
                                     label="OD"
                                     size="small"
                                     color="primary"
-                                    sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                    sx={{ height: 18, fontSize: "0.64rem", fontWeight: 700 }}
                                 />
                                 <Typography variant="caption" fontWeight={700} color="primary.main">
                                     +3,50
@@ -286,9 +317,9 @@ export default function Step1PrescriptionMatrix({
                             <Box
                                 sx={{
                                     display: "grid",
-                                    gridTemplateColumns: "48px repeat(5, 1fr)",
+                                    gridTemplateColumns: "40px repeat(5, 1fr)",
                                     gap: 0.5,
-                                    py: 1,
+                                    py: { xs: 0.65, sm: 0.9 },
                                     px: 0.5,
                                     mt: 0.5,
                                     borderRadius: 1.25,
@@ -302,7 +333,7 @@ export default function Step1PrescriptionMatrix({
                                     label="OE"
                                     size="small"
                                     variant="outlined"
-                                    sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                    sx={{ height: 18, fontSize: "0.64rem", fontWeight: 700 }}
                                 />
                                 <Typography variant="caption" fontWeight={700} color="primary.main">
                                     +3,75
@@ -313,21 +344,28 @@ export default function Step1PrescriptionMatrix({
                                 <Typography variant="caption" fontWeight={600}>—</Typography>
                             </Box>
                         </Paper>
-                    </Grid>
+                    </Fade>
                 </Grid>
+            </Grid>
 
+            {/* Grupo 3: CTA */}
+            <Fade in timeout={350} style={{ transitionDelay: "360ms" }}>
                 <Stack direction="row" justifyContent="flex-end">
                     <Button
                         variant="contained"
                         size="medium"
                         endIcon={<ArrowRight size={16} />}
                         onClick={onNextStep}
-                        sx={{ fontWeight: 700, px: 3 }}
+                        sx={{
+                            fontWeight: 700,
+                            px: 3,
+                            width: { xs: "100%", sm: "auto" },
+                        }}
                     >
                         Adicionar receita à venda
                     </Button>
                 </Stack>
-            </Box>
-        </Fade>
+            </Fade>
+        </Box>
     );
 }

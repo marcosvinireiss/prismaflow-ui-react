@@ -58,7 +58,7 @@ export default function HeroInteractiveSection() {
                     mb={{ xs: 4.5, md: 6 }}
                 >
                     <Chip
-                        label={`Lançamento ${LAUNCH_YEAR} • ${FOUNDERS_TOTAL_SLOTS} primeiras óticas com desconto vitalício`}
+                        label={`Lançamento ${LAUNCH_YEAR} • ${FOUNDERS_TOTAL_SLOTS} vagas fundadoras com desconto vitalício`}
                         size="small"
                         sx={{
                             height: "auto",
@@ -79,7 +79,7 @@ export default function HeroInteractiveSection() {
                     <Typography
                         variant="h1"
                         sx={{
-                            fontSize: { xs: "1.95rem", sm: "2.65rem", md: "3.21rem" },
+                            fontSize: { xs: "1.95rem", sm: "2.65rem", md: "3.25rem" },
                             fontWeight: 800,
                             lineHeight: 1.12,
                             letterSpacing: "-0.03em",
@@ -188,6 +188,12 @@ export default function HeroInteractiveSection() {
                             borderColor: "divider",
                             bgcolor: "background.paper",
                             overflow: "hidden",
+                            display: "flex",
+                            flexDirection: "column",
+                            // Altura fixa no mobile para visualizar tudo dentro da viewport sem pular
+                            height: { xs: "calc(100svh - 110px)", sm: "auto" },
+                            minHeight: { xs: 470, sm: 410, md: 425 },
+                            maxHeight: { xs: 560, sm: "none" },
                             boxShadow:
                                 theme.palette.mode === "dark"
                                     ? "0 24px 48px rgba(0, 0, 0, 0.45)"
@@ -197,8 +203,8 @@ export default function HeroInteractiveSection() {
                         {/* Barra Superior do Simulador + Navegação das Etapas */}
                         <Box
                             sx={{
-                                px: { xs: 2, sm: 3 },
-                                py: 1.5,
+                                px: { xs: 1.75, sm: 3 },
+                                py: { xs: 1.25, sm: 1.5 },
                                 borderBottom: "1px solid",
                                 borderColor: "divider",
                                 bgcolor: "background.default",
@@ -206,7 +212,8 @@ export default function HeroInteractiveSection() {
                                 flexDirection: { xs: "column", md: "row" },
                                 alignItems: { xs: "stretch", md: "center" },
                                 justifyContent: "space-between",
-                                gap: 1.5,
+                                gap: { xs: 1, md: 1.5 },
+                                flexShrink: 0,
                             }}
                         >
                             <Stack direction="row" alignItems="center" spacing={1}>
@@ -231,7 +238,6 @@ export default function HeroInteractiveSection() {
                                 spacing={0.75}
                                 sx={{
                                     overflowX: "auto",
-                                    pb: { xs: 0.5, md: 0 },
                                     "&::-webkit-scrollbar": { display: "none" },
                                 }}
                             >
@@ -243,12 +249,12 @@ export default function HeroInteractiveSection() {
                                             key={step.index}
                                             onClick={() => setActiveStep(step.index)}
                                             sx={(theme) => ({
-                                                px: 1.5,
-                                                py: 0.65,
+                                                px: { xs: 1.25, sm: 1.5 },
+                                                py: { xs: 0.5, sm: 0.65 },
                                                 borderRadius: 1.5,
                                                 cursor: "pointer",
                                                 whiteSpace: "nowrap",
-                                                fontSize: "0.75rem",
+                                                fontSize: { xs: "0.72rem", sm: "0.75rem" },
                                                 fontWeight: isCurrent ? 700 : 500,
                                                 border: "1px solid",
                                                 borderColor: isCurrent
@@ -273,7 +279,14 @@ export default function HeroInteractiveSection() {
                         </Box>
 
                         {/* Área Ativa da Simulação */}
-                        <Box sx={{ p: { xs: 2, sm: 3, md: 3.5 } }}>
+                        <Box
+                            sx={{
+                                p: { xs: 1.75, sm: 3, md: 3.5 },
+                                flexGrow: 1,
+                                display: "flex",
+                                flexDirection: "column",
+                            }}
+                        >
                             {activeStep === 0 && (
                                 <Step0DailyOverview
                                     onStartSimulation={() => setActiveStep(1)}

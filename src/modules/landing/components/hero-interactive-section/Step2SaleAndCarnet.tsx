@@ -1,8 +1,3 @@
-// Venda & Carnê A4: Exibe o pedido montado no balcão 
-// (armação + lente multifocal + montagem) e a prévia 
-// fiel da folha do Carnê A4 em 5x com a marca da loja + CTA 
-// Finalizar venda e lançar no caixa.
-
 import {
     Box,
     Button,
@@ -15,62 +10,82 @@ import {
     Typography,
 } from "@mui/material";
 import { ArrowRight, Printer, Receipt, ShoppingBag } from "lucide-react";
+import AnimatedNumber from "./AnimatedNumber";
 
 type Step2SaleAndCarnetProps = {
     onNextStep: () => void;
 };
 
 const SALE_ITEMS = [
-    { name: "Armação Acetato Tartaruga • Ref. 408", price: "R$ 390,00" },
-    { name: "Lente Multifocal Antirreflexo (Receita vinculada)", price: "R$ 560,00" },
-    { name: "Montagem e ajuste técnico", price: "Incluso" },
+    { name: "Armação Acetato • Ref. 408", numericPrice: 390 },
+    { name: "Lente Multifocal Antirreflexo", numericPrice: 560 },
 ];
 
 const INSTALLMENTS = [
-    { number: "1/5", dueDate: "Entrada (Hoje)", amount: "R$ 190,00", status: "Paga" },
-    { number: "2/5", dueDate: "04/01/2027", amount: "R$ 190,00", status: "Aberta" },
-    { number: "3/5", dueDate: "04/02/2027", amount: "R$ 190,00", status: "Aberta" },
+    { number: "1/5", dueDate: "Entrada (Hoje)", numericAmount: 190, status: "Paga" },
+    { number: "2/5", dueDate: "04/01/2027", numericAmount: 190, status: "Aberta" },
+    { number: "3/5", dueDate: "04/02/2027", numericAmount: 190, status: "Aberta" },
 ];
 
 export default function Step2SaleAndCarnet({
     onNextStep,
 }: Step2SaleAndCarnetProps) {
     return (
-        <Fade in timeout={350}>
-            <Box>
+        <Box
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                height: "100%",
+                gap: { xs: 1.5, md: 2.5 },
+            }}
+        >
+            {/* Grupo 1: Cabeçalho */}
+            <Fade in timeout={300}>
                 <Stack
-                    direction={{ xs: "column", sm: "row" }}
+                    direction="row"
                     justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    spacing={1.5}
-                    mb={2.5}
+                    alignItems="center"
+                    spacing={1}
                 >
-                    <Box>
-                        <Typography variant="subtitle1" fontWeight={700}>
-                            Venda no balcão + Carnê próprio gerado na hora
+                    <Box minWidth={0}>
+                        <Typography
+                            variant="subtitle1"
+                            fontWeight={700}
+                            noWrap
+                            sx={{ fontSize: { xs: "0.92rem", sm: "1.05rem" } }}
+                        >
+                            Venda no balcão + Carnê próprio
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            A receita já fica vinculada ao pedido e o carnê A4 sai pronto
-                            para imprimir com a logomarca da sua ótica.
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            noWrap
+                            sx={{ fontSize: { xs: "0.75rem", sm: "0.875rem" } }}
+                        >
+                            Receita vinculada ao pedido e carnê A4 pronto para imprimir.
                         </Typography>
                     </Box>
 
                     <Chip
-                        label="Pedido #1048 • Crediário Próprio"
+                        label="#1048 • Crediário"
                         size="small"
                         color="primary"
                         variant="outlined"
-                        sx={{ fontWeight: 600 }}
+                        sx={{ fontWeight: 600, flexShrink: 0 }}
                     />
                 </Stack>
+            </Fade>
 
-                <Grid container spacing={2} mb={3}>
-                    {/* Coluna 1: Itens da Venda */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+            {/* Grupo 2: Itens da Venda e Carnê em Cascade */}
+            <Grid container spacing={{ xs: 1.25, sm: 2 }}>
+                {/* Coluna 1: Itens da Venda */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Fade in timeout={350} style={{ transitionDelay: "120ms" }}>
                         <Paper
                             elevation={0}
                             sx={{
-                                p: 2.25,
+                                p: { xs: 1.5, sm: 2.25 },
                                 height: "100%",
                                 borderRadius: 2,
                                 border: "1px solid",
@@ -82,14 +97,23 @@ export default function Step2SaleAndCarnet({
                             }}
                         >
                             <Box>
-                                <Stack direction="row" alignItems="center" spacing={0.75} mb={1.5}>
-                                    <ShoppingBag size={15} />
-                                    <Typography variant="caption" fontWeight={700}>
+                                <Stack
+                                    direction="row"
+                                    alignItems="center"
+                                    spacing={0.75}
+                                    mb={{ xs: 1, sm: 1.5 }}
+                                >
+                                    <ShoppingBag size={14} />
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight={700}
+                                        sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
+                                    >
                                         ITENS DO PEDIDO
                                     </Typography>
                                 </Stack>
 
-                                <Stack spacing={1.25}>
+                                <Stack spacing={{ xs: 0.75, sm: 1.25 }}>
                                     {SALE_ITEMS.map((item) => (
                                         <Stack
                                             key={item.name}
@@ -98,7 +122,12 @@ export default function Step2SaleAndCarnet({
                                             alignItems="center"
                                             spacing={1}
                                         >
-                                            <Typography variant="body2" color="text.secondary">
+                                            <Typography
+                                                variant="body2"
+                                                color="text.secondary"
+                                                noWrap
+                                                sx={{ fontSize: { xs: "0.78rem", sm: "0.875rem" } }}
+                                            >
                                                 {item.name}
                                             </Typography>
                                             <Typography
@@ -107,17 +136,22 @@ export default function Step2SaleAndCarnet({
                                                 sx={{
                                                     fontVariantNumeric: "tabular-nums",
                                                     flexShrink: 0,
+                                                    fontSize: { xs: "0.78rem", sm: "0.875rem" },
                                                 }}
                                             >
-                                                {item.price}
+                                                <AnimatedNumber
+                                                    value={item.numericPrice}
+                                                    prefix="R$ "
+                                                    decimals={2}
+                                                />
                                             </Typography>
                                         </Stack>
                                     ))}
                                 </Stack>
                             </Box>
 
-                            <Box pt={2}>
-                                <Divider sx={{ mb: 1.5 }} />
+                            <Box pt={{ xs: 1.25, sm: 2 }}>
+                                <Divider sx={{ mb: { xs: 1, sm: 1.5 } }} />
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"
@@ -130,21 +164,31 @@ export default function Step2SaleAndCarnet({
                                         variant="h6"
                                         fontWeight={800}
                                         color="primary.main"
-                                        sx={{ fontVariantNumeric: "tabular-nums" }}
+                                        sx={{
+                                            fontVariantNumeric: "tabular-nums",
+                                            fontSize: { xs: "1.05rem", sm: "1.25rem" },
+                                        }}
                                     >
-                                        R$ 950,00
+                                        <AnimatedNumber
+                                            value={950}
+                                            prefix="R$ "
+                                            decimals={2}
+                                            duration={750}
+                                        />
                                     </Typography>
                                 </Stack>
                             </Box>
                         </Paper>
-                    </Grid>
+                    </Fade>
+                </Grid>
 
-                    {/* Coluna 2: Preview do Carnê A4 */}
-                    <Grid size={{ xs: 12, md: 6 }}>
+                {/* Coluna 2: Preview do Carnê A4 */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Fade in timeout={350} style={{ transitionDelay: "240ms" }}>
                         <Paper
                             elevation={0}
                             sx={{
-                                p: 2.25,
+                                p: { xs: 1.5, sm: 2.25 },
                                 height: "100%",
                                 borderRadius: 2,
                                 border: "1px solid",
@@ -156,12 +200,22 @@ export default function Step2SaleAndCarnet({
                                 direction="row"
                                 alignItems="center"
                                 justifyContent="space-between"
-                                mb={1.5}
+                                mb={{ xs: 1, sm: 1.5 }}
                             >
                                 <Stack direction="row" alignItems="center" spacing={0.75}>
-                                    <Receipt size={15} />
-                                    <Typography variant="caption" fontWeight={700}>
-                                        CARNÊ PRÓPRIO (5× DE R$ 190,00)
+                                    <Receipt size={14} />
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight={700}
+                                        sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
+                                    >
+                                        CARNÊ (5× DE{" "}
+                                        <AnimatedNumber
+                                            value={190}
+                                            prefix="R$ "
+                                            decimals={2}
+                                        />
+                                        )
                                     </Typography>
                                 </Stack>
 
@@ -172,19 +226,23 @@ export default function Step2SaleAndCarnet({
                                     sx={{ color: "text.secondary" }}
                                 >
                                     <Printer size={13} />
-                                    <Typography variant="caption" fontWeight={600}>
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight={600}
+                                        sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
+                                    >
                                         Pronto p/ A4
                                     </Typography>
                                 </Stack>
                             </Stack>
 
-                            <Stack spacing={1}>
+                            <Stack spacing={{ xs: 0.65, sm: 1 }}>
                                 {INSTALLMENTS.map((inst) => (
                                     <Box
                                         key={inst.number}
                                         sx={{
-                                            px: 1.5,
-                                            py: 1,
+                                            px: { xs: 1.25, sm: 1.5 },
+                                            py: { xs: 0.65, sm: 1 },
                                             borderRadius: 1.5,
                                             border: "1px dashed",
                                             borderColor: "divider",
@@ -196,18 +254,34 @@ export default function Step2SaleAndCarnet({
                                             fontVariantNumeric: "tabular-nums",
                                         }}
                                     >
-                                        <Stack direction="row" alignItems="center" spacing={1.25}>
-                                            <Typography variant="caption" fontWeight={700}>
-                                                Parcela {inst.number}
+                                        <Stack direction="row" alignItems="center" spacing={1}>
+                                            <Typography
+                                                variant="caption"
+                                                fontWeight={700}
+                                                sx={{ fontSize: { xs: "0.7rem", sm: "0.75rem" } }}
+                                            >
+                                                {inst.number}
                                             </Typography>
-                                            <Typography variant="caption" color="text.secondary">
+                                            <Typography
+                                                variant="caption"
+                                                color="text.secondary"
+                                                sx={{ fontSize: { xs: "0.68rem", sm: "0.75rem" } }}
+                                            >
                                                 {inst.dueDate}
                                             </Typography>
                                         </Stack>
 
-                                        <Stack direction="row" alignItems="center" spacing={1}>
-                                            <Typography variant="caption" fontWeight={700}>
-                                                {inst.amount}
+                                        <Stack direction="row" alignItems="center" spacing={0.75}>
+                                            <Typography
+                                                variant="caption"
+                                                fontWeight={700}
+                                                sx={{ fontSize: { xs: "0.72rem", sm: "0.75rem" } }}
+                                            >
+                                                <AnimatedNumber
+                                                    value={inst.numericAmount}
+                                                    prefix="R$ "
+                                                    decimals={2}
+                                                />
                                             </Typography>
                                             <Chip
                                                 label={inst.status}
@@ -219,8 +293,8 @@ export default function Step2SaleAndCarnet({
                                                     inst.status === "Paga" ? "filled" : "outlined"
                                                 }
                                                 sx={{
-                                                    height: 20,
-                                                    fontSize: "0.68rem",
+                                                    height: 18,
+                                                    fontSize: "0.64rem",
                                                     fontWeight: 600,
                                                 }}
                                             />
@@ -229,21 +303,28 @@ export default function Step2SaleAndCarnet({
                                 ))}
                             </Stack>
                         </Paper>
-                    </Grid>
+                    </Fade>
                 </Grid>
+            </Grid>
 
+            {/* Grupo 3: CTA */}
+            <Fade in timeout={350} style={{ transitionDelay: "360ms" }}>
                 <Stack direction="row" justifyContent="flex-end">
                     <Button
                         variant="contained"
                         size="medium"
                         endIcon={<ArrowRight size={16} />}
                         onClick={onNextStep}
-                        sx={{ fontWeight: 700, px: 3 }}
+                        sx={{
+                            fontWeight: 700,
+                            px: 3,
+                            width: { xs: "100%", sm: "auto" },
+                        }}
                     >
                         Finalizar venda e lançar no caixa
                     </Button>
                 </Stack>
-            </Box>
-        </Fade>
+            </Fade>
+        </Box>
     );
 }

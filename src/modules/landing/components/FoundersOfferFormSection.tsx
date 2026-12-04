@@ -157,7 +157,7 @@ export default function FoundersOfferFormSection() {
                                     letterSpacing: "-0.025em",
                                 }}
                             >
-                                Apenas{" "}
+                                Apenas as{" "}
                                 <Box component="span" sx={{ color: "primary.main" }}>
                                     {FOUNDERS_TOTAL_SLOTS} primeiras óticas
                                 </Box>{" "}
