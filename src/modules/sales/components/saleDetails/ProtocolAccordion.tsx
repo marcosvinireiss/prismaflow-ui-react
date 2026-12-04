@@ -1,84 +1,19 @@
-// components/ProtocolAccordion.tsx
-import { Accordion, AccordionSummary, AccordionDetails, Paper, Typography, Box, Chip, Stack, Card, CardContent } from "@mui/material";
-import { Assignment, ExpandMore, MedicalServices, Visibility, VisibilityOff } from "@mui/icons-material";
-
-// 1. IMPORTAR os tipos de uma fonte de verdade única
-import type { Protocol } from '../../types/salesTypes'; // <-- Ajuste o caminho se necessário
+import {
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    Paper,
+    Typography,
+    Box,
+    Stack,
+    Divider,
+    Grid,
+} from "@mui/material";
+import { Assignment, ExpandMore } from "@mui/icons-material";
+import EmptyState from "./EmptyState";
+import type { Protocol } from "../../types/salesTypes";
 import type { Prescription } from "@/modules/clients/types/prescriptionTypes";
 
-// ===================================================================
-// SUBCOMPONENTES
-// ===================================================================
-
-// EmptyState: Exibido quando não há dados
-interface EmptyStateProps {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}
-
-function EmptyState({ icon, title, description }: EmptyStateProps) {
-    return (
-        <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
-            {icon}
-            <Typography variant="body1" sx={{ mt: 1, fontWeight: 'medium' }}>{title}</Typography>
-            <Typography variant="body2" sx={{ mt: 0.5 }}>{description}</Typography>
-        </Box>
-    );
-}
-
-// EyePrescriptionData: Exibe os detalhes da prescrição para um olho (Direito ou Esquerdo)
-function EyePrescriptionData({ title, data, eyePrefix }: { title: string; data: Prescription; eyePrefix: 'od' | 'oe' }) {
-    const fields = [
-        { key: `${eyePrefix}Spherical`, label: 'Esférico' },
-        { key: `${eyePrefix}Cylindrical`, label: 'Cilíndrico' },
-        { key: `${eyePrefix}Axis`, label: 'Eixo' },
-        { key: `${eyePrefix}Dnp`, label: 'DNP' },
-    ];
-
-    // Mapeamento para campos de adição e centro óptico
-    const additionalFields = eyePrefix === 'od'
-        ? [
-            { key: 'additionRight', label: 'Adição' },
-            { key: 'opticalCenterRight', label: 'Centro Óptico' },
-        ]
-        : [
-            { key: 'additionLeft', label: 'Adição' },
-            { key: 'opticalCenterLeft', label: 'Centro Óptico' },
-        ];
-
-    const allFields = [...fields, ...additionalFields];
-
-    // Filtra para mostrar apenas os campos que têm valor
-    const validFields = allFields.filter(field => data[field.key as keyof Prescription]);
-
-    if (validFields.length === 0) return null;
-
-    return (
-        <Card variant="outlined" sx={{ flex: 1, minWidth: '250px' }}>
-            <CardContent>
-                <Typography variant="subtitle1" fontWeight="medium" sx={{ mb: 2 }}>
-                    {title}
-                </Typography>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: 2 }}>
-                    {validFields.map(({ key, label }) => (
-                        <Box key={key}>
-                            <Typography variant="body2" color="text.secondary">{label}</Typography>
-                            <Typography variant="body1">{data[key as keyof Prescription]}</Typography>
-                        </Box>
-                    ))}
-                </Box>
-            </CardContent>
-        </Card>
-    );
-}
-
-
-// ===================================================================
-// COMPONENTE PRINCIPAL
-// ===================================================================
-
-// 2. ATUALIZAR as props para aceitar Protocol e Prescription separadamente
 interface ProtocolAccordionProps {
     protocol: Protocol | null;
     prescription: Prescription | null;
@@ -86,112 +21,125 @@ interface ProtocolAccordionProps {
     onChange: (isExpanded: boolean) => void;
 }
 
-function ProtocolAccordion({ protocol, prescription, expanded, onChange }: ProtocolAccordionProps) {
-    const hasProtocol = protocol && Object.values(protocol).some(v => v != null && v !== '');
-    const hasPrescription = !!prescription;
+export default function ProtocolAccordion({
+    protocol,
+    prescription,
+    expanded,
+    onChange,
+}: ProtocolAccordionProps) {
+    const hasProtocol = Boolean(
+        protocol && (protocol.book || protocol.page || protocol.os)
+    );
+    const hasPrescription = Boolean(prescription);
 
     return (
-        <Paper sx={{ border: 1, borderColor: 'divider', borderRadius: 2 }}>
-            <Accordion expanded={expanded} onChange={(_event, isExpanded) => onChange(isExpanded)}>
+        <Paper
+            elevation={0}
+            sx={{
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                overflow: "hidden",
+            }}
+        >
+            <Accordion
+                disableGutters
+                elevation={0}
+                expanded={expanded}
+                onChange={(_event, isExpanded) => onChange(isExpanded)}
+            >
                 <AccordionSummary expandIcon={<ExpandMore />}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Assignment />
-                        <Typography variant="h6" fontWeight="medium">
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                        <Assignment fontSize="small" color="action" />
+                        <Typography variant="subtitle1" fontWeight={600}>
                             Protocolo e Prescrição
                         </Typography>
-                        {hasPrescription && (
-                            <Chip
-                                icon={<MedicalServices />}
-                                label="Com prescrição"
-                                color="info"
-                                size="small"
-                                sx={{ ml: 1 }}
-                            />
-                        )}
                     </Box>
                 </AccordionSummary>
-                <AccordionDetails>
+
+                <AccordionDetails sx={{ p: 0, borderTop: "1px solid", borderColor: "divider" }}>
                     {!hasProtocol && !hasPrescription ? (
                         <EmptyState
-                            icon={<Assignment sx={{ fontSize: 48, opacity: 0.3 }} />}
-                            title="Nenhum dado"
-                            description="Esta venda não possui protocolo ou prescrição associada."
+                            icon={<Assignment />}
+                            title="Nenhum protocolo ou prescrição"
+                            description="Esta venda não possui dados ópticos vinculados."
                         />
                     ) : (
-                        <Stack spacing={3}>
-                            {/* Seção do Protocolo */}
-                            {hasProtocol && (
-                                <Card variant="outlined">
-                                    <CardContent>
-                                        <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
-                                            Informações do Protocolo
-                                        </Typography>
-                                        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mt: 2 }}>
-                                            {protocol.book &&
-                                                <Box>
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        Livro
-                                                    </Typography>
-                                                    <Typography>
-                                                        {protocol.book}
-                                                    </Typography>
-                                                </Box>
-                                            }
-                                            {protocol.page &&
-                                                <Box>
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        Página
-                                                    </Typography>
-                                                    <Typography>
-                                                        {protocol.page}
-                                                    </Typography>
-                                                </Box>
-                                            }
-                                            {protocol.os &&
-                                                <Box>
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        Ordem de Serviço
-                                                    </Typography>
-                                                    <Typography>
-                                                        {protocol.os}
-                                                    </Typography>
-                                                </Box>
-                                            }
-                                        </Box>
-                                    </CardContent>
-                                </Card>
+                        <Stack divider={<Divider />}>
+                            {/* 1. Protocolo */}
+                            {hasProtocol && protocol && (
+                                <Box sx={{ p: 2.5 }}>
+                                    <SectionTitle>Protocolo</SectionTitle>
+                                    <Grid container spacing={1.5}>
+                                        {protocol.book && (
+                                            <Grid size={{ xs: 4 }}>
+                                                <MetricBox label="Livro" value={protocol.book} />
+                                            </Grid>
+                                        )}
+                                        {protocol.page && (
+                                            <Grid size={{ xs: 4 }}>
+                                                <MetricBox label="Página" value={protocol.page} />
+                                            </Grid>
+                                        )}
+                                        {protocol.os && (
+                                            <Grid size={{ xs: 4 }}>
+                                                <MetricBox
+                                                    label="Ordem de Serviço"
+                                                    value={protocol.os}
+                                                    highlight
+                                                />
+                                            </Grid>
+                                        )}
+                                    </Grid>
+                                </Box>
                             )}
 
-                            {/* Seção da Prescrição */}
-                            {hasPrescription && (
-                                <Box>
-                                    <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                                        <MedicalServices />
-                                        Prescrição Médica
-                                    </Typography>
+                            {/* 2. Prescrição Médica */}
+                            {hasPrescription && prescription && (
+                                <Box sx={{ p: 2.5 }}>
+                                    <SectionTitle>Prescrição Médica</SectionTitle>
+
                                     <Stack spacing={2}>
+                                        {/* Médico / CRM (se houver) */}
                                         {(prescription.doctorName || prescription.crm) && (
-                                            <Card variant="outlined">
-                                                <CardContent>
-                                                    <Typography variant="subtitle1" fontWeight="medium" gutterBottom>Dados do Médico</Typography>
-                                                    <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mt: 2 }}>
-                                                        {prescription.doctorName && <Box><Typography variant="caption" color="text.secondary">Nome</Typography><Typography>{prescription.doctorName}</Typography></Box>}
-                                                        {prescription.crm && <Box><Typography variant="caption" color="text.secondary">CRM</Typography><Typography>{prescription.crm}</Typography></Box>}
-                                                    </Box>
-                                                </CardContent>
-                                            </Card>
+                                            <Box
+                                                sx={{
+                                                    p: 1.5,
+                                                    borderRadius: 1.5,
+                                                    bgcolor: "action.hover",
+                                                    display: "flex",
+                                                    gap: 4,
+                                                    flexWrap: "wrap",
+                                                }}
+                                            >
+                                                {prescription.doctorName && (
+                                                    <DetailItem
+                                                        label="Médico"
+                                                        value={prescription.doctorName}
+                                                    />
+                                                )}
+                                                {prescription.crm && (
+                                                    <DetailItem
+                                                        label="CRM"
+                                                        value={prescription.crm}
+                                                    />
+                                                )}
+                                            </Box>
                                         )}
-                                        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                                            <EyePrescriptionData title="Olho Direito (OD)" data={prescription} eyePrefix="od" />
-                                            <EyePrescriptionData title="Olho Esquerdo (OE)" data={prescription} eyePrefix="oe" />
-                                        </Box>
-                                        <Chip
-                                            icon={prescription.isActive ? <Visibility /> : <VisibilityOff />}
-                                            label={prescription.isActive ? "Prescrição Ativa" : "Prescrição Inativa"}
-                                            color={prescription.isActive ? "success" : "default"}
-                                            variant="outlined"
-                                            sx={{ maxWidth: 'fit-content' }}
-                                        />
+
+                                        {/* Olho Direito (OD) e Olho Esquerdo (OE) lado a lado */}
+                                        <Grid container spacing={1.5}>
+                                            <EyeCard
+                                                title="Olho Direito (OD)"
+                                                data={prescription}
+                                                eyePrefix="od"
+                                            />
+                                            <EyeCard
+                                                title="Olho Esquerdo (OE)"
+                                                data={prescription}
+                                                eyePrefix="oe"
+                                            />
+                                        </Grid>
                                     </Stack>
                                 </Box>
                             )}
@@ -203,4 +151,147 @@ function ProtocolAccordion({ protocol, prescription, expanded, onChange }: Proto
     );
 }
 
-export default ProtocolAccordion;
+// ==========================
+// 🔹 Subcomponentes auxiliares
+// ==========================
+function EyeCard({
+    title,
+    data,
+    eyePrefix,
+}: {
+    title: string;
+    data: Prescription;
+    eyePrefix: "od" | "oe";
+}) {
+    const fields = [
+        { key: `${eyePrefix}Spherical`, label: "Esférico" },
+        { key: `${eyePrefix}Cylindrical`, label: "Cilíndrico" },
+        { key: `${eyePrefix}Axis`, label: "Eixo" },
+        { key: `${eyePrefix}Dnp`, label: "DNP" },
+        ...(eyePrefix === "od"
+            ? [
+                { key: "additionRight", label: "Adição" },
+                { key: "opticalCenterRight", label: "Centro Óptico" },
+            ]
+            : [
+                { key: "additionLeft", label: "Adição" },
+                { key: "opticalCenterLeft", label: "Centro Óptico" },
+            ]),
+    ];
+
+    const validFields = fields.filter((f) => {
+        const val = data[f.key as keyof Prescription];
+        return val !== null && val !== undefined && val !== "";
+    });
+
+    if (validFields.length === 0) return null;
+
+    return (
+        <Grid size={{ xs: 12, sm: 6 }}>
+            <Box
+                sx={{
+                    p: 1.75,
+                    borderRadius: 1.5,
+                    bgcolor: "action.hover",
+                    height: "100%",
+                }}
+            >
+                <Typography
+                    variant="subtitle2"
+                    fontWeight={600}
+                    color="primary.main"
+                    sx={{ mb: 1.25 }}
+                >
+                    {title}
+                </Typography>
+
+                <Stack
+                    spacing={0.75}
+                    divider={<Divider flexItem sx={{ borderStyle: "dashed" }} />}
+                >
+                    {validFields.map(({ key, label }) => (
+                        <Box
+                            key={key}
+                            sx={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                            }}
+                        >
+                            <Typography variant="body2" color="text.secondary">
+                                {label}
+                            </Typography>
+                            <Typography variant="body2" fontWeight={600}>
+                                {String(data[key as keyof Prescription])}
+                            </Typography>
+                        </Box>
+                    ))}
+                </Stack>
+            </Box>
+        </Grid>
+    );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+    return (
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
+            sx={{
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1,
+            }}
+        >
+            {children}
+        </Typography>
+    );
+}
+
+function MetricBox({
+    label,
+    value,
+    highlight = false,
+}: {
+    label: string;
+    value: string | number;
+    highlight?: boolean;
+}) {
+    return (
+        <Box
+            sx={{
+                p: 1.25,
+                borderRadius: 1.5,
+                bgcolor: highlight ? "primary.50" : "action.hover",
+                border: "1px solid",
+                borderColor: highlight ? "primary.200" : "transparent",
+            }}
+        >
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
+            </Typography>
+            <Typography
+                variant="subtitle2"
+                fontWeight={600}
+                color={highlight ? "primary.main" : "text.primary"}
+            >
+                {value}
+            </Typography>
+        </Box>
+    );
+}
+
+function DetailItem({ label, value }: { label: string; value: string }) {
+    return (
+        <Box>
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
+            </Typography>
+            <Typography variant="body2" fontWeight={500}>
+                {value}
+            </Typography>
+        </Box>
+    );
+}

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -11,52 +10,22 @@ import {
     CircularProgress,
     Stack,
 } from "@mui/material";
-import {
-    ArrowBack,
-    Person,
-    Receipt,
-    AttachMoney,
-    Inventory,
-    Build,
-    Assignment,
-} from "@mui/icons-material";
+import { ArrowBack, Edit } from "@mui/icons-material";
 import { useNotification } from "@/context/NotificationContext";
 import ProductAccordion from "@/modules/sales/components/saleDetails/ProductAccordion";
 import ServiceAccordion from "@/modules/sales/components/saleDetails/ServiceAccordion";
 import ProtocolAccordion from "@/modules/sales/components/saleDetails/ProtocolAccordion";
 import { useGetSaleById } from "../hooks/useSales";
-import formatDate from "@/utils/format-date";
 import formatDateBR from "@/utils/format-date";
 
-interface InfoCardProps {
-    title: string;
-    children: React.ReactNode;
-    icon?: React.ReactNode;
-    sx?: any;
-}
-
-function InfoCard({ title, children, icon, sx }: InfoCardProps) {
-    return (
-        <Paper
-            sx={{
-                p: 2,
-                borderRadius: 2,
-                border: 1,
-                borderColor: 'divider',
-                ...sx,
-            }}
-        >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                {icon}
-                <Typography variant="h6" fontWeight="medium">
-                    {title}
-                </Typography>
-            </Box>
-            {children}
-        </Paper>
-    );
-}
-
+const PAYMENT_STATUS_MAP: Record<
+    string,
+    { label: string; color: "success" | "warning" | "error" | "default" }
+> = {
+    CONFIRMED: { label: "Pago", color: "success" },
+    PENDING: { label: "Pendente", color: "warning" },
+    CANCELED: { label: "Cancelado", color: "error" },
+};
 
 export default function SalesDetailsPage() {
     const { id } = useParams<{ id: string }>();
@@ -65,10 +34,9 @@ export default function SalesDetailsPage() {
 
     const saleId = id ? parseInt(id) : null;
     const { data: apiResponse, isLoading, error } = useGetSaleById(saleId);
-    const [expandedAccordion, setExpandedAccordion] = useState<string | false>(false);
+    const [expandedAccordion, setExpandedAccordion] = useState<string | false>("products");
 
     const sale = apiResponse?.data;
-
 
     useEffect(() => {
         if (error) {
@@ -76,9 +44,7 @@ export default function SalesDetailsPage() {
         }
     }, [error, addNotification]);
 
-    const handleBack = () => {
-        navigate("/sales");
-    };
+    const handleBack = () => navigate("/sales");
 
     if (isLoading) {
         return (
@@ -90,8 +56,10 @@ export default function SalesDetailsPage() {
 
     if (!sale) {
         return (
-            <Paper sx={{ p: 3 }}>
-                <Typography variant="h6">Venda não encontrada</Typography>
+            <Paper sx={{ p: 3, borderRadius: 2 }}>
+                <Typography variant="h6" mb={2}>
+                    Venda não encontrada
+                </Typography>
                 <Button onClick={handleBack} startIcon={<ArrowBack />}>
                     Voltar para lista
                 </Button>
@@ -99,263 +67,274 @@ export default function SalesDetailsPage() {
         );
     }
 
-    // No SalesDetailsPage.tsx, antes do return principal
-    console.log('Dados da venda:', sale);
+    const paymentStatus = sale.payment?.status
+        ? PAYMENT_STATUS_MAP[sale.payment.status] ?? {
+            label: sale.payment.status,
+            color: "default" as const,
+        }
+        : null;
 
     return (
         <Box>
-            {/* Header */}
-            <Paper sx={{ p: 3, mb: 3 }}>
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                        <Button onClick={handleBack} startIcon={<ArrowBack />}>
-                            Voltar
-                        </Button>
-                        <Typography variant="h4">Venda #{sale.id}</Typography>
-                        {<Chip
+            {/* 🔹 Header Limpo e Direto */}
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: { xs: "flex-start", sm: "center" },
+                    justifyContent: "space-between",
+                    flexDirection: { xs: "column", sm: "row" },
+                    gap: 2,
+                    mb: 3,
+                }}
+            >
+                <Box>
+                    <Button
+                        size="small"
+                        onClick={handleBack}
+                        startIcon={<ArrowBack fontSize="small" />}
+                        sx={{ mb: 0.5, ml: -1, color: "text.secondary" }}
+                    >
+                        Voltar para vendas
+                    </Button>
+
+                    <Stack direction="row" alignItems="center" spacing={1.5}>
+                        <Typography variant="h5" fontWeight={700}>
+                            Venda #{sale.id}
+                        </Typography>
+                        <Chip
                             label={sale.isActive ? "Ativa" : "Cancelada"}
                             color={sale.isActive ? "success" : "error"}
-                            variant="filled"
-                        />}
-                    </Box>
+                            size="small"
+                        />
+                    </Stack>
 
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                        <Chip
-                            icon={<Inventory />}
-                            label={`${sale.productItems?.length || 0} produtos`}
-                            variant="outlined"
-                            size="small"
-                            sx={{ px: 1, py: 1.6 }}
-                        />
-                        <Chip
-                            icon={<Build />}
-                            label={`${sale.serviceItems?.length || 0} serviços`}
-                            variant="outlined"
-                            size="small"
-                            sx={{ px: 1, py: 1.6 }}
-                        />
-                        <Chip
-                            icon={<Assignment />}
-                            label={`${sale.protocol ? 1 : 0} protocolo`}
-                            variant="outlined"
-                            size="small"
-                            sx={{ px: 1, py: 1.6 }}
-                        />
-                        <Chip
-                            icon={<AttachMoney />}
-                            label={`R$ ${sale.total?.toFixed(2) || '0,00'}`}
-                            color="primary"
-                            variant="outlined"
-                            size="small"
-                            sx={{ px: 1, py: 1.6 }}
-                        />
-                    </Box>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                        Realizada em {formatDateBR(sale.saleDate)}
+                        {sale.updatedAt && ` • Atualizada em ${formatDateBR(sale.updatedAt)}`}
+                    </Typography>
                 </Box>
 
-                <Divider />
+                <Button
+                    variant="contained"
+                    startIcon={<Edit fontSize="small" />}
+                    onClick={() => navigate(`/sales/edit/${sale.id}`)}
+                >
+                    Editar Venda
+                </Button>
+            </Box>
 
-                <Box sx={{ display: 'flex', gap: 3, mt: 2, flexWrap: 'wrap' }}>
-                    <Box>
-                        <Typography variant="body2" color="text.secondary">
-                            Cliente
-                        </Typography>
-                        <Typography variant="body1">
-                            {sale.client?.name || "-"}
-                        </Typography>
-                    </Box>
-                    <Box>
-                        <Typography variant="body2" color="text.secondary">
-                            Data da Venda
-                        </Typography>
-                        <Typography variant="body1">
-                            {formatDate(sale.saleDate)}
-                        </Typography>
-                    </Box>
-                    <Box>
-                        <Typography variant="body2" color="text.secondary">
-                            Ultima atualização
-                        </Typography>
-                        <Typography variant="body1">
-                            {formatDate(sale.updatedAt)}
-                        </Typography>
-                    </Box>
-                </Box>
-            </Paper>
-
-            {/* Layout Principal */}
-            <Box sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', lg: 'row' },
-                gap: 3,
-                alignItems: 'flex-start'
-            }}>
-                {/* Coluna da Esquerda - Informações Principais */}
-                <Box sx={{ flex: 2 }}>
-                    <Stack spacing={3}>
-                        {/* Card de Informações da Venda */}
-                        <InfoCard title="Informações da Venda" icon={<Receipt />}>
-                            <Box
-                                sx={{
-                                    display: "grid",
-                                    gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
-                                    gap: 2,
-                                }}
-                            >
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        ID da Venda
-                                    </Typography>
-                                    <Typography variant="body1" fontWeight="medium">
-                                        {sale.id}
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Data de Criação
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        {sale.createdAt ? formatDateBR(sale.createdAt) : "-"}
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Última Atualização
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        {sale.updatedAt ? formatDateBR(sale.updatedAt) : "-"}
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Status de Pagamento
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        {sale.payment?.status === "CONFIRMED" ?
-                                            "Confirmado" : sale.payment?.status === "PENDING" ?
-                                                "Pendente" : sale.payment?.status === "CANCELED" ? "Cancelado" :
-                                                    "Não informado"}
-                                    </Typography>
-                                </Box>
-                            </Box>
-                        </InfoCard>
-
-                        {/* Accordion de Produtos */}
+            {/* 🔹 Layout Principal (2 Colunas) */}
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column", lg: "row" },
+                    gap: 3,
+                    alignItems: "flex-start",
+                }}
+            >
+                {/* Coluna da Esquerda: Itens da Venda */}
+                <Box sx={{ flex: 2, width: "100%" }}>
+                    <Stack spacing={2}>
                         <ProductAccordion
-                            products={sale?.productItems || []}
-                            expanded={expandedAccordion === 'products'}
-                            onChange={(isExpanded) => setExpandedAccordion(isExpanded ? 'products' : false)}
+                            products={sale.productItems || []}
+                            expanded={expandedAccordion === "products"}
+                            onChange={(isExpanded) =>
+                                setExpandedAccordion(isExpanded ? "products" : false)
+                            }
                         />
 
-                        {/* Accordion de Serviços */}
                         <ServiceAccordion
                             services={sale.serviceItems || []}
-                            expanded={expandedAccordion === 'services'}
-                            onChange={(isExpanded) => setExpandedAccordion(isExpanded ? 'services' : false)}
-                        />
-                        {/* Accordion de Protocolo */}
-                        <ProtocolAccordion
-                            protocol={sale.protocol || null}
-                            prescription={sale.prescription || null} // <-- ADICIONE ESTA LINHA
-                            expanded={expandedAccordion === 'protocol'}
-                            onChange={(isExpanded) => setExpandedAccordion(isExpanded ? 'protocol' : false)}
+                            expanded={expandedAccordion === "services"}
+                            onChange={(isExpanded) =>
+                                setExpandedAccordion(isExpanded ? "services" : false)
+                            }
                         />
 
-                        {/* Card de Observações (se existir) */}
+                        <ProtocolAccordion
+                            protocol={sale.protocol || null}
+                            prescription={sale.prescription || null}
+                            expanded={expandedAccordion === "protocol"}
+                            onChange={(isExpanded) =>
+                                setExpandedAccordion(isExpanded ? "protocol" : false)
+                            }
+                        />
+
                         {sale.notes && (
-                            <InfoCard title="Observações">
-                                <Typography variant="body1">
+                            <SectionCard title="Observações">
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ whiteSpace: "pre-line" }}
+                                >
                                     {sale.notes}
                                 </Typography>
-                            </InfoCard>
+                            </SectionCard>
                         )}
                     </Stack>
                 </Box>
 
-                {/* Coluna da Direita - Informações Secundárias */}
-                <Box sx={{ flex: 1, minWidth: { xs: '100%', lg: 300 } }}>
-                    <Stack spacing={3}>
-                        <InfoCard title="Cliente" icon={<Person />}>
-                            <Box sx={{
-                                display: 'grid',
-                                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                                gap: 2
-                            }}>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Nome
-                                    </Typography>
-                                    <Typography variant="body1" fontWeight="medium">
-                                        {sale.client?.name || "-"}
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        CPF
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        {sale?.client?.cpf || "Não informado"}
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Telefone
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        {sale.client?.phone01 || "Não informado"}
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary">
-                                        E-mail
-                                    </Typography>
-                                    <Typography variant="body1">
-                                        {sale.client?.email || "Não informado"}
-                                    </Typography>
-                                </Box>
-                            </Box>
-                        </InfoCard>
+                {/* Coluna da Direita: Resumo Financeiro e Cliente (Sticky) */}
+                <Box
+                    sx={{
+                        flex: 1,
+                        width: "100%",
+                        minWidth: { lg: 320 },
+                        position: { lg: "sticky" },
+                        top: { lg: 24 },
+                    }}
+                >
+                    <Stack spacing={2.5}>
+                        {/* Resumo Financeiro */}
+                        <SectionCard
+                            title="Resumo Financeiro"
+                            action={
+                                paymentStatus && (
+                                    <Chip
+                                        label={paymentStatus.label}
+                                        color={paymentStatus.color}
+                                        size="small"
+                                        variant="outlined"
+                                    />
+                                )
+                            }
+                        >
+                            <Stack spacing={1.25}>
+                                <Row
+                                    label="Subtotal"
+                                    value={formatCurrency(sale.subtotal ?? 0)}
+                                />
+                                {(sale.discount ?? 0) > 0 && (
+                                    <Row
+                                        label="Desconto"
+                                        value={`- ${formatCurrency(sale.discount)}`}
+                                        valueColor="error.main"
+                                    />
+                                )}
 
-                        <InfoCard title="Resumo Financeiro" icon={<AttachMoney />}>
-                            <Stack spacing={1.5}>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <Typography variant="body2">Subtotal:</Typography>
-                                    <Typography variant="body2">
-                                        R$ {sale.subtotal?.toFixed(2) || "0,00"}
+                                <Divider sx={{ my: 0.5 }} />
+
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                    }}
+                                >
+                                    <Typography variant="subtitle2" fontWeight={600}>
+                                        Total
                                     </Typography>
-                                </Box>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <Typography variant="body2">Desconto:</Typography>
-                                    <Typography variant="body2" color="error.main">
-                                        - R$ {sale.discount?.toFixed(2) || "0,00"}
-                                    </Typography>
-                                </Box>
-                                <Divider />
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <Typography variant="body1" fontWeight="bold">Total:</Typography>
-                                    <Typography variant="body1" fontWeight="bold" color="primary.main">
-                                        R$ {sale.total?.toFixed(2) || "0,00"}
+                                    <Typography
+                                        variant="h6"
+                                        fontWeight={700}
+                                        color="primary.main"
+                                    >
+                                        {formatCurrency(sale.total ?? 0)}
                                     </Typography>
                                 </Box>
                             </Stack>
-                        </InfoCard>
+                        </SectionCard>
+
+                        {/* Dados do Cliente */}
+                        <SectionCard title="Cliente">
+                            <Typography variant="subtitle1" fontWeight={600} mb={1.5}>
+                                {sale.client?.name || "Cliente não informado"}
+                            </Typography>
+
+                            <Stack
+                                spacing={1}
+                                divider={<Divider flexItem sx={{ borderStyle: "dashed" }} />}
+                            >
+                                <Row label="CPF" value={sale.client?.cpf} />
+                                <Row label="Telefone" value={sale.client?.phone01} />
+                                <Row label="E-mail" value={sale.client?.email} />
+                            </Stack>
+                        </SectionCard>
                     </Stack>
                 </Box>
             </Box>
-
-            {/* Ações Rápidas */}
-            <Paper sx={{ p: 2, mt: 3, bgcolor: 'grey.divider' }}>
-                <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                    <Button variant="outlined" onClick={handleBack}>
-                        Voltar para Lista
-                    </Button>
-                    <Button
-                        variant="contained"
-                        onClick={() => navigate(`/sales/edit/${sale.id}`)}
-                    >
-                        Editar Venda
-                    </Button>
-                </Box>
-            </Paper>
         </Box>
     );
+}
+
+// ==========================
+// 🔹 Subcomponentes auxiliares (Padrão do Sistema)
+// ==========================
+function SectionCard({
+    title,
+    action,
+    children,
+}: {
+    title: string;
+    action?: React.ReactNode;
+    children: React.ReactNode;
+}) {
+    return (
+        <Paper
+            elevation={0}
+            sx={{
+                p: 2.5,
+                borderRadius: 2,
+                border: "1px solid",
+                borderColor: "divider",
+            }}
+        >
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    mb: 2,
+                }}
+            >
+                <Typography
+                    variant="caption"
+                    fontWeight={600}
+                    color="text.secondary"
+                    sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}
+                >
+                    {title}
+                </Typography>
+                {action}
+            </Box>
+            {children}
+        </Paper>
+    );
+}
+
+function Row({
+    label,
+    value,
+    valueColor = "text.primary",
+}: {
+    label: string;
+    value: string | number | null | undefined;
+    valueColor?: string;
+}) {
+    if (!value && value !== 0) return null;
+
+    return (
+        <Box
+            sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 2,
+            }}
+        >
+            <Typography variant="body2" color="text.secondary">
+                {label}
+            </Typography>
+            <Typography variant="body2" fontWeight={500} color={valueColor} textAlign="right">
+                {value}
+            </Typography>
+        </Box>
+    );
+}
+
+function formatCurrency(value: number) {
+    return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    });
 }

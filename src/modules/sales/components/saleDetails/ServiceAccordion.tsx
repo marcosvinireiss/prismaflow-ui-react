@@ -1,83 +1,105 @@
-// components/ServiceAccordion.tsx
-import { Accordion, AccordionSummary, AccordionDetails, Paper, Typography, Box, Stack } from "@mui/material";
+import {
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    Paper,
+    Typography,
+    Box,
+    Stack,
+    Divider,
+} from "@mui/material";
 import { Build, ExpandMore } from "@mui/icons-material";
-// 1. IMPORTAR o tipo SaleServiceItem, assim como no ProductAccordion
 import type { SaleServiceItem } from "../../types/salesTypes";
 
-// Interface para EmptyState (sem alterações)
-interface EmptyStateProps {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}
-
-function EmptyState({ icon, title, description }: EmptyStateProps) {
-    return (
-        <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
-            {icon}
-            <Typography variant="body1" sx={{ mt: 1, fontWeight: 'medium' }}>
-                {title}
-            </Typography>
-            <Typography variant="body2" sx={{ mt: 0.5 }}>
-                {description}
-            </Typography>
-        </Box>
-    );
-}
-
-// 2. REMOVER a interface local 'Service'
-// interface Service { ... }
-
-// 3. ATUALIZAR a interface de props para usar SaleServiceItem[]
 interface ServiceAccordionProps {
     services: SaleServiceItem[];
     expanded: boolean;
     onChange: (isExpanded: boolean) => void;
 }
 
-function ServiceAccordion({ services, expanded, onChange }: ServiceAccordionProps) {
+export default function ServiceAccordion({
+    services,
+    expanded,
+    onChange,
+}: ServiceAccordionProps) {
+    const count = services?.length || 0;
+
     return (
-        <Paper sx={{ border: 1, borderColor: 'grey.200', borderRadius: 2 }}>
-            <Accordion expanded={expanded} onChange={(_event, isExpanded) => onChange(isExpanded)}>
+        <Paper
+            elevation={0}
+            sx={{
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                overflow: "hidden",
+            }}
+        >
+            <Accordion
+                disableGutters
+                elevation={0}
+                expanded={expanded}
+                onChange={(_event, isExpanded) => onChange(isExpanded)}
+            >
                 <AccordionSummary expandIcon={<ExpandMore />}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Build />
-                        <Typography variant="h6" fontWeight="medium">
-                            Serviços ({services?.length || 0})
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                        <Build fontSize="small" color="action" />
+                        <Typography variant="subtitle1" fontWeight={600}>
+                            Serviços
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            ({count})
                         </Typography>
                     </Box>
                 </AccordionSummary>
-                <AccordionDetails>
-                    {services && services.length > 0 ? (
-                        <Stack spacing={2}>
-                            {/* 4. AJUSTAR o map para usar as propriedades de SaleServiceItem */}
+
+                <AccordionDetails sx={{ p: 0, borderTop: "1px solid", borderColor: "divider" }}>
+                    {count > 0 ? (
+                        <Stack divider={<Divider />}>
                             {services.map((item) => (
-                                <Paper key={item.id} variant="outlined" sx={{ p: 2 }}>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                        <Box sx={{ flex: 1 }}>
-                                            <Typography variant="body1" fontWeight="medium">
-                                                {/* Acessa o nome dentro do objeto aninhado 'service' */}
-                                                {item.service?.name || "Serviço não encontrado"}
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                                                {/* Acessa o ID dentro do objeto aninhado 'service' */}
-                                                ID: {item.service?.id || "N/A"}
-                                            </Typography>
-                                        </Box>
-                                        <Typography variant="body1" fontWeight="bold" color="primary.main">
-                                            {/* Usa o preço diretamente do item */}
-                                            R$ {item.service?.price?.toFixed(2)}
+                                <Box
+                                    key={item.id}
+                                    sx={{
+                                        p: 2.5,
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "flex-start",
+                                        gap: 2,
+                                    }}
+                                >
+                                    <Box>
+                                        <Typography variant="body1" fontWeight={600}>
+                                            {item.service?.name || "Serviço não encontrado"}
                                         </Typography>
+                                        {item.service?.description && (
+                                            <Typography
+                                                variant="caption"
+                                                color="text.secondary"
+                                                display="block"
+                                                sx={{ mt: 0.25 }}
+                                            >
+                                                {item.service.description}
+                                            </Typography>
+                                        )}
                                     </Box>
-                                </Paper>
+
+                                    <Typography
+                                        variant="subtitle1"
+                                        fontWeight={700}
+                                        color="primary.main"
+                                        sx={{ flexShrink: 0 }}
+                                    >
+                                        {formatCurrency(item.service?.price ?? 0)}
+                                    </Typography>
+                                </Box>
                             ))}
                         </Stack>
                     ) : (
-                        <EmptyState
-                            icon={<Build sx={{ fontSize: 48, opacity: 0.3 }} />}
-                            title="Nenhum serviço"
-                            description="Esta venda não contém serviços"
-                        />
+                        <Box sx={{ textAlign: "center", py: 4, px: 2, color: "text.secondary" }}>
+                            <Build sx={{ fontSize: 36, opacity: 0.3 }} />
+                            <Typography variant="body2" fontWeight={500} sx={{ mt: 1 }}>
+                                Nenhum serviço vinculado
+                            </Typography>
+                        </Box>
                     )}
                 </AccordionDetails>
             </Accordion>
@@ -85,4 +107,9 @@ function ServiceAccordion({ services, expanded, onChange }: ServiceAccordionProp
     );
 }
 
-export default ServiceAccordion;
+function formatCurrency(value: number) {
+    return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    });
+}

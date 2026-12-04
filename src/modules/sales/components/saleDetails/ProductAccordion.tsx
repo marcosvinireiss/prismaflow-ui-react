@@ -1,29 +1,21 @@
-// components/ProductAccordion.tsx
-import { Accordion, AccordionSummary, AccordionDetails, Paper, Typography, Box, Chip, Stack, Divider } from "@mui/material";
+import {
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    Paper,
+    Typography,
+    Box,
+    Stack,
+    Divider,
+} from "@mui/material";
 import { Inventory, ExpandMore } from "@mui/icons-material";
 import type { SaleProductItem } from "../../types/salesTypes";
 
-// Interface para EmptyState
-interface EmptyStateProps {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}
-
-// EmptyState interno com tipos definidos
-function EmptyState({ icon, title, description }: EmptyStateProps) {
-    return (
-        <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
-            {icon}
-            <Typography variant="body1" sx={{ mt: 1, fontWeight: 'medium' }}>
-                {title}
-            </Typography>
-            <Typography variant="body2" sx={{ mt: 0.5 }}>
-                {description}
-            </Typography>
-        </Box>
-    );
-}
+const CATEGORY_LABELS: Record<string, string> = {
+    LENS: "Lentes",
+    FRAME: "Armação",
+    ACCESSORY: "Acessório",
+};
 
 interface ProductAccordionProps {
     products: SaleProductItem[];
@@ -31,185 +23,162 @@ interface ProductAccordionProps {
     onChange: (expanded: boolean) => void;
 }
 
-function ProductAccordion({ products, expanded, onChange }: ProductAccordionProps) {
+export default function ProductAccordion({
+    products,
+    expanded,
+    onChange,
+}: ProductAccordionProps) {
+    const count = products?.length || 0;
+
     return (
-        <Paper sx={{
-            border: 2, // Aumentei de 1 para 2
-            borderColor: 'divider',
-            borderRadius: 2,
-            overflow: 'hidden'
-        }}>
-            <Accordion expanded={expanded} onChange={(_event, isExpanded) => onChange(isExpanded)}>
+        <Paper
+            elevation={0}
+            sx={{
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                overflow: "hidden",
+            }}
+        >
+            <Accordion
+                disableGutters
+                elevation={0}
+                expanded={expanded}
+                onChange={(_event, isExpanded) => onChange(isExpanded)}
+            >
                 <AccordionSummary expandIcon={<ExpandMore />}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Inventory />
-                        <Typography variant="h6" fontWeight="medium">
-                            Produtos ({products?.length || 0})
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                        <Inventory fontSize="small" color="action" />
+                        <Typography variant="subtitle1" fontWeight={600}>
+                            Produtos
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            ({count})
                         </Typography>
                     </Box>
                 </AccordionSummary>
-                <AccordionDetails sx={{ p: 0 }}>
-                    {products && products.length > 0 ? (
-                        <Stack spacing={0}>
-                            {products.map((item, index) => {
+
+                <AccordionDetails sx={{ p: 0, borderTop: "1px solid", borderColor: "divider" }}>
+                    {count > 0 ? (
+                        <Stack divider={<Divider />}>
+                            {products.map((item) => {
+                                const quantity = item.quantity || 1;
                                 const unitPrice = item.product?.salePrice || 0;
-                                const total = unitPrice * (item.quantity || 1);
+                                const total = unitPrice * quantity;
+
+                                const meta = [
+                                    item.product?.category
+                                        ? CATEGORY_LABELS[item.product.category] ??
+                                        item.product.category
+                                        : null,
+                                    item.product?.brand?.name,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" • ");
+
+                                const hasFrameDetails = Boolean(
+                                    item.frameDetails?.material ||
+                                    item.frameDetails?.color ||
+                                    item.frameDetails?.reference
+                                );
 
                                 return (
-                                    <Box key={item.id}>
-                                        <Box sx={{ p: 2.5 }}>
-                                            {/* Cabeçalho do produto */}
-                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                                                <Box sx={{ flex: 1 }}>
-                                                    <Typography variant="body1" fontWeight="600" sx={{ mb: 0.5 }}>
-                                                        {item.product?.name || "Produto não encontrado"}
-                                                    </Typography>
-
-                                                </Box>
-                                                <Box sx={{ textAlign: 'right' }}>
-                                                    <Typography variant="h6" fontWeight="bold" color="primary.main">
-                                                        R$ {total.toFixed(2)}
-                                                    </Typography>
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        {item.quantity || 1} × R$ {unitPrice.toFixed(2)}
-                                                    </Typography>
-                                                </Box>
-                                            </Box>
-
-                                            {/* Informações principais em linha */}
-                                            <Box sx={{
-                                                display: 'flex',
+                                    <Box key={item.id} sx={{ p: 2.5 }}>
+                                        {/* Linha principal: Nome/Meta à esquerda, Valores à direita */}
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                justifyContent: "space-between",
+                                                alignItems: "flex-start",
                                                 gap: 2,
-                                                flexWrap: 'wrap',
-                                                alignItems: 'center',
-                                                mb: item.frameDetails ? 2 : 0
-                                            }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                    <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                        Qtd:
+                                            }}
+                                        >
+                                            <Box>
+                                                <Typography variant="body1" fontWeight={600}>
+                                                    {item.product?.name || "Produto não encontrado"}
+                                                </Typography>
+                                                {meta && (
+                                                    <Typography
+                                                        variant="caption"
+                                                        color="text.secondary"
+                                                        display="block"
+                                                        sx={{ mt: 0.25 }}
+                                                    >
+                                                        {meta}
                                                     </Typography>
-                                                    <Chip
-                                                        label={item.quantity || 1}
-                                                        size="small"
-                                                        color="primary"
-                                                        variant="filled"
-                                                    />
-                                                </Box>
-
-                                                {item.product?.brand?.name && (
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                        <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                            Marca:
-                                                        </Typography>
-                                                        <Chip
-                                                            label={item.product.brand.name}
-                                                            size="small"
-                                                            variant="outlined"
-                                                            color="info"
-                                                        />
-                                                    </Box>
-                                                )}
-
-                                                {item.product?.category && (
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                        <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                            Categoria:
-                                                        </Typography>
-                                                        <Chip
-                                                            label={
-                                                                item.product.category === "LENS" ? "Lentes" :
-                                                                    item.product.category === "FRAME" ? "Armação" :
-                                                                        item.product.category === "ACCESSORY" ? "Acessório" :
-                                                                            item.product.category
-                                                            }
-                                                            size="small"
-                                                            variant="outlined"
-                                                            color="secondary"
-                                                        />
-                                                    </Box>
-                                                )}
-
-                                                {item.frameDetails && (
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                        <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                            Tipo:
-                                                        </Typography>
-                                                        <Chip
-                                                            label="Armação"
-                                                            size="small"
-                                                            color="primary"
-                                                            variant="filled"
-                                                        />
-                                                    </Box>
                                                 )}
                                             </Box>
 
-                                            {/* Detalhes da armação com layout organizado */}
-                                            {item.frameDetails && (
-                                                <Paper variant="outlined" sx={{
-                                                    p: 2,
-                                                    backgroundColor: 'background.default',
-                                                    border: 2, // Borda mais forte aqui também
-                                                    borderColor: 'divider'
-                                                }}>
-                                                    <Typography variant="subtitle2" fontWeight="600" sx={{ mb: 1.5, color: 'primary.main' }}>
-                                                        📐 Detalhes da Armação
-                                                    </Typography>
-                                                    <Box sx={{
-                                                        display: 'flex',
-                                                        gap: 3,
-                                                        flexWrap: 'wrap'
-                                                    }}>
-                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                            <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                                Material:
-                                                            </Typography>
-                                                            <Typography variant="body2" fontWeight="medium">
-                                                                {item.frameDetails.material}
-                                                            </Typography>
-                                                        </Box>
-
-                                                        {item.frameDetails.color && (
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                                <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                                    Cor:
-                                                                </Typography>
-                                                                <Typography variant="body2" fontWeight="medium">
-                                                                    {item.frameDetails.color}
-                                                                </Typography>
-                                                            </Box>
-                                                        )}
-
-                                                        {item.frameDetails.reference && (
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                                <Typography variant="body2" color="text.secondary" fontWeight="medium">
-                                                                    Referência:
-                                                                </Typography>
-                                                                <Typography variant="body2" fontWeight="medium">
-                                                                    {item.frameDetails.reference}
-                                                                </Typography>
-                                                            </Box>
-                                                        )}
-                                                    </Box>
-                                                </Paper>
-                                            )}
+                                            <Box sx={{ textAlign: "right", flexShrink: 0 }}>
+                                                <Typography
+                                                    variant="subtitle1"
+                                                    fontWeight={700}
+                                                    color="primary.main"
+                                                >
+                                                    {formatCurrency(total)}
+                                                </Typography>
+                                                <Typography variant="caption" color="text.secondary">
+                                                    {quantity} × {formatCurrency(unitPrice)}
+                                                </Typography>
+                                            </Box>
                                         </Box>
 
-                                        {/* Divider entre produtos (exceto o último) - Também mais forte */}
-                                        {index < products.length - 1 && (
-                                            <Divider sx={{ borderWidth: 1 }} />
+                                        {/* Detalhes da Armação (bloco sutil sem borda pesada) */}
+                                        {hasFrameDetails && item.frameDetails && (
+                                            <Box
+                                                sx={{
+                                                    mt: 1.5,
+                                                    p: 1.5,
+                                                    borderRadius: 1.5,
+                                                    bgcolor: "action.hover",
+                                                }}
+                                            >
+                                                <Typography
+                                                    variant="caption"
+                                                    fontWeight={600}
+                                                    color="text.secondary"
+                                                    sx={{
+                                                        textTransform: "uppercase",
+                                                        letterSpacing: 0.5,
+                                                        display: "block",
+                                                        mb: 0.75,
+                                                    }}
+                                                >
+                                                    Detalhes da armação
+                                                </Typography>
+
+                                                <Stack direction="row" spacing={3} flexWrap="wrap">
+                                                    {item.frameDetails.material && (
+                                                        <DetailItem
+                                                            label="Material"
+                                                            value={item.frameDetails.material}
+                                                        />
+                                                    )}
+                                                    {item.frameDetails.color && (
+                                                        <DetailItem
+                                                            label="Cor"
+                                                            value={item.frameDetails.color}
+                                                        />
+                                                    )}
+                                                    {item.frameDetails.reference && (
+                                                        <DetailItem
+                                                            label="Referência"
+                                                            value={item.frameDetails.reference}
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Box>
                                         )}
                                     </Box>
                                 );
                             })}
                         </Stack>
                     ) : (
-                        <Box sx={{ p: 3 }}>
-                            <EmptyState
-                                icon={<Inventory sx={{ fontSize: 48, opacity: 0.3 }} />}
-                                title="Nenhum produto"
-                                description="Esta venda não contém produtos"
-                            />
+                        <Box sx={{ textAlign: "center", py: 4, px: 2, color: "text.secondary" }}>
+                            <Inventory sx={{ fontSize: 36, opacity: 0.3 }} />
+                            <Typography variant="body2" fontWeight={500} sx={{ mt: 1 }}>
+                                Nenhum produto vinculado
+                            </Typography>
                         </Box>
                     )}
                 </AccordionDetails>
@@ -218,4 +187,22 @@ function ProductAccordion({ products, expanded, onChange }: ProductAccordionProp
     );
 }
 
-export default ProductAccordion;
+function DetailItem({ label, value }: { label: string; value: string }) {
+    return (
+        <Box>
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
+            </Typography>
+            <Typography variant="body2" fontWeight={500}>
+                {value}
+            </Typography>
+        </Box>
+    );
+}
+
+function formatCurrency(value: number) {
+    return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    });
+}
