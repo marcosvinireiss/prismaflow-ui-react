@@ -5,6 +5,7 @@ import {
     Container,
     Divider,
     Grid,
+    Link,
     Paper,
     Stack,
     Typography,
@@ -35,7 +36,7 @@ const FOUNDER_COMMITMENTS = [
         icon: HeartHandshake,
         title: "Suporte direto comigo, sem robô nem fila",
         description:
-            "Quem responde suas dúvidas sou eu mesmo — alguém que cresceu vendo a rotina real de uma ótica de família.",
+            "Quem responde suas dúvidas sou eu mesmo, alguém que cresceu vendo a rotina real de uma ótica de família.",
     },
     {
         icon: MessageSquarePlus,
@@ -60,13 +61,20 @@ export default function FounderStorySection() {
             }}
         >
             <Container maxWidth="lg">
-                <Grid container spacing={{ xs: 4, md: 6 }} alignItems="flex-start">
-                    {/* Coluna Esquerda (Mobile: Topo): Retrato 9:16 + Assinatura */}
-                    <Grid size={{ xs: 12, md: 5 }}>
+                <Grid container spacing={{ xs: 4, md: 6 }} alignItems="stretch">
+                    {/* Coluna Esquerda: Retrato 9:16 centralizado no bloco em desktop */}
+                    <Grid
+                        size={{ xs: 12, md: 5 }}
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
                         <Box
                             sx={{
-                                maxWidth: { xs: 340, sm: 380, md: "100%" },
-                                mx: { xs: "auto", md: 0 },
+                                width: "100%",
+                                maxWidth: { xs: 340, sm: 380, md: 390 },
                             }}
                         >
                             <Paper
@@ -93,7 +101,7 @@ export default function FounderStorySection() {
                                         <Box
                                             component="img"
                                             src="/images/marcos-reis.png"
-                                            alt="Marcos Vinícius — Criador do PrismaFlow"
+                                            alt="Marcos Vinícius, criador do PrismaFlow"
                                             onError={() => setPhotoError(true)}
                                             sx={{
                                                 width: "100%",
@@ -164,7 +172,7 @@ export default function FounderStorySection() {
                                                 fontWeight={600}
                                                 color="text.secondary"
                                             >
-                                                São Luís — Maranhão
+                                                São Luís, Maranhão
                                             </Typography>
                                         </Stack>
 
@@ -216,8 +224,8 @@ export default function FounderStorySection() {
                                     letterSpacing: "-0.025em",
                                 }}
                             >
-                                “Estuda pra ser doutor.” Eu não virei médico — criei o sistema
-                                para retribuir tudo o que meus pais construíram.
+                                “Estuda pra ser doutor.” Eu não virei médico, mas criei este
+                                sistema para retribuir tudo o que meus pais construíram.
                             </Typography>
 
                             <Stack
@@ -229,41 +237,70 @@ export default function FounderStorySection() {
                                 }}
                             >
                                 <Typography variant="body1" color="inherit" lineHeight={1.75}>
-                                    Meus pais saíram do interior do Maranhão — meu pai de São João
-                                    Batista e minha mãe de Presidente Dutra — tentando construir uma
+                                    Meus pais saíram do interior do Maranhão, meu pai de São João
+                                    Batista e minha mãe de Presidente Dutra, tentando construir uma
                                     vida digna em São Luís. Minha mãe aprendeu o ofício trabalhando
-                                    na ótica do meu tio e, em <strong>2009</strong>, os dois
-                                    abriram a <strong>Ótica Cristã</strong>.
+                                    na ótica do meu tio e, em <strong>2009</strong>, meu pai e ela
+                                    abriram juntos a{" "}
+                                    <Link
+                                        href="https://www.instagram.com/oticacristaslz/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        underline="hover"
+                                        sx={{
+                                            color: "primary.main",
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        Ótica Cristã
+                                    </Link>
+                                    .
                                 </Typography>
 
                                 <Typography variant="body1" color="inherit" lineHeight={1.75}>
-                                    Eles sempre abdicaram de tudo para que eu e meu irmão pudéssemos
-                                    apenas estudar. Com esse apoio, passei em{" "}
-                                    <strong>1º lugar em Sistemas de Informação no IFMA</strong>. Mas
-                                    enquanto eu estudava tecnologia, via meu pai sofrer no balcão com
-                                    um sistema antigo que travava, gerava furos de caixa e não tinha
-                                    suporte — ao ponto de ele precisar{" "}
+                                    Eles sempre abriram mão de tudo para que eu e meu irmão
+                                    pudéssemos focar nos estudos. Com esse apoio dentro de casa,
+                                    passei em{" "}
+                                    <strong>1º lugar em Sistemas de Informação no IFMA</strong>.
+                                    Enquanto eu aprendia a programar, via meu pai enfrentar dores de
+                                    cabeça diárias no balcão com um programa antigo que travava,
+                                    gerava furos de caixa e não tinha suporte. Chegou ao ponto de ele
+                                    precisar{" "}
                                     <Box
                                         component="span"
                                         sx={{ color: "text.primary", fontWeight: 600 }}
                                     >
                                         anotar observações da receita dentro do campo de e-mail
                                     </Box>{" "}
-                                    porque o programa não tinha onde registrar o que ele precisava.
+                                    porque o sistema não tinha espaço para registrar o que ele
+                                    precisava.
                                 </Typography>
 
                                 <Typography variant="body1" color="inherit" lineHeight={1.75}>
-                                    Quando ele procurou um sistema moderno, esbarrou em mensalidades
-                                    altas demais para uma ótica enxuta — o mesmo motivo que fez uma
-                                    prima nossa, também dona de ótica, cancelar o sistema que usava
-                                    após aumentos abusivos. Foi aí que decidi criar o{" "}
+                                    Quando ele procurou uma alternativa moderna, encontrou
+                                    mensalidades pesadas demais para uma ótica enxuta. Foi o mesmo
+                                    motivo que levou a prima do meu pai, dona da{" "}
+                                    <Link
+                                        href="https://www.instagram.com/oticareisslz/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        underline="hover"
+                                        sx={{
+                                            color: "primary.main",
+                                            fontWeight: 700,
+                                        }}
+                                    >
+                                        Ótica Reis
+                                    </Link>
+                                    , a cancelar o sistema que usava depois de aumentos abusivos. Foi
+                                    assim que nasceu o{" "}
                                     <Box
                                         component="span"
                                         sx={{ color: "text.primary", fontWeight: 600 }}
                                     >
                                         PrismaFlow
                                     </Box>
-                                    : hoje ele já roda todos os dias na Ótica Cristã e na loja dela.
+                                    , que hoje já roda todos os dias nas duas lojas.
                                 </Typography>
                             </Stack>
 
@@ -355,7 +392,7 @@ export default function FounderStorySection() {
                                         fontWeight={600}
                                         color="text.primary"
                                     >
-                                        Não quero apenas te vender um programa — quero resolver a
+                                        Não quero apenas te vender um programa. Quero resolver a
                                         gestão da sua ótica de verdade.
                                     </Typography>
                                 </Stack>
