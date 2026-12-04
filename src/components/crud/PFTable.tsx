@@ -26,6 +26,7 @@ export type ColumnDef<T extends object> = {
     key: keyof T | string;
     label: string;
     width?: number | string;
+    maxWidth?: number | string;
     align?: "left" | "right" | "center";
     render?: (row: T) => React.ReactNode;
 };
@@ -83,6 +84,8 @@ export default function PFTable<T extends object>({
         <Paper
             elevation={0}
             sx={{
+                width: "100%",
+                maxWidth: "100%",
                 border: { xs: "none", sm: "1px solid" },
                 borderColor: { sm: "divider" },
                 borderRadius: 2,
@@ -96,17 +99,20 @@ export default function PFTable<T extends object>({
             <TableContainer
                 sx={{
                     width: "100%",
-                    overflowX: "auto",
+                    overflowX: "hidden",
                     display: { xs: "none", sm: "block" },
                 }}
             >
                 <Table
                     size="small"
                     sx={{
-                        minWidth: 600,
+                        width: "100%",
+                        tableLayout: "fixed",
                         "& th, & td": {
-                            whiteSpace: "nowrap",
                             px: { xs: 1.5, sm: 2 },
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
                         },
                     }}
                 >
@@ -114,7 +120,7 @@ export default function PFTable<T extends object>({
                     <TableHead>
                         <TableRow sx={{ bgcolor: "action.hover" }}>
                             {selectable && (
-                                <TableCell padding="checkbox">
+                                <TableCell padding="checkbox" sx={{ width: 48 }}>
                                     <Checkbox
                                         size="small"
                                         checked={allSelected}
@@ -130,13 +136,23 @@ export default function PFTable<T extends object>({
                                 <TableCell
                                     key={String(col.key)}
                                     align={col.align || "left"}
-                                    sx={{ width: col.width, py: 1.25 }}
+                                    title={col.label}
+                                    sx={{
+                                        width: col.width,
+                                        maxWidth: col.maxWidth,
+                                        py: 1.25,
+                                    }}
                                 >
                                     <Typography
                                         variant="caption"
                                         fontWeight={600}
                                         color="text.secondary"
-                                        sx={{ textTransform: "uppercase", letterSpacing: 0.4 }}
+                                        noWrap
+                                        sx={{
+                                            display: "block",
+                                            textTransform: "uppercase",
+                                            letterSpacing: 0.4,
+                                        }}
                                     >
                                         {col.label}
                                     </Typography>
@@ -144,12 +160,17 @@ export default function PFTable<T extends object>({
                             ))}
 
                             {hasCustomActions && (
-                                <TableCell align="right" sx={{ py: 1.25 }}>
+                                <TableCell align="right" sx={{ width: 96, py: 1.25 }}>
                                     <Typography
                                         variant="caption"
                                         fontWeight={600}
                                         color="text.secondary"
-                                        sx={{ textTransform: "uppercase", letterSpacing: 0.4 }}
+                                        noWrap
+                                        sx={{
+                                            display: "block",
+                                            textTransform: "uppercase",
+                                            letterSpacing: 0.4,
+                                        }}
                                     >
                                         Ações
                                     </Typography>
@@ -234,7 +255,8 @@ export default function PFTable<T extends object>({
                                                 : "rgba(15, 23, 42, 0.045)";
 
                                             return {
-                                                cursor: onRowClick && !disabled ? "pointer" : "default",
+                                                cursor:
+                                                    onRowClick && !disabled ? "pointer" : "default",
                                                 opacity: disabled ? 0.5 : 1,
                                                 bgcolor: isSelected
                                                     ? alpha(theme.palette.primary.main, 0.12)
@@ -267,19 +289,32 @@ export default function PFTable<T extends object>({
                                             </TableCell>
                                         )}
 
-                                        {columns.map((col) => (
-                                            <TableCell
-                                                key={String(col.key)}
-                                                align={col.align || "left"}
-                                                sx={{ py: 1.5 }}
-                                            >
-                                                {col.render
-                                                    ? col.render(row)
-                                                    : col.key in row
-                                                        ? String(row[col.key as keyof T] ?? "")
-                                                        : ""}
-                                            </TableCell>
-                                        ))}
+                                        {columns.map((col) => {
+                                            const rawText =
+                                                !col.render && col.key in row
+                                                    ? String(row[col.key as keyof T] ?? "")
+                                                    : undefined;
+
+                                            return (
+                                                <TableCell
+                                                    key={String(col.key)}
+                                                    align={col.align || "left"}
+                                                    title={rawText}
+                                                    sx={{
+                                                        width: col.width,
+                                                        maxWidth: col.maxWidth,
+                                                        py: 1.5,
+                                                        "& > *": {
+                                                            maxWidth: "100%",
+                                                            overflow: "hidden",
+                                                            textOverflow: "ellipsis",
+                                                        },
+                                                    }}
+                                                >
+                                                    {col.render ? col.render(row) : rawText ?? ""}
+                                                </TableCell>
+                                            );
+                                        })}
 
                                         {customActionsMenu && (
                                             <TableCell
@@ -380,15 +415,20 @@ export default function PFTable<T extends object>({
                                         }}
                                     >
                                         {columns.map((col, j) => (
-                                            <Box key={j}>
+                                            <Box key={j} sx={{ minWidth: 0 }}>
                                                 <Typography
                                                     variant="caption"
                                                     color="text.secondary"
                                                     display="block"
+                                                    noWrap
                                                 >
                                                     {col.label}
                                                 </Typography>
-                                                <Typography variant="body2" fontWeight={500}>
+                                                <Typography
+                                                    variant="body2"
+                                                    fontWeight={500}
+                                                    noWrap
+                                                >
                                                     {col.render
                                                         ? col.render(row)
                                                         : col.key in row
