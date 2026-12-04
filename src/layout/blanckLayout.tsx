@@ -1,5 +1,5 @@
-import React from 'react';
-import { Box, CssBaseline } from '@mui/material';
+import React from "react";
+import { Box, CssBaseline } from "@mui/material";
 
 type BlankLayoutProps = {
   children: React.ReactNode;
@@ -7,17 +7,22 @@ type BlankLayoutProps = {
 
 export default function BlankLayout({ children }: BlankLayoutProps) {
   return (
-    <Box sx={{
-      minHeight: '100vh',
-      bgcolor: '#f9f9f9',
-      minWidth: '100vw',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundImage: 'url("/images/bg_black_layout_dark.webp")',
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-    }}>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        width: "100%",
+        overflowX: "hidden",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        p: { xs: 2, sm: 3 },
+        bgcolor: "background.default",
+        backgroundImage:
+          'linear-gradient(160deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.92) 100%), url("/images/bg_black_layout_dark.webp")',
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
       <CssBaseline />
       {children}
     </Box>
