@@ -9,8 +9,8 @@ import {
 import { alpha, useTheme } from "@mui/material/styles";
 import * as LucideIcons from "lucide-react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import PFSidebarSubItem from "./PFSidebarSubItem";
-import type { NavItem } from "../types";
+import SidebarSubItem from "./SidebarSubItem";
+import type { NavItem } from "../Sidebar";
 
 export type PFSidebarItemProps = {
     item: NavItem;
@@ -21,7 +21,7 @@ export type PFSidebarItemProps = {
     onCloseMobile?: () => void;
 };
 
-export default function PFSidebarItem({
+export default function SidebarItem({
     item,
     active,
     setActive,
@@ -92,7 +92,7 @@ export default function PFSidebarItem({
                 <Collapse in={open} timeout="auto" unmountOnExit>
                     <Box sx={{ pl: 3 }}>
                         {item.children.map((child) => (
-                            <PFSidebarSubItem
+                            <SidebarSubItem
                                 key={child.title}
                                 child={child}
                                 active={active}

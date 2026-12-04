@@ -2,7 +2,7 @@ import { useTheme } from "@mui/material/styles";
 import { Box, Typography } from "@mui/material";
 import { useState } from "react";
 
-export default function PFSidebarLogo() {
+export default function SidebarLogo() {
   const theme = useTheme();
   const [imgError, setImgError] = useState(false);
 

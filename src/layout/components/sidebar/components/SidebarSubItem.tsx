@@ -2,7 +2,7 @@ import * as React from "react";
 import { ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import * as LucideIcons from "lucide-react";
-import type { NavChild } from "../types";
+import type { NavChild } from "../Sidebar";
 
 export type PFSidebarSubItemProps = {
     child: NavChild;
@@ -11,7 +11,7 @@ export type PFSidebarSubItemProps = {
     onNavigate: (path: string) => void;
 };
 
-export default function PFSidebarSubItem({
+export default function SidebarSubItem({
     child,
     active,
     setActive,

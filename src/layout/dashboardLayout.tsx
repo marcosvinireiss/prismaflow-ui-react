@@ -1,8 +1,8 @@
 // dashboardLayout.tsx
 import { Box, CssBaseline, useTheme } from '@mui/material';
 import { useState } from 'react';
-import PFHeader from '../components/PFHeader';
-import PFSidebar, { SIDEBAR_WIDTH } from '@/components/pfsidebar/PFSidebar';
+import Header from './components/Header';
+import Sidebar, { SIDEBAR_WIDTH } from '@/layout/components/sidebar/Sidebar';
 import { navData } from '@/routes/nav-config';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       }}
     >
       <CssBaseline />
-      <PFSidebar
+      <Sidebar
         navData={navData}
         openMobile={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
@@ -39,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           transition: 'padding-left 0.3s ease',
         }}
       >
-        <PFHeader onToggleSidebar={handleToggleSidebar} />
+        <Header onToggleSidebar={handleToggleSidebar} />
         <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
           {children}
         </Box>

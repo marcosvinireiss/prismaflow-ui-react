@@ -2,9 +2,25 @@ import * as React from "react";
 import { Box, Drawer, List, Toolbar, useTheme } from "@mui/material";
 import { usePathname } from "@/routes/hooks/use-pathname";
 import { useRouter } from "@/routes/hooks";
-import PFSidebarLogo from "./components/PFSidebarLogo";
-import PFSidebarItem from "./components/PFSidebarItem";
-import type { NavItem } from "./types";
+import SidebarLogo from "./components/SidebarLogo";
+import SidebarItem from "./components/SidebarItem";
+
+import * as LucideIcons from "lucide-react";
+
+export type LucideIconName = keyof typeof LucideIcons;
+
+export type NavChild = {
+  title: string;
+  path: string;
+  icon: LucideIconName;
+};
+
+export type NavItem = {
+  title: string;
+  path?: string;
+  icon: LucideIconName;
+  children?: NavChild[];
+};
 
 export type PFSidebarProps = {
     navData: NavItem[];
@@ -14,7 +30,7 @@ export type PFSidebarProps = {
 
 export const SIDEBAR_WIDTH = 260;
 
-export default function PFSidebar({
+export default function Sidebar({
     navData,
     openMobile,
     onCloseMobile,
@@ -45,13 +61,13 @@ export default function PFSidebar({
                     borderColor: theme.palette.divider,
                 }}
             >
-                <PFSidebarLogo />
+                <SidebarLogo />
             </Toolbar>
 
             <Box sx={{ flexGrow: 1, px: 1.5, pt: 2 }}>
                 <List disablePadding>
                     {navData.map((item) => (
-                        <PFSidebarItem
+                        <SidebarItem
                             key={item.title}
                             item={item}
                             active={active}

@@ -22,7 +22,7 @@ type PFHeaderProps = {
     onToggleSidebar?: () => void;
 };
 
-export default function PFHeader({ onToggleSidebar }: PFHeaderProps) {
+export default function Header({ onToggleSidebar }: PFHeaderProps) {
     const theme = useTheme();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
