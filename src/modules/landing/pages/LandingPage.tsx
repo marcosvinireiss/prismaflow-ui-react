@@ -7,7 +7,7 @@ import FoundersOfferFormSection from "../components/FoundersOfferFormSection";
 import FaqSection from "../components/FaqSection";
 import FounderStorySection from "../components/FounderStorySection";
 import LandingFooter from "../components/LandingFooter";
-
+import FloatingWhatsAppButton from "../components/FloatingWhatsAppButton";
 
 export default function LandingPage() {
     return (
@@ -23,6 +23,7 @@ export default function LandingPage() {
             </Box>
 
             <LandingFooter />
+            <FloatingWhatsAppButton />
         </LandingLayout>
     );
 }
