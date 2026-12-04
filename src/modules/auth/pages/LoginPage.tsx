@@ -15,14 +15,16 @@ import {
     Select,
     InputAdornment,
     IconButton,
-    useTheme,
+    Tooltip,
+    CircularProgress,
 } from "@mui/material";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Sun, Moon, Building2, ArrowRight } from "lucide-react";
 import { Controller } from "react-hook-form";
+import useThemeMode from "@/context/theme/useThemeMode";
 import { useLoginPageController } from "../hooks/useLoginPageController";
 
 export default function LoginPage() {
-    const theme = useTheme();
+    const { mode, toggleMode } = useThemeMode();
     const {
         control,
         handleSubmit,
@@ -40,18 +42,52 @@ export default function LoginPage() {
 
     return (
         <>
-            <Dialog open={openBranchModal} onClose={() => setOpenBranchModal(false)}>
-                <DialogTitle>Selecione a filial para continuar</DialogTitle>
-                <DialogContent>
+            {/* Modal de Seleção de Filial */}
+            <Dialog
+                open={openBranchModal}
+                onClose={() => setOpenBranchModal(false)}
+                maxWidth="xs"
+                fullWidth
+                PaperProps={{ sx: { borderRadius: 2 } }}
+            >
+                <DialogTitle sx={{ pb: 1, pt: 2.5, px: 2.5 }}>
+                    <Stack direction="row" alignItems="center" spacing={1.25}>
+                        <Box
+                            sx={{
+                                width: 34,
+                                height: 34,
+                                borderRadius: "50%",
+                                bgcolor: "primary.50",
+                                color: "primary.main",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0,
+                            }}
+                        >
+                            <Building2 size={17} />
+                        </Box>
+                        <Box>
+                            <Typography variant="subtitle1" fontWeight={600} lineHeight={1.2}>
+                                Selecione a filial
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                                Escolha a unidade para acessar o sistema
+                            </Typography>
+                        </Box>
+                    </Stack>
+                </DialogTitle>
+
+                <DialogContent sx={{ pt: 2, pb: 2, px: 2.5 }}>
                     <Select
+                        size="small"
                         value={selectedBranch}
                         onChange={(e) => setSelectedBranch(e.target.value)}
                         fullWidth
                         displayEmpty
-                        sx={{ mt: 2 }}
                     >
                         <MenuItem disabled value="">
-                            Escolha uma filial
+                            Escolha uma filial...
                         </MenuItem>
                         {branches.map((b) => (
                             <MenuItem key={b.id} value={b.id}>
@@ -60,9 +96,17 @@ export default function LoginPage() {
                         ))}
                     </Select>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setOpenBranchModal(false)}>Cancelar</Button>
+
+                <DialogActions sx={{ px: 2.5, pb: 2.5, pt: 0, gap: 1 }}>
                     <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setOpenBranchModal(false)}
+                    >
+                        Cancelar
+                    </Button>
+                    <Button
+                        size="small"
                         variant="contained"
                         onClick={handleBranchSelection}
                         disabled={!selectedBranch}
@@ -72,102 +116,139 @@ export default function LoginPage() {
                 </DialogActions>
             </Dialog>
 
+            {/* Card Principal de Login */}
             <Paper
-                elevation={4}
+                elevation={0}
                 sx={{
                     display: "flex",
                     flexDirection: { xs: "column", md: "row" },
-                    width: { xs: "100%", sm: "90%", md: 800 },
+                    width: { xs: "100%", sm: 460, md: 840 },
                     maxWidth: "95%",
-                    height: { xs: "auto", md: 460 },
-                    borderRadius: 4,
+                    minHeight: { xs: "auto", md: 480 },
+                    borderRadius: 3,
+                    border: "1px solid",
+                    borderColor: "divider",
                     overflow: "hidden",
                     mx: "auto",
-                    backgroundImage: "none",
-                    backgroundColor: theme.palette.mode === 'dark'
-                        ? theme.palette.background.paper
-                        : '#fff',
+                    bgcolor: "background.paper",
+                    boxShadow: (theme) =>
+                        theme.palette.mode === "dark"
+                            ? "0 20px 40px rgba(0, 0, 0, 0.45)"
+                            : "0 12px 32px rgba(15, 23, 42, 0.08)",
                 }}
             >
-                {/* Lado Esquerdo */}
+                {/* Lado Esquerdo (Institucional / Marca) */}
                 <Box
                     sx={{
                         flex: 1,
-                        backgroundImage: 'url("/images/bg_black_layout_dark.webp")',
+                        position: "relative",
+                        backgroundImage:
+                            'linear-gradient(160deg, rgba(15, 23, 42, 0.86) 0%, rgba(30, 58, 138, 0.82) 100%), url("/images/bg_black_layout_dark.webp")',
                         backgroundSize: "cover",
                         backgroundPosition: "center",
-                        color: "#fff",
+                        color: "#ffffff",
                         display: "flex",
                         flexDirection: "column",
-                        justifyContent: { xs: "center", md: "flex-start" },
+                        justifyContent: "space-between",
                         alignItems: { xs: "center", md: "flex-start" },
                         textAlign: { xs: "center", md: "left" },
-                        gap: 4,
-                        px: { xs: 3, md: 4 },
-                        py: { xs: 4, md: 5 },
+                        gap: 3,
+                        p: { xs: 4, md: 5 },
                     }}
                 >
                     <Box>
                         <img
                             src="/images/logo_prismaflow_dark.webp"
                             alt="Logo PrismaFlow"
-                            style={{ height: 55 }}
+                            style={{ height: 42, objectFit: "contain" }}
                         />
                     </Box>
 
                     <Box>
                         <Typography
                             variant="h4"
-                            fontWeight="bold"
-                            color="white"
-                            sx={{ fontSize: { xs: 22, sm: 28, md: 40 } }}
+                            fontWeight={700}
+                            sx={{
+                                color: "#ffffff",
+                                fontSize: { xs: "1.45rem", md: "1.85rem" },
+                                lineHeight: 1.25,
+                                letterSpacing: "-0.02em",
+                            }}
                         >
                             Olá, bem-vindo ao PrismaFlow!
                         </Typography>
                         <Typography
+                            variant="body2"
                             sx={{
-                                mt: 2,
-                                fontSize: { xs: 14, sm: 15 },
-                                lineHeight: 1.4,
-                                color: "white",
+                                mt: 1.5,
+                                lineHeight: 1.6,
+                                color: "rgba(255, 255, 255, 0.82)",
                             }}
                         >
-                            Organize sua ótica com clareza e fluidez. <br />
-                            Faça login para acessar sua gestão integrada.
+                            Organize sua ótica com clareza e fluidez. Faça login para
+                            acessar sua gestão integrada.
                         </Typography>
                     </Box>
+
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            display: { xs: "none", md: "block" },
+                            color: "rgba(255, 255, 255, 0.55)",
+                        }}
+                    >
+                        Gestão óptica completa • Vendas, Receitas e Financeiro
+                    </Typography>
                 </Box>
 
                 {/* Lado Direito (Formulário) */}
                 <Box
                     sx={{
                         flex: 1,
+                        position: "relative",
                         display: "flex",
-                        alignItems: "center",
+                        flexDirection: "column",
                         justifyContent: "center",
-                        px: { xs: 3, md: 4 },
-                        py: { xs: 4, md: 0 },
-                        backgroundColor: theme.palette.mode === 'dark'
-                            ? theme.palette.background.default
-                            : 'rgba(255,255,255,0.9)',
+                        p: { xs: 3.5, sm: 4.5, md: 5 },
+                        bgcolor: "background.paper",
                     }}
                 >
-                    <Paper
-                        elevation={0}
-                        sx={{
-                            p: { xs: 3, sm: 4 },
-                            borderRadius: 3,
-                            width: "100%",
-                            maxWidth: 320,
-                            boxShadow: { xs: 3, md: "none" },
-                            backgroundImage: "none",
-                            backgroundColor: theme.palette.mode === 'dark'
-                                ? theme.palette.background.paper
-                                : '#fff',
-                        }}
-                    >
+                    {/* Botão de Alternar Tema */}
+                    <Box sx={{ position: "absolute", top: 16, right: 16 }}>
+                        <Tooltip title={mode === "light" ? "Modo escuro" : "Modo claro"}>
+                            <IconButton
+                                size="small"
+                                onClick={toggleMode}
+                                aria-label="Alternar tema"
+                                sx={{
+                                    width: 34,
+                                    height: 34,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    bgcolor: "background.default",
+                                }}
+                            >
+                                {mode === "dark" ? (
+                                    <Sun size={17} strokeWidth={1.9} />
+                                ) : (
+                                    <Moon size={17} strokeWidth={1.9} />
+                                )}
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+
+                    <Box sx={{ width: "100%", maxWidth: 340, mx: "auto" }}>
+                        <Box mb={3}>
+                            <Typography variant="h5" fontWeight={700} color="text.primary">
+                                Entrar
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                Informe suas credenciais para continuar
+                            </Typography>
+                        </Box>
+
                         <form onSubmit={handleSubmit(onSubmit)}>
-                            <Stack spacing={2} width="100%">
+                            <Stack spacing={2}>
                                 <Controller
                                     name="email"
                                     control={control}
@@ -182,18 +263,13 @@ export default function LoginPage() {
                                         <TextField
                                             {...field}
                                             fullWidth
-                                            label="E-mail:"
+                                            label="E-mail"
+                                            placeholder="seuemail@otica.com"
                                             variant="outlined"
                                             size="small"
                                             autoComplete="email"
                                             error={!!fieldState.error}
                                             helperText={fieldState.error?.message}
-                                            inputProps={{
-                                                style: { fontSize: 16 }
-                                            }}
-                                            InputLabelProps={{
-                                                style: { fontSize: 16 }
-                                            }}
                                         />
                                     )}
                                 />
@@ -206,27 +282,27 @@ export default function LoginPage() {
                                         <TextField
                                             {...field}
                                             fullWidth
-                                            label="Senha:"
+                                            label="Senha"
                                             type={showPassword ? "text" : "password"}
                                             variant="outlined"
                                             size="small"
                                             autoComplete="current-password"
                                             error={!!fieldState.error}
                                             helperText={fieldState.error?.message}
-                                            inputProps={{
-                                                style: { fontSize: 16 }
-                                            }}
-                                            InputLabelProps={{
-                                                style: { fontSize: 16 }
-                                            }}
                                             InputProps={{
                                                 endAdornment: (
                                                     <InputAdornment position="end">
                                                         <IconButton
+                                                            size="small"
                                                             onClick={() => setShowPassword((v) => !v)}
                                                             edge="end"
+                                                            aria-label="Mostrar ou ocultar senha"
                                                         >
-                                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                            {showPassword ? (
+                                                                <EyeOff size={17} />
+                                                            ) : (
+                                                                <Eye size={17} />
+                                                            )}
                                                         </IconButton>
                                                     </InputAdornment>
                                                 ),
@@ -240,13 +316,19 @@ export default function LoginPage() {
                                     control={control}
                                     render={({ field }) => (
                                         <FormControlLabel
+                                            sx={{ ml: -0.75 }}
                                             control={
                                                 <Checkbox
+                                                    size="small"
                                                     checked={field.value}
                                                     onChange={(e) => field.onChange(e.target.checked)}
                                                 />
                                             }
-                                            label="Lembrar-me neste dispositivo"
+                                            label={
+                                                <Typography variant="body2" color="text.secondary">
+                                                    Lembrar-me neste dispositivo
+                                                </Typography>
+                                            }
                                         />
                                     )}
                                 />
@@ -256,19 +338,24 @@ export default function LoginPage() {
                                     fullWidth
                                     variant="contained"
                                     disabled={isPending}
+                                    endIcon={
+                                        isPending ? (
+                                            <CircularProgress size={16} color="inherit" />
+                                        ) : (
+                                            <ArrowRight size={16} />
+                                        )
+                                    }
                                     sx={{
-                                        backgroundColor: "#1f344a",
-                                        color: "#fff",
-                                        fontWeight: "bold",
-                                        mt: 1,
-                                        "&:hover": { backgroundColor: "#172b3f" },
+                                        py: 1.1,
+                                        fontWeight: 600,
+                                        mt: 0.5,
                                     }}
                                 >
-                                    {isPending ? "Entrando..." : "AVANÇAR"}
+                                    {isPending ? "Entrando..." : "Avançar"}
                                 </Button>
                             </Stack>
                         </form>
-                    </Paper>
+                    </Box>
                 </Box>
             </Paper>
         </>
