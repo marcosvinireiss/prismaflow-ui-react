@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Box, Drawer, List, Stack, Toolbar, Typography } from "@mui/material";
+import { Box, Drawer, List, Toolbar, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { usePathname } from "@/routes/hooks/use-pathname";
 import { useRouter } from "@/routes/hooks";
 import SidebarItem from "./components/SidebarItem";
@@ -33,9 +34,20 @@ export default function Sidebar({
     openMobile,
     onCloseMobile,
 }: PFSidebarProps) {
+    const theme = useTheme();
     const pathname = usePathname();
     const router = useRouter();
     const [active, setActive] = React.useState<string | null>(null);
+    const [imgError, setImgError] = React.useState(false);
+
+    const logoSrc =
+        theme.palette.mode === "dark"
+            ? "/images/logo_prismaflow_dark.webp"
+            : "/images/logo_prismaflow.webp";
+
+    React.useEffect(() => {
+        setImgError(false);
+    }, [theme.palette.mode]);
 
     React.useEffect(() => {
         const current = findActiveByPath(navData, pathname);
@@ -56,52 +68,47 @@ export default function Sidebar({
                 bgcolor: "background.paper",
             }}
         >
-            {/* Marca incorporada diretamente */}
+            {/* Logo incorporada */}
             <Toolbar
                 sx={{
                     minHeight: { xs: 64, sm: 64 },
                     px: 2.5,
+                    justifyContent: "center",
                     borderBottom: "1px solid",
                     borderColor: "divider",
                 }}
             >
-                <Stack
-                    direction="row"
-                    alignItems="center"
-                    spacing={1.25}
+                <Box
                     onClick={() => handleNavigate("/")}
-                    sx={{ cursor: "pointer", userSelect: "none" }}
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer",
+                        userSelect: "none",
+                    }}
                 >
-                    <Box
-                        sx={(theme) => ({
-                            width: 30,
-                            height: 30,
-                            borderRadius: 1.5,
-                            background: theme.palette.gradient?.prism ?? theme.palette.primary.main,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexShrink: 0,
-                        })}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                            <path
-                                d="M12 3L21 19H3L12 3Z"
-                                fill="#ffffff"
-                                fillOpacity="0.92"
-                            />
-                        </svg>
-                    </Box>
-
-                    <Typography
-                        variant="subtitle1"
-                        fontWeight={700}
-                        letterSpacing="-0.02em"
-                        color="text.primary"
-                    >
-                        PrismaFlow
-                    </Typography>
-                </Stack>
+                    {!imgError ? (
+                        <img
+                            src={logoSrc}
+                            alt="PrismaFlow"
+                            style={{
+                                width: 160,
+                                height: 40,
+                                objectFit: "contain",
+                            }}
+                            onError={() => setImgError(true)}
+                        />
+                    ) : (
+                        <Typography
+                            variant="h6"
+                            fontWeight={700}
+                            color="text.primary"
+                        >
+                            PrismaFlow
+                        </Typography>
+                    )}
+                </Box>
             </Toolbar>
 
             {/* Navegação */}

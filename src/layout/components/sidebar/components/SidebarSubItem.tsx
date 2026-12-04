@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { alpha } from "@mui/material/styles";
 import * as LucideIcons from "lucide-react";
 import type { NavChild } from "../Sidebar";
 
@@ -17,7 +17,6 @@ export default function SidebarSubItem({
     setActive,
     onNavigate,
 }: PFSidebarSubItemProps) {
-    const theme = useTheme();
     const ChildIcon = LucideIcons[child.icon] as React.ElementType;
     const isChildActive = active === child.title;
 
@@ -27,31 +26,32 @@ export default function SidebarSubItem({
                 setActive(child.title);
                 onNavigate(child.path);
             }}
-            sx={{
-                borderRadius: 2,
-                mb: 0.5,
-                px: 2,
+            sx={(theme) => ({
+                borderRadius: 1.5,
+                px: 1.5,
                 py: 0.75,
-                color: isChildActive ? theme.palette.primary.main : theme.palette.text.secondary,
+                color: isChildActive ? "primary.main" : "text.secondary",
                 bgcolor: isChildActive
-                    ? alpha(theme.palette.primary.main, 0.08)
+                    ? alpha(theme.palette.primary.main, 0.12)
                     : "transparent",
-                borderLeft: isChildActive
-                    ? `3px solid ${theme.palette.primary.main}`
-                    : "3px solid transparent",
+                transition: "background-color 0.15s ease, color 0.15s ease",
                 "&:hover": {
-                    bgcolor: alpha(theme.palette.primary.main, 0.06),
+                    bgcolor: isChildActive
+                        ? alpha(theme.palette.primary.main, 0.16)
+                        : theme.palette.action.hover,
+                    color: isChildActive ? "primary.main" : "text.primary",
                 },
-            }}
+            })}
         >
-            <ListItemIcon sx={{ minWidth: 28, color: "inherit" }}>
-                <ChildIcon size={16} />
+            <ListItemIcon sx={{ minWidth: 30, color: "inherit" }}>
+                <ChildIcon size={16} strokeWidth={isChildActive ? 2.1 : 1.8} />
             </ListItemIcon>
             <ListItemText
                 primary={child.title}
                 primaryTypographyProps={{
                     variant: "body2",
                     fontWeight: isChildActive ? 600 : 400,
+                    noWrap: true,
                 }}
             />
         </ListItemButton>

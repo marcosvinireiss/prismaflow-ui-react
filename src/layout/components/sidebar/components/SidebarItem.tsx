@@ -6,7 +6,7 @@ import {
     ListItemText,
     Collapse,
 } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { alpha } from "@mui/material/styles";
 import * as LucideIcons from "lucide-react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import SidebarSubItem from "./SidebarSubItem";
@@ -29,19 +29,27 @@ export default function SidebarItem({
     isMobile,
     onCloseMobile,
 }: PFSidebarItemProps) {
-    const theme = useTheme();
     const Icon = LucideIcons[item.icon] as React.ElementType;
-    const isActive = active === item.title;
-    const [open, setOpen] = React.useState(false);
+    const isDirectActive = active === item.title;
+    const hasActiveChild = Boolean(
+        item.children?.some((child) => child.title === active)
+    );
+    const isHighlighted = isDirectActive || hasActiveChild;
+
+    const [open, setOpen] = React.useState(hasActiveChild);
+
+    React.useEffect(() => {
+        if (hasActiveChild) {
+            setOpen(true);
+        }
+    }, [hasActiveChild]);
 
     const handleClick = () => {
         if (item.children) {
-            // apenas abre/fecha dropdown
             setOpen((prev) => !prev);
         } else if (item.path) {
             setActive(item.title);
             onNavigate(item.path);
-            // 🔥 Fecha Drawer se estiver no mobile
             if (isMobile && onCloseMobile) onCloseMobile();
         }
     };
@@ -50,39 +58,47 @@ export default function SidebarItem({
         <>
             <ListItemButton
                 onClick={handleClick}
-                sx={{
-                    borderRadius: 2,
-                    mb: 0.5,
-                    px: 2,
+                sx={(theme) => ({
+                    borderRadius: 1.5,
+                    px: 1.5,
                     py: 1,
-                    color: isActive
-                        ? theme.palette.primary.main
-                        : theme.palette.text.secondary,
-                    bgcolor: isActive
-                        ? alpha(theme.palette.primary.main, 0.08)
-                        : "transparent",
-                    borderLeft: isActive
-                        ? `3px solid ${theme.palette.primary.main}`
-                        : "3px solid transparent",
+                    color: isHighlighted ? "primary.main" : "text.secondary",
+                    bgcolor: isDirectActive
+                        ? alpha(theme.palette.primary.main, 0.12)
+                        : hasActiveChild
+                            ? alpha(theme.palette.primary.main, 0.05)
+                            : "transparent",
+                    transition: "background-color 0.15s ease, color 0.15s ease",
                     "&:hover": {
-                        bgcolor: alpha(theme.palette.primary.main, 0.06),
+                        bgcolor: isDirectActive
+                            ? alpha(theme.palette.primary.main, 0.16)
+                            : theme.palette.action.hover,
+                        color: isHighlighted ? "primary.main" : "text.primary",
                     },
-                }}
+                })}
             >
-                <ListItemIcon sx={{ minWidth: 28, color: "inherit" }}>
-                    <Icon size={18} />
+                <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>
+                    <Icon size={18} strokeWidth={isHighlighted ? 2.1 : 1.8} />
                 </ListItemIcon>
 
                 <ListItemText
                     primary={item.title}
                     primaryTypographyProps={{
                         variant: "body2",
-                        fontWeight: isActive ? 600 : 400,
+                        fontWeight: isHighlighted ? 600 : 500,
+                        noWrap: true,
                     }}
                 />
 
                 {item.children && (
-                    <Box sx={{ ml: 1, color: "text.secondary" }}>
+                    <Box
+                        sx={{
+                            ml: 1,
+                            display: "flex",
+                            alignItems: "center",
+                            color: "text.secondary",
+                        }}
+                    >
                         {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                     </Box>
                 )}
@@ -90,7 +106,15 @@ export default function SidebarItem({
 
             {item.children && (
                 <Collapse in={open} timeout="auto" unmountOnExit>
-                    <Box sx={{ pl: 3 }}>
+                    <Box
+                        sx={{
+                            pl: 2,
+                            mt: 0.5,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.25,
+                        }}
+                    >
                         {item.children.map((child) => (
                             <SidebarSubItem
                                 key={child.title}
@@ -99,7 +123,6 @@ export default function SidebarItem({
                                 setActive={setActive}
                                 onNavigate={(path) => {
                                     onNavigate(path);
-                                    // 🔥 fecha Drawer no mobile ao clicar em subitem
                                     if (isMobile && onCloseMobile) onCloseMobile();
                                 }}
                             />
