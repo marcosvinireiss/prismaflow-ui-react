@@ -6,6 +6,7 @@ import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgr
 import BlankLayout from '../layout/blanckLayout';
 import DashboardLayout from '../layout/dashboardLayout';
 
+const LandingPage = lazy(() => import('@/modules/landing/pages/LandingPage'));
 const SignInPage = lazy(() => import('@/modules/auth/pages/LoginPage'));
 const HomePage = lazy(() => import('@/modules/home/HomePage'));
 const BrandPage = lazy(() => import('@/modules/brands/BrandsPage'));
@@ -27,7 +28,7 @@ const ExpensesPage = lazy(() => import('@/modules/expenses/ExpensesPage'));
 const DashboardPage = lazy(() => import('@/modules/dashboard/DashboardPage'));
 
 const renderFallback = (
-    <Box display="flex" alignItems="center" justifyContent="center" flex="1 1 auto">
+    <Box display="flex" alignItems="center" justifyContent="center" flex="1 1 auto" minHeight="100vh">
         <LinearProgress
             sx={{
                 width: 1,
@@ -41,6 +42,14 @@ const renderFallback = (
 
 export function PrivateRouter() {
     return useRoutes([
+        {
+            path: '/landing',
+            element: (
+                <Suspense fallback={renderFallback}>
+                    <LandingPage />
+                </Suspense>
+            ),
+        },
         {
             path: '/',
             element: (
@@ -69,7 +78,7 @@ export function PrivateRouter() {
                 { path: 'expenses', element: <ExpensesPage /> },
                 // { path: 'overdue-installments', element: <OverdueInstallmentsPage /> }, 
 
-                {path: "dashboard", element: <DashboardPage />}
+                { path: 'dashboard', element: <DashboardPage /> },
             ],
         },
         { path: '*', element: <Navigate to="/" replace /> },
@@ -86,6 +95,14 @@ export function PublicRouter() {
                         <SignInPage />
                     </Suspense>
                 </BlankLayout>
+            ),
+        },
+        {
+            path: '/landing',
+            element: (
+                <Suspense fallback={renderFallback}>
+                    <LandingPage />
+                </Suspense>
             ),
         },
         { path: '*', element: <Navigate to="/" replace /> },
