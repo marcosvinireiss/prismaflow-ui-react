@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { ArrowRight, Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useThemeMode from "@/context/theme/useThemeMode";
 import { useRouter } from "@/routes/hooks";
 
@@ -28,7 +28,7 @@ export default function LandingNavbar() {
     const router = useRouter();
     const { mode, toggleMode } = useThemeMode();
     const [imgError, setImgError] = useState(false);
-    const [scrollProgress, setScrollProgress] = useState(0);
+    const progressBarRef = useRef<HTMLDivElement | null>(null);
 
     const logoSrc =
         theme.palette.mode === "dark"
@@ -40,27 +40,29 @@ export default function LandingNavbar() {
     }, [theme.palette.mode]);
 
     useEffect(() => {
-        const updateScrollProgress = () => {
-            const scrollTop = window.scrollY;
+        let rafId: number;
+        let lastProgress = -1;
+
+        const syncScrollProgress = () => {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
             const docHeight =
                 document.documentElement.scrollHeight -
                 document.documentElement.clientHeight;
-            if (docHeight <= 0) {
-                setScrollProgress(0);
-                return;
+
+            const ratio =
+                docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+
+            if (progressBarRef.current && Math.abs(ratio - lastProgress) > 0.0005) {
+                progressBarRef.current.style.transform = `scaleX(${ratio})`;
+                lastProgress = ratio;
             }
-            const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-            setScrollProgress(progress);
+
+            rafId = requestAnimationFrame(syncScrollProgress);
         };
 
-        updateScrollProgress();
-        window.addEventListener("scroll", updateScrollProgress, { passive: true });
-        window.addEventListener("resize", updateScrollProgress);
+        rafId = requestAnimationFrame(syncScrollProgress);
 
-        return () => {
-            window.removeEventListener("scroll", updateScrollProgress);
-            window.removeEventListener("resize", updateScrollProgress);
-        };
+        return () => cancelAnimationFrame(rafId);
     }, []);
 
     const handleScrollTo = (href: string) => {
@@ -197,7 +199,7 @@ export default function LandingNavbar() {
                 </Toolbar>
             </Container>
 
-            {/* Barra de Progresso de Leitura */}
+            {/* Barra de Progresso de Leitura (GPU-accelerated via transform scaleX) */}
             <Box
                 sx={{
                     position: "absolute",
@@ -207,14 +209,18 @@ export default function LandingNavbar() {
                     height: 2,
                     bgcolor: "transparent",
                     pointerEvents: "none",
+                    overflow: "hidden",
                 }}
             >
                 <Box
+                    ref={progressBarRef}
                     sx={{
+                        width: "100%",
                         height: "100%",
-                        width: `${scrollProgress}%`,
                         bgcolor: "primary.main",
-                        transition: "width 0.1s ease-out",
+                        transform: "scaleX(0)",
+                        transformOrigin: "left center",
+                        willChange: "transform",
                     }}
                 />
             </Box>
