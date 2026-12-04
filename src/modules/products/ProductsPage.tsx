@@ -1,7 +1,7 @@
 import { Paper, Button } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 
 import ProductDrawer from "./components/ProductDrawer";
 import { useProductPageController } from "./hooks/useProductPageController";
@@ -100,7 +100,7 @@ export default function ProductsPage() {
             }}
         >
             {/* Top Toolbar */}
-            <PFTopToolbar
+            <TopToolbar
                 title="Produtos"
                 onSearch={(value) => setSearch(value)}
                 onRefresh={() => refetch()}
@@ -172,7 +172,7 @@ export default function ProductsPage() {
             />
 
             {/* Confirmação de exclusão individual */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir produto"
                 description={`Deseja realmente excluir o produto "${selectedProduct?.name}"?`}
@@ -182,7 +182,7 @@ export default function ProductsPage() {
             />
 
             {/* Confirmação de exclusão em massa */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDeleteSelected}
                 title="Excluir produtos selecionados"
                 description={`Deseja realmente excluir ${selectedIds.length} produto${selectedIds.length > 1 ? "s" : ""

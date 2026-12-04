@@ -2,8 +2,8 @@
 
 import { Paper, Button, MenuItem, TextField } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 import type { Expense } from "./types/expenseTypes";
 import { ExpenseStatusLabels, PaymentMethodLabels } from "./types/expenseTypes";
 import { useExpensePageController } from "./hooks/useExpensePageController";
@@ -98,7 +98,7 @@ export default function ExpensesPage() {
             }}
         >
             {/* Top Toolbar */}
-            <PFTopToolbar
+            <TopToolbar
                 title="Despesas"
                 onSearch={(value) => setSearch(value)}
                 onRefresh={() => refetch()}
@@ -196,7 +196,7 @@ export default function ExpensesPage() {
             />
 
             {/* Confirmação exclusão individual */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir despesa"
                 description={`Deseja realmente excluir a despesa "${selectedExpense?.description}"?`}
@@ -206,7 +206,7 @@ export default function ExpensesPage() {
             />
 
             {/* Confirmação exclusão em massa */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDeleteSelected}
                 title="Excluir despesas selecionadas"
                 description={`Deseja realmente excluir ${selectedIds.length} despesa${selectedIds.length > 1 ? "s" : ""} selecionada${selectedIds.length > 1 ? "s" : ""}?`}

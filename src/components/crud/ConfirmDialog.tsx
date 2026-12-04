@@ -17,7 +17,7 @@ type PFConfirmDialogProps = {
     loading?: boolean;
 };
 
-export default function PFConfirmDialog({
+export default function ConfirmDialog({
     open,
     title,
     description,

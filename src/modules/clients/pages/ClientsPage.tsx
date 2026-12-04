@@ -1,7 +1,7 @@
 import { Button, FormControl, InputLabel, MenuItem, Paper, Select } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 import ClientDrawer from "../components/client-drawer/ClientDrawer";
 import { useClientPageController } from "../hooks/useClientPageController";
 import type { Client } from "../types/clientTypes";
@@ -94,7 +94,7 @@ export default function ClientsPage() {
             }}
         >
             {/* Top Toolbar */}
-            <PFTopToolbar
+            <TopToolbar
                 title="Clientes"
                 onSearch={(value) => setSearch(value)}
                 onRefresh={() => refetch()}
@@ -190,7 +190,7 @@ export default function ClientsPage() {
             />
 
             {/* Confirmação de exclusão individual */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir cliente"
                 description={`Deseja realmente excluir o cliente "${selectedClient?.name}"?`}
@@ -200,7 +200,7 @@ export default function ClientsPage() {
             />
 
             {/* Confirmação de exclusão em massa */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDeleteSelected}
                 title="Excluir clientes selecionados"
                 description={`Deseja realmente excluir ${selectedIds.length} cliente${selectedIds.length > 1 ? "s" : ""

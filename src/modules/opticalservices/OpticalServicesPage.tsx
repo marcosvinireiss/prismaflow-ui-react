@@ -1,7 +1,7 @@
 import { Paper, Button } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 import type { OpticalService } from "./types/opticalServiceTypes";
 import { useOpticalServicePageController } from "./hooks/useOpticalServicePageController";
 import OpticalServiceDrawer from "./components/OpticalServiceDrawer";
@@ -79,7 +79,7 @@ export default function OpticalServicesPage() {
             {/* ========================== */}
             {/* 🔹 Top Toolbar */}
             {/* ========================== */}
-            <PFTopToolbar
+            <TopToolbar
                 title="Serviços Óticos"
                 onSearch={(value) => setSearch(value)}
                 onRefresh={() => refetch()}
@@ -163,7 +163,7 @@ export default function OpticalServicesPage() {
             {/* ========================== */}
             {/* 🔹 Confirmações de exclusão */}
             {/* ========================== */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir serviço"
                 description={`Deseja realmente excluir o serviço "${selectedService?.name}"?`}
@@ -172,7 +172,7 @@ export default function OpticalServicesPage() {
                 loading={deleteService.isPending}
             />
 
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDeleteSelected}
                 title="Excluir serviços selecionados"
                 description={`Deseja realmente excluir ${selectedIds.length} serviço${selectedIds.length > 1 ? "s" : ""

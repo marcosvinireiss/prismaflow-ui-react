@@ -1,7 +1,7 @@
 // src/modules/payments/pages/PaymentsPage.tsx
 import { Paper, Box } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
+import TopToolbar from "@/components/crud/TopToolbar";
 import formatDateBR from "@/utils/format-date";
 import PaymentDrawer from "../components/paymentDrawer";
 import PaymentFilters from "../components/PaymentFilters";
@@ -109,7 +109,7 @@ export default function PaymentsPage() {
                 p: 3,
             }}
         >
-            <PFTopToolbar
+            <TopToolbar
                 title="Pagamentos"
                 onSearch={useCallback(
                     (value: string) => handleFilterChange({ clientSearch: value }),

@@ -1,7 +1,7 @@
 import { Paper, Button } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 import { useSalesPageController } from "../hooks/useSalesPageController";
 import type { Sale } from "../types/salesTypes";
 import formatDateBR from "@/utils/format-date";
@@ -91,7 +91,7 @@ export default function SalesPage() {
             }}
         >
             {/* Top Toolbar */}
-            <PFTopToolbar
+            <TopToolbar
                 title="Vendas"
                 onSearch={(value) => setSearch(value)}
                 onRefresh={() => refetch()}
@@ -142,7 +142,7 @@ export default function SalesPage() {
             />
 
             {/* Confirmação de exclusão individual */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir venda"
                 description={`Deseja realmente excluir a venda #${selectedSale?.id}?`}
@@ -152,7 +152,7 @@ export default function SalesPage() {
             />
 
             {/* Confirmação de exclusão em massa */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDeleteSelected}
                 title="Excluir vendas selecionadas"
                 description={`Deseja realmente excluir ${selectedIds.length} venda${selectedIds.length > 1 ? "s" : ""

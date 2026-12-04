@@ -1,7 +1,7 @@
 import { Paper, Button } from "@mui/material";
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 import type { Brand } from "./types/brandTypes";
 import { useBrandPageController } from "./hooks/useBrandPageController";
 import BrandDrawer from "./components/BrandDrawer";
@@ -67,7 +67,7 @@ export default function BrandsPage() {
             }}
         >
             {/* Top Toolbar */}
-            <PFTopToolbar
+            <TopToolbar
                 title="Marcas"
                 onSearch={(value) => setSearch(value)}
                 onRefresh={() => refetch()}
@@ -145,7 +145,7 @@ export default function BrandsPage() {
             />
 
             {/* Confirmação de exclusão individual */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir marca"
                 description={`Deseja realmente excluir a marca "${selectedBrand?.name}"?`}
@@ -155,7 +155,7 @@ export default function BrandsPage() {
             />
 
             {/* Confirmação de exclusão em massa */}
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDeleteSelected}
                 title="Excluir marcas selecionadas"
                 description={`Deseja realmente excluir ${selectedIds.length} marca${selectedIds.length > 1 ? "s" : ""

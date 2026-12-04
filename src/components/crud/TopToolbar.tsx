@@ -19,7 +19,7 @@ type PFTopToolbarProps = {
     filters?: ReactNode;
 };
 
-export default function PFTopToolbar({
+export default function TopToolbar({
     title,
     onSearch,
     onRefresh,

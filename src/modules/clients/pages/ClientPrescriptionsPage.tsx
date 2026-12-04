@@ -3,8 +3,8 @@ import { useParams } from "react-router-dom";
 import { Paper } from "@mui/material";
 
 import PFTable, { type ColumnDef } from "@/components/crud/PFTable";
-import PFTopToolbar from "@/components/crud/PFTopToolbar";
-import PFConfirmDialog from "@/components/crud/PFConfirmDialog";
+import TopToolbar from "@/components/crud/TopToolbar";
+import ConfirmDialog from "@/components/crud/ConfirmDialog";
 import { useNotification } from "@/context/NotificationContext";
 
 import PrescriptionModal from "@/modules/clients/components/prescriptionModal/PrescriptionModal";
@@ -109,7 +109,7 @@ export default function ClientPrescriptionsPage() {
                 p: 3,
             }}
         >
-            <PFTopToolbar
+            <TopToolbar
                 title="Receitas do Cliente"
                 onRefresh={() => refetch()}
                 onAdd={() => handleOpenModal("create")}
@@ -158,7 +158,7 @@ export default function ClientPrescriptionsPage() {
                 onCreateNew={() => handleOpenModal("create")}
             />
 
-            <PFConfirmDialog
+            <ConfirmDialog
                 open={confirmDelete}
                 title="Excluir Receita"
                 description="Deseja realmente excluir esta receita?"
