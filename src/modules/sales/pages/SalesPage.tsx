@@ -46,8 +46,6 @@ export default function SalesPage() {
         // navegação
         handleCreateNew,
         handleView,
-        handleEdit,
-        setSelectedSale,
     } = controller;
 
 
@@ -129,11 +127,6 @@ export default function SalesPage() {
                 onPageSizeChange={(newLimit) => setLimit(newLimit)}
                 getRowId={(row) => row.id}
                 onRowClick={(_, row) => handleView(row)}
-                onEdit={(row) => handleEdit(row)}
-                onDelete={(row) => {
-                    setSelectedSale(row);
-                    setConfirmDelete(true);
-                }}
                 selectable
                 selectedRows={selectedIds}
                 onSelectRow={handleSelectRow}

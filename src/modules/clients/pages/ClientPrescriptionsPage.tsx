@@ -127,11 +127,6 @@ export default function ClientPrescriptionsPage() {
                 onPageSizeChange={(newLimit) => setLimit(newLimit)}
                 getRowId={(row) => row.id}
                 onRowClick={(_, row) => handleOpenModal("view", row)}
-                onEdit={(row) => handleOpenModal("edit", row)}
-                onDelete={(row) => {
-                    setSelectedPrescription(row);
-                    setConfirmDelete(true);
-                }}
             />
 
             <PrescriptionModal

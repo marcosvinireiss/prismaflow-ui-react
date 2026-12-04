@@ -176,7 +176,6 @@ export default function PaymentsPage() {
                 onPageSizeChange={(newLimit) => setLimit(newLimit)}
                 getRowId={(row) => row.id}
                 onRowClick={(_, row) => handleOpenDrawer("view", row)}
-                onEdit={(row) => handleOpenDrawer("edit", row)}
             />
 
             <PaymentDrawer

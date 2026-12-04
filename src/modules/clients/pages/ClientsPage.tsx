@@ -150,11 +150,6 @@ export default function ClientsPage() {
                 onPageSizeChange={(newLimit) => setLimit(newLimit)}
                 getRowId={(row) => row.id}
                 onRowClick={(_, row) => handleOpenDrawer("view", row)}
-                onEdit={(row) => handleOpenDrawer("edit", row)}
-                onDelete={(row) => {
-                    controller.setSelectedClient(row);
-                    setConfirmDelete(true);
-                }}
                 selectable
                 selectedRows={selectedIds}
                 onSelectRow={handleSelectRow}

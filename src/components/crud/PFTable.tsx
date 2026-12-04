@@ -224,23 +224,32 @@ export default function PFTable<T extends object>({
                                         key={rowId}
                                         selected={isSelected}
                                         onClick={() => !disabled && onRowClick?.(rowId, row)}
-                                        sx={(theme) => ({
-                                            cursor:
-                                                onRowClick && !disabled ? "pointer" : "default",
-                                            opacity: disabled ? 0.5 : 1,
-                                            bgcolor: isSelected
-                                                ? alpha(theme.palette.primary.main, 0.08)
-                                                : rowIndex % 2 === 1
-                                                  ? alpha(theme.palette.action.hover, 0.5)
-                                                  : "transparent",
-                                            transition: "background-color 0.15s ease",
-                                            "&:hover": {
+                                        sx={(theme) => {
+                                            const isDark = theme.palette.mode === "dark";
+                                            const zebraBg = isDark
+                                                ? "rgba(255, 255, 255, 0.025)"
+                                                : "rgba(15, 23, 42, 0.025)";
+                                            const hoverBg = isDark
+                                                ? "rgba(255, 255, 255, 0.06)"
+                                                : "rgba(15, 23, 42, 0.045)";
+
+                                            return {
+                                                cursor: onRowClick && !disabled ? "pointer" : "default",
+                                                opacity: disabled ? 0.5 : 1,
                                                 bgcolor: isSelected
                                                     ? alpha(theme.palette.primary.main, 0.12)
-                                                    : theme.palette.action.hover,
-                                            },
-                                            "&:last-child td": { borderBottom: 0 },
-                                        })}
+                                                    : rowIndex % 2 === 1
+                                                        ? zebraBg
+                                                        : "transparent",
+                                                transition: "background-color 0.15s ease",
+                                                "&:hover": {
+                                                    bgcolor: isSelected
+                                                        ? alpha(theme.palette.primary.main, 0.18)
+                                                        : hoverBg,
+                                                },
+                                                "&:last-child td": { borderBottom: 0 },
+                                            };
+                                        }}
                                     >
                                         {selectable && (
                                             <TableCell
@@ -267,8 +276,8 @@ export default function PFTable<T extends object>({
                                                 {col.render
                                                     ? col.render(row)
                                                     : col.key in row
-                                                      ? String(row[col.key as keyof T] ?? "")
-                                                      : ""}
+                                                        ? String(row[col.key as keyof T] ?? "")
+                                                        : ""}
                                             </TableCell>
                                         ))}
 
@@ -383,8 +392,8 @@ export default function PFTable<T extends object>({
                                                     {col.render
                                                         ? col.render(row)
                                                         : col.key in row
-                                                          ? String(row[col.key as keyof T] ?? "")
-                                                          : ""}
+                                                            ? String(row[col.key as keyof T] ?? "")
+                                                            : ""}
                                                 </Typography>
                                             </Box>
                                         ))}

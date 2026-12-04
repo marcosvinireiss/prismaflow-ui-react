@@ -119,11 +119,6 @@ export default function OpticalServicesPage() {
                 onPageSizeChange={(newLimit) => setLimit(newLimit)}
                 getRowId={(row) => row.id}
                 onRowClick={(_, row) => handleOpenDrawer("view", row)}
-                onEdit={(row) => handleOpenDrawer("edit", row)}
-                onDelete={(row) => {
-                    controller.setSelectedService(row);
-                    setConfirmDelete(true);
-                }}
                 selectable
                 selectedRows={selectedIds}
                 onSelectRow={handleSelectRow}

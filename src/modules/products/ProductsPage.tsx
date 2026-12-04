@@ -138,11 +138,6 @@ export default function ProductsPage() {
                 onPageSizeChange={(newLimit) => setLimit(newLimit)}
                 getRowId={(row) => row.id}
                 onRowClick={(_, row) => handleOpenDrawer("view", row)}
-                onEdit={(row) => handleOpenDrawer("edit", row)}
-                onDelete={(row) => {
-                    controller.setSelectedProduct(row);
-                    setConfirmDelete(true);
-                }}
                 selectable
                 selectedRows={selectedIds}
                 onSelectRow={handleSelectRow}
