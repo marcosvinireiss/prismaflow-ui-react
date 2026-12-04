@@ -1,11 +1,11 @@
 import emailjs from "@emailjs/browser";
 
 export type LeadPayload = {
-  name: string;
-  opticalName: string;
-  whatsapp: string;
+  name?: string;
+  opticalName?: string;
+  whatsapp?: string;
   email?: string;
-  storesCount: string;
+  storesCount?: string;
   mainPain?: string;
 };
 
@@ -23,14 +23,19 @@ export function buildWhatsAppUrl(customMessage?: string): string {
 }
 
 export function buildLeadWhatsAppUrl(lead: LeadPayload): string {
-  const firstName = lead.name.trim().split(" ")[0] || lead.name.trim();
+  const cleanName = (lead.name ?? "").trim();
+  const cleanOptical = (lead.opticalName ?? "").trim();
+  const cleanStores = (lead.storesCount ?? "1 loja").trim();
+  const cleanEmail = (lead.email ?? "").trim();
+  const firstName = cleanName.split(" ")[0] || cleanName;
+
   const message = [
     `Olá, Marcos! Acabei de me cadastrar para uma das ${FOUNDERS_TOTAL_SLOTS} vagas fundadoras do PrismaFlow.`,
     ``,
-    `• Nome: ${firstName}`,
-    `• Ótica: ${lead.opticalName.trim()}`,
-    `• Unidades: ${lead.storesCount}`,
-    lead.email?.trim() ? `• E-mail: ${lead.email.trim()}` : null,
+    firstName ? `• Nome: ${firstName}` : null,
+    cleanOptical ? `• Ótica: ${cleanOptical}` : null,
+    cleanStores ? `• Unidades: ${cleanStores}` : null,
+    cleanEmail ? `• E-mail: ${cleanEmail}` : null,
   ]
     .filter(Boolean)
     .join("\n");
@@ -45,10 +50,13 @@ export async function submitFounderLead(lead: LeadPayload): Promise<void> {
     .VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID;
   const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-  const cleanName = lead.name.trim();
-  const firstName = cleanName.split(" ")[0] || cleanName;
-  const cleanOptical = lead.opticalName.trim();
-  const cleanEmail = lead.email?.trim() || "";
+  const cleanName = (lead.name ?? "").trim();
+  const firstName = cleanName.split(" ")[0] || cleanName || "Parceiro(a)";
+  const cleanOptical = (lead.opticalName ?? "").trim();
+  const cleanWhatsapp = (lead.whatsapp ?? "").trim();
+  const cleanEmail = (lead.email ?? "").trim();
+  const cleanStores = (lead.storesCount ?? "1 loja").trim();
+  const cleanPain = (lead.mainPain ?? "").trim();
 
   if (!serviceId || !adminTemplateId || !publicKey) {
     console.warn(
@@ -64,12 +72,12 @@ export async function submitFounderLead(lead: LeadPayload): Promise<void> {
     serviceId,
     adminTemplateId,
     {
-      lead_name: cleanName,
-      optical_name: cleanOptical,
-      lead_whatsapp: lead.whatsapp.trim(),
+      lead_name: cleanName || "Não informado",
+      optical_name: cleanOptical || "Não informada",
+      lead_whatsapp: cleanWhatsapp || "Não informado",
       lead_email: cleanEmail || "Não informado",
-      stores_count: lead.storesCount,
-      main_pain: lead.mainPain?.trim() || "Não informada",
+      stores_count: cleanStores,
+      main_pain: cleanPain || "Não informada",
       submitted_at: new Date().toLocaleString("pt-BR"),
     },
     { publicKey },
@@ -86,9 +94,9 @@ export async function submitFounderLead(lead: LeadPayload): Promise<void> {
             to_name: firstName,
             full_name: cleanName,
             optical_name: cleanOptical,
-            stores_count: lead.storesCount,
+            stores_count: cleanStores,
             whatsapp_url: buildWhatsAppUrl(
-              `Olá, Marcos! Recebi seu e-mail de confirmação do PrismaFlow para a ${cleanOptical} e quero agendar uma conversa rápida.`,
+              `Olá, Marcos! Recebi seu e-mail de confirmação do PrismaFlow${cleanOptical ? ` para a ${cleanOptical}` : ""} e quero agendar uma conversa rápida.`,
             ),
             simulator_url: "https://prismaflow.vercel.app/#simulador",
             founders_slots: String(FOUNDERS_TOTAL_SLOTS),
