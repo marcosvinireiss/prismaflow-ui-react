@@ -1,12 +1,21 @@
-// Step 1: seleção de cliente, data da venda e receita
 import { useState, useMemo, useEffect, type SyntheticEvent } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import {
-    Box, Typography, Autocomplete, TextField, Button,
-    Stack, CircularProgress, IconButton, Tooltip,
-    Dialog, DialogTitle, DialogContent,
+    Box,
+    Typography,
+    Autocomplete,
+    TextField,
+    Button,
+    Stack,
+    CircularProgress,
+    IconButton,
+    Tooltip,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    Grid,
 } from "@mui/material";
-import { User, Plus, XCircle, Eye } from "lucide-react";
+import { Plus, XCircle, Eye } from "lucide-react";
 import dayjs from "dayjs";
 
 import PrescriptionModal from "@/modules/clients/components/prescriptionModal/PrescriptionModal";
@@ -28,7 +37,11 @@ export default function ClientStep() {
         setSelectedPrescription,
     } = useSaleFormContext();
 
-    const { control, setValue, formState: { errors } } = useFormContext<SalePayload>();
+    const {
+        control,
+        setValue,
+        formState: { errors },
+    } = useFormContext<SalePayload>();
 
     const [searchValue, setSearchValue] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -41,7 +54,9 @@ export default function ClientStep() {
     }, [searchValue]);
 
     const { data: clientData, isFetching: isLoadingClients } = useGetClients({
-        page: 1, limit: 50, search: debouncedSearch,
+        page: 1,
+        limit: 50,
+        search: debouncedSearch,
     });
     const clientOptions = useMemo(() => clientData?.data?.content || [], [clientData]);
 
@@ -57,7 +72,6 @@ export default function ClientStep() {
             label: `${p.doctorName || "Médico não informado"} - ${dayjs(p.prescriptionDate).format("DD/MM/YYYY")}`,
         })) || [];
 
-    // hidrata receita no modo edição
     useEffect(() => {
         if (!existingSale?.prescriptionId || !prescriptionsData?.data?.content) return;
         if (selectedPrescription) return;
@@ -84,7 +98,10 @@ export default function ClientStep() {
         setValue("prescriptionId", null);
     };
 
-    const handlePrescriptionChange = (_: SyntheticEvent, newPrescription: PrescriptionOption | null) => {
+    const handlePrescriptionChange = (
+        _: SyntheticEvent,
+        newPrescription: PrescriptionOption | null
+    ) => {
         setSelectedPrescription(newPrescription);
         setValue("prescriptionId", newPrescription?.id ?? null);
     };
@@ -103,78 +120,96 @@ export default function ClientStep() {
 
     return (
         <Box>
-            <Typography variant="h6" sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1 }}>
-                <User size={22} />
-                Selecione o Cliente e Receita
-            </Typography>
-
-            {/* Data da venda */}
-            <Box sx={{ mb: 3 }}>
-                <Controller
-                    name="saleDate"
-                    control={control}
-                    rules={{ required: "Data da venda é obrigatória" }}
-                    render={({ field, fieldState }) => (
-                        <TextField
-                            {...field}
-                            type="date"
-                            label="Data da Venda"
-                            fullWidth
-                            error={!!fieldState.error}
-                            helperText={fieldState.error?.message}
-                            InputLabelProps={{ shrink: true }}
-                        />
-                    )}
-                />
-            </Box>
-
-            {/* Cliente */}
-            <Controller
-                name="clientId"
-                control={control}
-                rules={{ required: "O cliente é obrigatório" }}
-                render={({ field }) => (
-                    <Autocomplete<ClientSelectItem>
-                        fullWidth
-                        options={clientOptions}
-                        loading={isLoadingClients}
-                        loadingText="Buscando clientes..."
-                        noOptionsText={clientNoOptionsText}
-                        getOptionLabel={(option) => option.name || ""}
-                        value={selectedClient}
-                        onInputChange={(_, value) => setSearchValue(value)}
-                        onChange={(e, val) => handleClientChange(e, val, field.onChange)}
-                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                        filterOptions={(x) => x}
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                label="Buscar cliente"
-                                required
-                                error={!!errors.clientId}
-                                helperText={errors.clientId?.message as string}
-                                InputProps={{
-                                    ...params.InputProps,
-                                    endAdornment: (
-                                        <>
-                                            {isLoadingClients ? <CircularProgress color="inherit" size={20} /> : null}
-                                            {params.InputProps.endAdornment}
-                                        </>
-                                    ),
-                                }}
+            {/* Cliente e Data na mesma linha */}
+            <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 8 }}>
+                    <Controller
+                        name="clientId"
+                        control={control}
+                        rules={{ required: "O cliente é obrigatório" }}
+                        render={({ field }) => (
+                            <Autocomplete<ClientSelectItem>
+                                fullWidth
+                                size="small"
+                                options={clientOptions}
+                                loading={isLoadingClients}
+                                loadingText="Buscando clientes..."
+                                noOptionsText={clientNoOptionsText}
+                                getOptionLabel={(option) => option.name || ""}
+                                value={selectedClient}
+                                onInputChange={(_, value) => setSearchValue(value)}
+                                onChange={(e, val) => handleClientChange(e, val, field.onChange)}
+                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                filterOptions={(x) => x}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Cliente"
+                                        placeholder="Buscar por nome ou CPF..."
+                                        required
+                                        error={!!errors.clientId}
+                                        helperText={errors.clientId?.message as string}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: (
+                                                <>
+                                                    {isLoadingClients ? (
+                                                        <CircularProgress color="inherit" size={18} />
+                                                    ) : null}
+                                                    {params.InputProps.endAdornment}
+                                                </>
+                                            ),
+                                        }}
+                                    />
+                                )}
                             />
                         )}
                     />
-                )}
-            />
+                </Grid>
 
-            {/* Receita */}
+                <Grid size={{ xs: 12, sm: 4 }}>
+                    <Controller
+                        name="saleDate"
+                        control={control}
+                        rules={{ required: "Data da venda é obrigatória" }}
+                        render={({ field, fieldState }) => (
+                            <TextField
+                                {...field}
+                                type="date"
+                                size="small"
+                                label="Data da Venda"
+                                fullWidth
+                                error={!!fieldState.error}
+                                helperText={fieldState.error?.message}
+                                InputLabelProps={{ shrink: true }}
+                            />
+                        )}
+                    />
+                </Grid>
+            </Grid>
+
+            {/* Receita (aparece após selecionar cliente) */}
             {selectedClient && (
-                <Box sx={{ mt: 3 }}>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                        <Typography variant="subtitle1" fontWeight={600}>
-                            Receita (opcional)
+                <Box
+                    sx={{
+                        mt: 2.5,
+                        p: 2,
+                        borderRadius: 1.5,
+                        bgcolor: "action.hover",
+                    }}
+                >
+                    <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        flexWrap="wrap"
+                        gap={1}
+                        mb={1.5}
+                    >
+                        <Typography variant="body2" fontWeight={600}>
+                            Receita médica (opcional)
                         </Typography>
+
                         <Stack direction="row" spacing={1} alignItems="center">
                             {selectedPrescription && (
                                 <>
@@ -183,21 +218,31 @@ export default function ClientStep() {
                                             <Eye size={16} />
                                         </IconButton>
                                     </Tooltip>
-                                    <Button size="small" color="error" variant="outlined"
-                                        startIcon={<XCircle size={16} />} onClick={handleClearPrescription}>
-                                        Limpar
+                                    <Button
+                                        size="small"
+                                        color="error"
+                                        variant="text"
+                                        startIcon={<XCircle size={15} />}
+                                        onClick={handleClearPrescription}
+                                    >
+                                        Remover
                                     </Button>
                                 </>
                             )}
-                            <Button size="small" variant="contained"
-                                startIcon={<Plus size={16} />} onClick={() => setOpenPrescriptionModal(true)}>
-                                Nova Receita
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<Plus size={15} />}
+                                onClick={() => setOpenPrescriptionModal(true)}
+                            >
+                                Nova receita
                             </Button>
                         </Stack>
                     </Stack>
 
                     <Autocomplete<PrescriptionOption>
                         fullWidth
+                        size="small"
                         options={prescriptionOptions}
                         getOptionLabel={(option) => option.label}
                         value={selectedPrescription}
@@ -208,9 +253,9 @@ export default function ClientStep() {
                         renderInput={(params) => (
                             <TextField
                                 {...params}
-                                label="Selecionar receita existente"
-                                placeholder="Selecione uma receita vinculada"
+                                placeholder="Selecione uma receita cadastrada..."
                                 size="small"
+                                sx={{ bgcolor: "background.paper" }}
                                 inputProps={{ ...params.inputProps, readOnly: true }}
                             />
                         )}

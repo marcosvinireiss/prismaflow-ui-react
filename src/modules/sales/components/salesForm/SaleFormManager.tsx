@@ -1,41 +1,24 @@
-// Orquestra os steps do formulário de venda em uma página única
-import { Box, Paper, Divider, Alert, Stack, Typography } from "@mui/material";
+import { Box, Alert, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useSaleFormContext } from "@/modules/sales/context/useSaleFormContext";
 
 import SaleFormHeader from "./SaleFormHeader";
 import SaleSummary from "./SaleSummary";
-import SaleFormActions from "./SaleFormActions";
 import ClientStep from "./steps/ClientStep";
 import ProductsStep from "./steps/productsStep/ProductsStep";
 import ProtocolStep from "./steps/ProtocolStep";
-import ReviewStep from "./steps/ReviewStep";
 
 export default function SaleFormManager() {
     const navigate = useNavigate();
     const { methods, handleSubmitSale } = useSaleFormContext();
-    const { handleSubmit, formState: { errors, isSubmitting } } = methods;
+    const {
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = methods;
 
     return (
-        <Paper
-            sx={{
-                p: 3,
-                borderRadius: 2,
-                maxWidth: 1200,
-                mx: "auto",
-            }}
-        >
+        <Box sx={{ maxWidth: 1200, mx: "auto" }}>
             <SaleFormHeader onBack={() => navigate("/sales")} />
-            <Divider sx={{ mb: 3 }} />
-
-            <Box sx={{ mb: 4 }}>
-                <Typography variant="h5" fontWeight={700} gutterBottom>
-                    Preencha os dados da venda em uma única página
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Organize a venda de cima para baixo: cliente, itens, protocolo e revisão final.
-                </Typography>
-            </Box>
 
             {errors.root && (
                 <Alert severity="error" sx={{ mb: 3 }}>
@@ -43,53 +26,97 @@ export default function SaleFormManager() {
                 </Alert>
             )}
 
-            <form
-                onSubmit={handleSubmit(handleSubmitSale)}
-                style={{ display: "flex", flexDirection: "column" }}
-            >
+            <form onSubmit={handleSubmit(handleSubmitSale)}>
                 <Box
                     sx={{
                         display: "flex",
                         flexDirection: { xs: "column", lg: "row" },
-                        gap: 4,
+                        gap: 3,
                         alignItems: "flex-start",
                     }}
                 >
-                    <Box
-                        sx={{
-                            flex: 2,
-                            minWidth: 0,
-                        }}
-                    >
-                        <Stack spacing={3}>
-                            <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
+                    {/* Coluna Esquerda: Fluxo de preenchimento em 3 etapas */}
+                    <Box sx={{ flex: 2, width: "100%", minWidth: 0 }}>
+                        <Stack spacing={2.5}>
+                            <StepCard step={1} title="Cliente e Receita">
                                 <ClientStep />
-                            </Paper>
+                            </StepCard>
 
-                            <ProductsStep isLoading={isSubmitting} />
+                            <StepCard step={2} title="Produtos e Serviços">
+                                <ProductsStep isLoading={isSubmitting} />
+                            </StepCard>
 
-                            <ProtocolStep />
-
-                            <ReviewStep />
+                            <StepCard step={3} title="Protocolo (opcional)">
+                                <ProtocolStep />
+                            </StepCard>
                         </Stack>
                     </Box>
 
+                    {/* Coluna Direita: Resumo + Ações (Sticky) */}
                     <Box
                         sx={{
                             flex: 1,
-                            minWidth: { xs: "100%", lg: 320 },
+                            width: "100%",
+                            minWidth: { lg: 340 },
                             position: { lg: "sticky" },
                             top: { lg: 24 },
+                            alignSelf: "flex-start",
                         }}
                     >
                         <SaleSummary />
                     </Box>
                 </Box>
-
-                <Box sx={{ borderTop: 1, borderColor: "divider", pt: 2, mt: 4 }}>
-                    <SaleFormActions />
-                </Box>
             </form>
-        </Paper>
+        </Box>
+    );
+}
+
+// ==========================
+// 🔹 Wrapper Padrão dos Passos
+// ==========================
+function StepCard({
+    step,
+    title,
+    children,
+}: {
+    step: number;
+    title: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <Box
+            sx={{
+                p: { xs: 2.5, sm: 3 },
+                borderRadius: 2,
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+            }}
+        >
+            <Stack direction="row" alignItems="center" spacing={1.5} mb={2.5}>
+                <Box
+                    sx={{
+                        width: 26,
+                        height: 26,
+                        borderRadius: "50%",
+                        bgcolor: "primary.main",
+                        color: "primary.contrastText",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "0.8rem",
+                        fontWeight: 700,
+                        flexShrink: 0,
+                    }}
+                >
+                    {step}
+                </Box>
+                <Typography variant="subtitle1" fontWeight={600}>
+                    {title}
+                </Typography>
+            </Stack>
+
+            {children}
+        </Box>
     );
 }

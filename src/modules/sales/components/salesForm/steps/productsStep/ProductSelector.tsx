@@ -3,16 +3,24 @@ import { useFormContext } from "react-hook-form";
 import type { Product, ProductCategory } from "@/modules/products/types/productTypes";
 import { ProductCategoryLabels } from "@/modules/products/types/productTypes";
 import {
-    Autocomplete, TextField, Button, Stack, Typography, Box,
-    Paper, MenuItem, FormControl, InputLabel, Select,
-    CircularProgress, keyframes,
+    Autocomplete,
+    TextField,
+    Button,
+    Stack,
+    Box,
+    MenuItem,
+    FormControl,
+    InputLabel,
+    Select,
+    CircularProgress,
+    Grid,
+    keyframes,
 } from "@mui/material";
-import { Plus, Package } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useSaleFormContext } from "@/modules/sales/context/useSaleFormContext";
 import { useGetProducts } from "@/modules/products/hooks/useProduct";
 import type { SalePayload } from "@/modules/sales/types/salesTypes";
 import { useGetBrands } from "@/modules/brands/hooks/useBrand";
-
 
 const shake = keyframes`
   0%, 100% { transform: translateX(0); }
@@ -36,7 +44,7 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
 
         const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
         const [quantity, setQuantity] = useState<string>("1");
-        const [quantityError, setQuantityError] = useState<string | null>(null);
+        const [quantityError, setQuantityError] = useState(false);
         const [searchValue, setSearchValue] = useState("");
         const [debouncedSearch, setDebouncedSearch] = useState("");
         const [selectedCategory, setSelectedCategory] = useState<ProductCategory | "ALL">("ALL");
@@ -44,7 +52,6 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
         const [selectedBrand, setSelectedBrand] = useState<{ id: number; name: string } | null>(null);
         const [brandSearch, setBrandSearch] = useState("");
         const [debouncedBrandSearch, setDebouncedBrandSearch] = useState("");
-
 
         useEffect(() => {
             const t = setTimeout(() => setDebouncedSearch(searchValue), 400);
@@ -61,7 +68,6 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
             limit: 500,
             search: debouncedBrandSearch,
         });
-
         const brands = brandsResponse?.data?.content || [];
 
         const { data: productsResponse, isFetching: isLoading } = useGetProducts({
@@ -74,16 +80,13 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
 
         const products = isLoading
             ? []
-            : (productsResponse?.data?.content || []).filter(
-                (p) => !addedProductIds.has(p.id)
-            );
-
+            : (productsResponse?.data?.content || []).filter((p) => !addedProductIds.has(p.id));
 
         const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             const value = e.target.value;
             if (value === "" || /^[0-9]*$/.test(value)) {
                 setQuantity(value);
-                setQuantityError(null);
+                setQuantityError(false);
             }
         };
 
@@ -91,7 +94,7 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
             const parsedQty = Number(quantity);
             if (!selectedProduct) return;
             if (!quantity || parsedQty <= 0) {
-                setQuantityError("*");
+                setQuantityError(true);
                 return;
             }
             await handleAddProduct({ ...selectedProduct, quantity: parsedQty });
@@ -100,7 +103,7 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
             setSearchValue("");
         };
 
-        const handleKeyPress = (event: React.KeyboardEvent) => {
+        const handleKeyDown = (event: React.KeyboardEvent) => {
             if (event.key === "Enter" && selectedProduct) {
                 event.preventDefault();
                 handleAdd();
@@ -114,137 +117,156 @@ const ProductSelector = forwardRef<HTMLDivElement, ProductSelectorProps>(
                 : "Nenhum produto encontrado.";
 
         return (
-            <Box>
-                <Typography variant="h6" sx={{ mb: 3, display: "flex", alignItems: "center", gap: 1, fontWeight: 600 }}>
-                    <Package size={24} />
-                    Adicionar Produtos
-                </Typography>
-
-                <Paper variant="outlined" sx={{ p: 3, mb: 2, borderRadius: 2 }}>
-                    <Stack spacing={3}>
-                        {/* Filtro por categoria */}
-                        <Box>
-                            <Typography variant="subtitle2" sx={{ mb: 1.5, color: "text.secondary", fontWeight: 500 }}>
-                                Filtros
-                            </Typography>
-                            <Stack direction="row" spacing={2} flexWrap="wrap">
-                                <FormControl size="small" sx={{ minWidth: 180, height: 48 }}>
-                                    <InputLabel>Categoria</InputLabel>
-                                    <Select
-                                        value={selectedCategory}
-                                        label="Categoria"
-                                        onChange={(e) => setSelectedCategory(e.target.value as ProductCategory | "ALL")}
-                                        sx={{ height: 48 }}
-                                    >
-                                        <MenuItem value="ALL">Todas as categorias</MenuItem>
-                                        {Object.entries(ProductCategoryLabels).map(([key, label]) => (
-                                            <MenuItem key={key} value={key}>{label}</MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-
-                                <Autocomplete
-                                    options={brands}
-                                    getOptionLabel={(b) => b.name}
-                                    loading={isBrandLoading}
-                                    loadingText="Buscando marcas..."
-                                    noOptionsText={debouncedBrandSearch.trim() === "" ? "Digite para buscar." : "Nenhuma marca encontrada."}
-                                    filterOptions={(x) => x}
-                                    value={selectedBrand}
-                                    inputValue={brandSearch}
-                                    onInputChange={(_, value) => setBrandSearch(value)}
-                                    onChange={(_, newValue) => setSelectedBrand(newValue)}
-                                    disabled={disabled}
-                                    sx={{ minWidth: 180 }}
-                                    renderInput={(params) => (
-                                        <TextField
-                                            {...params}
-                                            label="Marca"
-                                            placeholder="Digite a marca..."
-                                            size="small"
-                                            InputProps={{
-                                                ...params.InputProps,
-                                                endAdornment: (
-                                                    <>
-                                                        {isBrandLoading ? <CircularProgress color="inherit" size={18} /> : null}
-                                                        {params.InputProps.endAdornment}
-                                                    </>
-                                                ),
-                                            }}
-                                        />
-                                    )}
-                                />
-                            </Stack>
-                        </Box>
-
-                        {/* Busca e adição */}
-                        <Box>
-                            <Typography variant="subtitle2" sx={{ mb: 1.5, color: "text.secondary", fontWeight: 500 }}>
-                                Seleção do produto
-                            </Typography>
-                            <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "flex-end" }}>
-                                <Autocomplete
-                                    options={products}
-                                    getOptionLabel={(p) => `${p.name || "Sem nome"} - ${ProductCategoryLabels[p.category]}`}
-                                    loading={isLoading}
-                                    loadingText="Buscando produtos..."
-                                    noOptionsText={productNoOptionsText}
-                                    filterOptions={(x) => x}
-                                    value={selectedProduct}
-                                    inputValue={searchValue}
-                                    onInputChange={(_, value) => setSearchValue(value)}
-                                    onChange={(_, newValue) => setSelectedProduct(newValue)}
-                                    onKeyPress={handleKeyPress}
-                                    disabled={disabled}
-                                    sx={{ flex: 2, minWidth: 280 }}
-                                    renderInput={(params) => (
-                                        <TextField
-                                            {...params}
-                                            ref={ref}
-                                            label="Buscar produto"
-                                            placeholder="Digite o nome ou descrição..."
-                                            fullWidth
-                                            size="small"
-                                            InputProps={{
-                                                ...params.InputProps,
-                                                sx: { height: 48 },
-                                                endAdornment: (
-                                                    <>
-                                                        {isLoading ? <CircularProgress color="inherit" size={18} /> : null}
-                                                        {params.InputProps.endAdornment}
-                                                    </>
-                                                ),
-                                            }}
-                                        />
-                                    )}
-                                />
-
-                                <TextField
-                                    label="Quantidade"
-                                    type="text"
-                                    size="small"
-                                    value={quantity}
-                                    onChange={handleQuantityChange}
-                                    error={!!quantityError}
-                                    helperText={quantityError ? "Quantidade inválida" : ""}
-                                    sx={{ width: { xs: "100%", sm: 120 }, height: 48, animation: quantityError ? `${shake} 0.3s ease` : "none" }}
-                                    inputProps={{ inputMode: "numeric", pattern: "[0-9]*" }}
-                                    InputProps={{ sx: { height: 48 } }}
-                                />
-
-                                <Button
-                                    variant="contained"
-                                    onClick={handleAdd}
-                                    disabled={!selectedProduct || disabled}
-                                    startIcon={<Plus size={18} />}
-                                    sx={{ height: 48, minWidth: 140, px: 3 }}
+            <Box
+                sx={{
+                    p: 2,
+                    borderRadius: 1.5,
+                    bgcolor: "action.hover",
+                }}
+            >
+                <Stack spacing={1.5}>
+                    {/* Linha 1: Filtros rápidos */}
+                    <Grid container spacing={1.5}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                            <FormControl fullWidth size="small" sx={{ bgcolor: "background.paper" }}>
+                                <InputLabel>Filtrar por categoria</InputLabel>
+                                <Select
+                                    value={selectedCategory}
+                                    label="Filtrar por categoria"
+                                    onChange={(e) =>
+                                        setSelectedCategory(e.target.value as ProductCategory | "ALL")
+                                    }
                                 >
-                                    Adicionar
-                                </Button>
-                            </Stack>
-                        </Box>
-                    </Stack>
-                </Paper>
+                                    <MenuItem value="ALL">Todas as categorias</MenuItem>
+                                    {Object.entries(ProductCategoryLabels).map(([key, label]) => (
+                                        <MenuItem key={key} value={key}>
+                                            {label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                            <Autocomplete
+                                size="small"
+                                options={brands}
+                                getOptionLabel={(b) => b.name}
+                                loading={isBrandLoading}
+                                loadingText="Buscando marcas..."
+                                noOptionsText={
+                                    debouncedBrandSearch.trim() === ""
+                                        ? "Digite para buscar."
+                                        : "Nenhuma marca encontrada."
+                                }
+                                filterOptions={(x) => x}
+                                value={selectedBrand}
+                                inputValue={brandSearch}
+                                onInputChange={(_, value) => setBrandSearch(value)}
+                                onChange={(_, newValue) => setSelectedBrand(newValue)}
+                                disabled={disabled}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Filtrar por marca"
+                                        placeholder="Todas as marcas..."
+                                        size="small"
+                                        sx={{ bgcolor: "background.paper" }}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: (
+                                                <>
+                                                    {isBrandLoading ? (
+                                                        <CircularProgress color="inherit" size={16} />
+                                                    ) : null}
+                                                    {params.InputProps.endAdornment}
+                                                </>
+                                            ),
+                                        }}
+                                    />
+                                )}
+                            />
+                        </Grid>
+                    </Grid>
+
+                    {/* Linha 2: Seleção + Quantidade + Adicionar */}
+                    <Grid container spacing={1.5} alignItems="center">
+                        <Grid size={{ xs: 12, sm: 7 }}>
+                            <Autocomplete
+                                size="small"
+                                options={products}
+                                getOptionLabel={(p) =>
+                                    `${p.name || "Sem nome"} (${ProductCategoryLabels[p.category]})`
+                                }
+                                loading={isLoading}
+                                loadingText="Buscando produtos..."
+                                noOptionsText={productNoOptionsText}
+                                filterOptions={(x) => x}
+                                value={selectedProduct}
+                                inputValue={searchValue}
+                                onInputChange={(_, value) => setSearchValue(value)}
+                                onChange={(_, newValue) => setSelectedProduct(newValue)}
+                                onKeyDown={handleKeyDown}
+                                disabled={disabled}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        ref={ref}
+                                        label="Buscar produto"
+                                        placeholder="Nome ou descrição..."
+                                        fullWidth
+                                        size="small"
+                                        sx={{ bgcolor: "background.paper" }}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: (
+                                                <>
+                                                    {isLoading ? (
+                                                        <CircularProgress color="inherit" size={16} />
+                                                    ) : null}
+                                                    {params.InputProps.endAdornment}
+                                                </>
+                                            ),
+                                        }}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 5, sm: 2 }}>
+                            <TextField
+                                label="Qtd."
+                                type="text"
+                                size="small"
+                                fullWidth
+                                value={quantity}
+                                onChange={handleQuantityChange}
+                                error={quantityError}
+                                sx={{
+                                    bgcolor: "background.paper",
+                                    animation: quantityError ? `${shake} 0.3s ease` : "none",
+                                }}
+                                inputProps={{
+                                    inputMode: "numeric",
+                                    pattern: "[0-9]*",
+                                    style: { textAlign: "center" },
+                                }}
+                            />
+                        </Grid>
+
+                        <Grid size={{ xs: 7, sm: 3 }}>
+                            <Button
+                                variant="contained"
+                                fullWidth
+                                onClick={handleAdd}
+                                disabled={!selectedProduct || disabled}
+                                startIcon={<Plus size={16} />}
+                            >
+                                Adicionar
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Stack>
             </Box>
         );
     }

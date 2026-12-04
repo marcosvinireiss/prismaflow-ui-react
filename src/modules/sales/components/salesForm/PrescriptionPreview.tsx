@@ -1,5 +1,4 @@
-// Exibição dos dados de uma receita — usado no select e no resumo da venda
-import { Box, Typography, Divider, Stack } from "@mui/material";
+import { Box, Typography, Divider, Stack, Grid } from "@mui/material";
 import dayjs from "dayjs";
 import type { Prescription } from "@/modules/clients/types/prescriptionTypes";
 
@@ -13,35 +12,102 @@ type EyeRow = {
     oe: string | null | undefined;
 };
 
-const val = (v?: string | null) => v?.trim() || "—";
+const formatVal = (v?: string | null) => v?.trim() || "—";
 
-const EyeTable = ({ rows }: { rows: EyeRow[] }) => (
-    <Box>
-        {/* cabeçalho */}
-        <Box sx={{ display: "flex", mb: 0.5 }}>
-            <Box sx={{ flex: 2 }} />
-            <Box sx={{ flex: 2 }}>
-                <Typography variant="caption" fontWeight={700} color="primary.main">OD</Typography>
+function EyeTable({ title, rows }: { title: string; rows: EyeRow[] }) {
+    const hasAnyValue = rows.some((r) => r.od?.trim() || r.oe?.trim());
+    if (!hasAnyValue) return null;
+
+    return (
+        <Box
+            sx={{
+                p: 1.5,
+                borderRadius: 1.5,
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+            }}
+        >
+            <Typography
+                variant="caption"
+                fontWeight={700}
+                color="text.secondary"
+                sx={{
+                    textTransform: "uppercase",
+                    letterSpacing: 0.5,
+                    display: "block",
+                    mb: 1,
+                }}
+            >
+                {title}
+            </Typography>
+
+            {/* Cabeçalho OD / OE */}
+            <Box
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: "1.2fr 1fr 1fr",
+                    pb: 0.5,
+                    borderBottom: "1px solid",
+                    borderColor: "divider",
+                }}
+            >
+                <Box />
+                <Typography
+                    variant="caption"
+                    fontWeight={700}
+                    color="primary.main"
+                    textAlign="center"
+                >
+                    OD
+                </Typography>
+                <Typography
+                    variant="caption"
+                    fontWeight={700}
+                    color="text.primary"
+                    textAlign="center"
+                >
+                    OE
+                </Typography>
             </Box>
-            <Box sx={{ flex: 2 }}>
-                <Typography variant="caption" fontWeight={700} color="secondary.main">OE</Typography>
-            </Box>
+
+            {/* Linhas de graus */}
+            <Stack divider={<Divider flexItem sx={{ borderStyle: "dashed" }} />}>
+                {rows.map((row) => (
+                    <Box
+                        key={row.label}
+                        sx={{
+                            display: "grid",
+                            gridTemplateColumns: "1.2fr 1fr 1fr",
+                            py: 0.5,
+                            alignItems: "center",
+                        }}
+                    >
+                        <Typography variant="caption" color="text.secondary">
+                            {row.label}
+                        </Typography>
+                        <Typography
+                            variant="caption"
+                            fontWeight={600}
+                            textAlign="center"
+                            sx={{ fontVariantNumeric: "tabular-nums" }}
+                        >
+                            {formatVal(row.od)}
+                        </Typography>
+                        <Typography
+                            variant="caption"
+                            fontWeight={600}
+                            textAlign="center"
+                            sx={{ fontVariantNumeric: "tabular-nums" }}
+                        >
+                            {formatVal(row.oe)}
+                        </Typography>
+                    </Box>
+                ))}
+            </Stack>
         </Box>
-        {rows.map((row) => (
-            <Box key={row.label} sx={{ display: "flex", py: 0.25 }}>
-                <Box sx={{ flex: 2 }}>
-                    <Typography variant="caption" color="text.secondary">{row.label}</Typography>
-                </Box>
-                <Box sx={{ flex: 2 }}>
-                    <Typography variant="caption">{val(row.od)}</Typography>
-                </Box>
-                <Box sx={{ flex: 2 }}>
-                    <Typography variant="caption">{val(row.oe)}</Typography>
-                </Box>
-            </Box>
-        ))}
-    </Box>
-);
+    );
+}
 
 export default function PrescriptionPreview({ prescription: p }: PrescriptionPreviewProps) {
     const farRows: EyeRow[] = [
@@ -60,62 +126,86 @@ export default function PrescriptionPreview({ prescription: p }: PrescriptionPre
         { label: "Película", od: p.odPellicleNear, oe: p.oePellicleNear },
     ];
 
+    const hasExtras = Boolean(
+        p.additionRight || p.additionLeft || p.lensType || p.frameAndRef || p.notes
+    );
+
     return (
-        <Box sx={{ pt: 1 }}>
+        <Stack spacing={1.5}>
             {/* Cabeçalho */}
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                <Stack>
+            <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
+                <Box>
                     <Typography variant="body2" fontWeight={600}>
                         {p.doctorName || "Médico não informado"}
                     </Typography>
                     {p.crm && (
-                        <Typography variant="caption" color="text.secondary">CRM: {p.crm}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            CRM: {p.crm}
+                        </Typography>
                     )}
-                </Stack>
+                </Box>
                 <Typography variant="caption" color="text.secondary">
                     {dayjs(p.prescriptionDate).format("DD/MM/YYYY")}
                 </Typography>
             </Stack>
 
-            <Divider sx={{ mb: 1.5 }} />
+            {/* Tabelas Longe e Perto (só aparecem se tiverem dados) */}
+            <EyeTable title="Longe" rows={farRows} />
+            <EyeTable title="Perto" rows={nearRows} />
 
-            {/* Longe */}
-            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ mb: 0.5, display: "block" }}>
-                LONGE
-            </Typography>
-            <EyeTable rows={farRows} />
-
-            <Divider sx={{ my: 1.5 }} />
-
-            {/* Perto */}
-            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ mb: 0.5, display: "block" }}>
-                PERTO
-            </Typography>
-            <EyeTable rows={nearRows} />
-
-            {/* Campos gerais */}
-            {(p.additionRight || p.additionLeft || p.lensType || p.frameAndRef || p.notes) && (
-                <>
-                    <Divider sx={{ my: 1.5 }} />
-                    <Stack spacing={0.5}>
-                        {p.lensType && (
-                            <Typography variant="caption">Tipo de lente: <strong>{p.lensType}</strong></Typography>
-                        )}
+            {/* Informações Complementares */}
+            {hasExtras && (
+                <Box
+                    sx={{
+                        p: 1.5,
+                        borderRadius: 1.5,
+                        bgcolor: "background.paper",
+                        border: "1px solid",
+                        borderColor: "divider",
+                    }}
+                >
+                    <Grid container spacing={1}>
                         {p.additionRight && (
-                            <Typography variant="caption">Adição OD: <strong>{p.additionRight}</strong></Typography>
+                            <Grid size={6}>
+                                <MetaItem label="Adição OD" value={p.additionRight} />
+                            </Grid>
                         )}
                         {p.additionLeft && (
-                            <Typography variant="caption">Adição OE: <strong>{p.additionLeft}</strong></Typography>
+                            <Grid size={6}>
+                                <MetaItem label="Adição OE" value={p.additionLeft} />
+                            </Grid>
+                        )}
+                        {p.lensType && (
+                            <Grid size={12}>
+                                <MetaItem label="Tipo de lente" value={p.lensType} />
+                            </Grid>
                         )}
                         {p.frameAndRef && (
-                            <Typography variant="caption">Armação/Ref: <strong>{p.frameAndRef}</strong></Typography>
+                            <Grid size={12}>
+                                <MetaItem label="Armação / Ref." value={p.frameAndRef} />
+                            </Grid>
                         )}
                         {p.notes && (
-                            <Typography variant="caption" color="text.secondary">Obs: {p.notes}</Typography>
+                            <Grid size={12}>
+                                <MetaItem label="Observações" value={p.notes} />
+                            </Grid>
                         )}
-                    </Stack>
-                </>
+                    </Grid>
+                </Box>
             )}
+        </Stack>
+    );
+}
+
+function MetaItem({ label, value }: { label: string; value: string }) {
+    return (
+        <Box>
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
+            </Typography>
+            <Typography variant="caption" fontWeight={600}>
+                {value}
+            </Typography>
         </Box>
     );
 }

@@ -1,16 +1,15 @@
 import { useFormContext, Controller } from "react-hook-form";
 import { FrameMaterialTypeLabels } from "@/modules/sales/types/salesTypes";
 import {
-    Paper,
+    Box,
     Typography,
     TextField,
-    Stack,
     FormControl,
     InputLabel,
     Select,
     MenuItem,
+    Grid,
 } from "@mui/material";
-import { Glasses } from "lucide-react";
 import type { Sale } from "@/modules/sales/types/salesTypes";
 
 interface FrameDetailsFormProps {
@@ -21,81 +20,103 @@ export default function FrameDetailsForm({ index }: FrameDetailsFormProps) {
     const { control } = useFormContext<Sale>();
 
     return (
-        <Paper
-            variant="outlined"
-            sx={{ p: 2, mt: 1, bgcolor: "background.paper" }}
+        <Box
+            sx={{
+                p: 1.5,
+                mx: 2,
+                mb: 2,
+                borderRadius: 1.5,
+                bgcolor: "action.hover",
+                my: 1.5,
+            }}
         >
             <Typography
-                variant="subtitle2"
-                sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1 }}
+                variant="caption"
+                fontWeight={600}
+                color="text.secondary"
+                sx={{
+                    textTransform: "uppercase",
+                    letterSpacing: 0.5,
+                    display: "block",
+                    mb: 1.25,
+                }}
             >
-                <Glasses size={18} />
-                Detalhes da Armação
+                Detalhes da armação
             </Typography>
 
-            <Stack spacing={2}>
-                <Controller
-                    name={`productItems.${index}.frameDetails.reference`}
-                    control={control}
-                    defaultValue=""
-                    render={({ field }) => (
-                        <TextField
-                            {...field}
-                            label="Referência"
-                            placeholder="RB1234"
-                            fullWidth
-                            size="small"
-                            value={field.value || ""}
-                            onChange={(e) => field.onChange(e.target.value || null)}
-                        />
-                    )}
-                />
-
-                <Controller
-                    name={`productItems.${index}.frameDetails.color`}
-                    control={control}
-                    defaultValue=""
-                    render={({ field }) => (
-                        <TextField
-                            {...field}
-                            label="Cor"
-                            placeholder="Preto Fosco"
-                            fullWidth
-                            size="small"
-                            value={field.value || ""}
-                            onChange={(e) => field.onChange(e.target.value || null)}
-                        />
-                    )}
-                />
-
-                <Controller
-                    name={`productItems.${index}.frameDetails.material`}
-                    control={control}
-                    defaultValue="ACETATE"
-                    rules={{ required: "O material é obrigatório" }}
-                    render={({ field, fieldState: { error } }) => (
-                        <FormControl fullWidth size="small" error={!!error}>
-                            <InputLabel>Tipo de Material *</InputLabel>
-                            <Select
+            <Grid container spacing={1.5}>
+                <Grid size={{ xs: 12, sm: 4 }}>
+                    <Controller
+                        name={`productItems.${index}.frameDetails.reference`}
+                        control={control}
+                        defaultValue=""
+                        render={({ field }) => (
+                            <TextField
                                 {...field}
-                                label="Tipo de Material *"
-                                value={field.value ?? "ACETATE"}
+                                label="Referência"
+                                placeholder="Ex: RB1234"
+                                fullWidth
+                                size="small"
+                                sx={{ bgcolor: "background.paper" }}
+                                value={field.value || ""}
+                                onChange={(e) => field.onChange(e.target.value || null)}
+                            />
+                        )}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 4 }}>
+                    <Controller
+                        name={`productItems.${index}.frameDetails.color`}
+                        control={control}
+                        defaultValue=""
+                        render={({ field }) => (
+                            <TextField
+                                {...field}
+                                label="Cor"
+                                placeholder="Ex: Preto Fosco"
+                                fullWidth
+                                size="small"
+                                sx={{ bgcolor: "background.paper" }}
+                                value={field.value || ""}
+                                onChange={(e) => field.onChange(e.target.value || null)}
+                            />
+                        )}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 4 }}>
+                    <Controller
+                        name={`productItems.${index}.frameDetails.material`}
+                        control={control}
+                        defaultValue="ACETATE"
+                        rules={{ required: "O material é obrigatório" }}
+                        render={({ field, fieldState: { error } }) => (
+                            <FormControl
+                                fullWidth
+                                size="small"
+                                error={!!error}
+                                sx={{ bgcolor: "background.paper" }}
                             >
-                                {Object.entries(FrameMaterialTypeLabels).map(([value, label]) => (
-                                    <MenuItem key={value} value={value}>
-                                        {label}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                            {error && (
-                                <Typography variant="caption" color="error">
-                                    {error.message}
-                                </Typography>
-                            )}
-                        </FormControl>
-                    )}
-                />
-            </Stack>
-        </Paper>
+                                <InputLabel>Material *</InputLabel>
+                                <Select
+                                    {...field}
+                                    label="Material *"
+                                    value={field.value ?? "ACETATE"}
+                                >
+                                    {Object.entries(FrameMaterialTypeLabels).map(
+                                        ([value, label]) => (
+                                            <MenuItem key={value} value={value}>
+                                                {label}
+                                            </MenuItem>
+                                        )
+                                    )}
+                                </Select>
+                            </FormControl>
+                        )}
+                    />
+                </Grid>
+            </Grid>
+        </Box>
     );
 }

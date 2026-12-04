@@ -1,13 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
-import {
-    Box,
-    Paper,
-    Typography,
-    TextField,
-    Divider,
-    Stack,
-} from "@mui/material";
-import { FileText } from "lucide-react";
+import { Box, Typography, TextField, Grid } from "@mui/material";
 import type { SalePayload } from "@/modules/sales/types/salesTypes";
 import { useEffect } from "react";
 
@@ -19,24 +11,14 @@ export default function ProtocolStep() {
         if (!protocol) setValue("protocol", { book: "", page: null, os: "" });
     }, [protocol, setValue]);
 
-
     return (
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <FileText size={22} color="#1976d2" />
-                <Typography variant="h6">Protocolo</Typography>
-            </Box>
-            <Divider sx={{ my: 2 }} />
-
+        <Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                O protocolo é opcional, mas pode ser usado para registrar informações internas
-                de controle como número de livro, página ou OS.
+                Controle interno de livro, página ou ordem de serviço.
             </Typography>
 
-            <Stack spacing={2}>
-
-                {/* Livro e Página */}
-                <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+            <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                     <Controller
                         name="protocol.book"
                         control={control}
@@ -50,6 +32,9 @@ export default function ProtocolStep() {
                             />
                         )}
                     />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 4 }}>
                     <Controller
                         name="protocol.page"
                         control={control}
@@ -70,23 +55,24 @@ export default function ProtocolStep() {
                             />
                         )}
                     />
-                </Stack>
+                </Grid>
 
-                {/* Ordem de Serviço */}
-                <Controller
-                    name="protocol.os"
-                    control={control}
-                    render={({ field }) => (
-                        <TextField
-                            {...field}
-                            fullWidth
-                            size="small"
-                            label="Ordem de Serviço (OS)"
-                            placeholder="Ex: OS001"
-                        />
-                    )}
-                />
-            </Stack>
-        </Paper>
+                <Grid size={{ xs: 12, sm: 4 }}>
+                    <Controller
+                        name="protocol.os"
+                        control={control}
+                        render={({ field }) => (
+                            <TextField
+                                {...field}
+                                fullWidth
+                                size="small"
+                                label="Ordem de Serviço (OS)"
+                                placeholder="Ex: OS001"
+                            />
+                        )}
+                    />
+                </Grid>
+            </Grid>
+        </Box>
     );
 }

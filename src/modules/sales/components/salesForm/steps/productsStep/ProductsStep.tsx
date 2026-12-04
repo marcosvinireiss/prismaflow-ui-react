@@ -1,8 +1,6 @@
-// Step 2: adição de produtos, serviços e observações
 import { useRef, useEffect } from "react";
 import { Controller, useFormContext } from "react-hook-form";
-import { Box, Typography, TextField, Paper, Divider, useTheme } from "@mui/material";
-import { ShoppingCart } from "lucide-react";
+import { Box, Typography, TextField, Divider, Stack } from "@mui/material";
 import type { SalePayload } from "@/modules/sales/types/salesTypes";
 import ProductSelector from "./ProductSelector";
 import SaleProductTable from "./SaleProductTable";
@@ -15,7 +13,6 @@ interface ProductsStepProps {
 
 export default function ProductsStep({ isLoading }: ProductsStepProps) {
     const { control } = useFormContext<SalePayload>();
-    const theme = useTheme();
     const productInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -23,66 +20,76 @@ export default function ProductsStep({ isLoading }: ProductsStepProps) {
             if (!productInputRef.current) return;
             productInputRef.current.focus({ preventScroll: true });
             const rect = productInputRef.current.getBoundingClientRect();
-            const inView = rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
-            if (!inView) productInputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+            const inView =
+                rect.top >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+            if (!inView) {
+                productInputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
         }, 300);
         return () => clearTimeout(timer);
     }, []);
 
     return (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 3, pt: 1, pb: 2 }}>
-            {/* Produtos */}
-            <Paper
-                variant="outlined"
-                id="product-selector-section"
-                sx={{ p: 3, borderRadius: 2, borderColor: theme.palette.divider, bgcolor: theme.palette.background.paper, borderWidth: 2 }}
-            >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <ShoppingCart size={22} color={theme.palette.primary.main} strokeWidth={2} />
-                    <Typography variant="h6" color="text.primary" fontWeight={600}>Produtos</Typography>
-                </Box>
-                <Divider sx={{ my: 2 }} />
-                <ProductSelector ref={productInputRef} disabled={isLoading} />
-                <Typography variant="subtitle2" color="text.secondary" sx={{ mt: 3, mb: 1 }}>
-                    Itens adicionados
-                </Typography>
-                <SaleProductTable />
-            </Paper>
+        <Stack spacing={3}>
+            {/* 1. Produtos */}
+            <Box id="product-selector-section">
+                <SectionTitle>Produtos</SectionTitle>
+                <Stack spacing={2}>
+                    <ProductSelector ref={productInputRef} disabled={isLoading} />
+                    <SaleProductTable />
+                </Stack>
+            </Box>
 
-            {/* Serviços */}
-            <Paper
-                variant="outlined"
-                sx={{ p: 3, borderRadius: 2, borderColor: theme.palette.divider, bgcolor: theme.palette.background.paper }}
-            >
-                <SaleServiceSelector disabled={isLoading} />
-                <Typography variant="subtitle2" color="text.secondary" sx={{ mt: 3, mb: 1 }}>
-                    Serviços adicionados
-                </Typography>
-                <SaleServiceTable />
-            </Paper>
+            <Divider />
 
-            {/* Observações */}
-            <Paper
-                variant="outlined"
-                sx={{ p: 3, borderRadius: 2, borderColor: theme.palette.divider, bgcolor: theme.palette.background.paper }}
-            >
+            {/* 2. Serviços */}
+            <Box>
+                <SectionTitle>Serviços Óticos</SectionTitle>
+                <Stack spacing={2}>
+                    <SaleServiceSelector disabled={isLoading} />
+                    <SaleServiceTable />
+                </Stack>
+            </Box>
+
+            <Divider />
+
+            {/* 3. Observações */}
+            <Box>
+                <SectionTitle>Observações da Venda</SectionTitle>
                 <Controller
                     name="notes"
                     control={control}
                     render={({ field }) => (
                         <TextField
                             {...field}
-                            label="Observações"
                             multiline
-                            rows={3}
+                            minRows={2}
                             fullWidth
-                            variant="outlined"
-                            placeholder="Adicione observações sobre a venda..."
-                            InputLabelProps={{ shrink: true }}
+                            size="small"
+                            placeholder="Adicione observações internas ou instruções sobre a venda..."
                         />
                     )}
                 />
-            </Paper>
-        </Box>
+            </Box>
+        </Stack>
+    );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+    return (
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
+            sx={{
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1.5,
+            }}
+        >
+            {children}
+        </Typography>
     );
 }

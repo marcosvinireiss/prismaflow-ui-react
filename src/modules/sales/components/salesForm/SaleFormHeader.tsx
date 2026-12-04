@@ -1,5 +1,5 @@
-import { Box, Typography, IconButton, CircularProgress } from "@mui/material";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Box, Typography, Button, Stack, Chip, CircularProgress } from "@mui/material";
+import { ArrowBack } from "@mui/icons-material";
 import { useSaleFormContext } from "@/modules/sales/context/useSaleFormContext";
 
 interface SaleFormHeaderProps {
@@ -9,84 +9,48 @@ interface SaleFormHeaderProps {
 export default function SaleFormHeader({ onBack }: SaleFormHeaderProps) {
     const { mode, existingSale } = useSaleFormContext();
     const isEditMode = mode === "edit";
-
     const isLoadingSale = isEditMode && !existingSale;
 
     return (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-            {/* Botão voltar */}
-            <IconButton
-                onClick={onBack}
-                aria-label="Voltar"
-                sx={{
-                    width: { xs: 40, sm: 36 },
-                    height: { xs: 40, sm: 36 },
-                }}
-            >
-                <ArrowLeft size={20} />
-            </IconButton>
+        <Box
+            sx={{
+                display: "flex",
+                alignItems: { xs: "flex-start", sm: "center" },
+                justifyContent: "space-between",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: 2,
+                mb: 3,
+            }}
+        >
+            <Box>
+                <Button
+                    size="small"
+                    onClick={onBack}
+                    startIcon={<ArrowBack fontSize="small" />}
+                    sx={{ mb: 0.5, ml: -1, color: "text.secondary" }}
+                >
+                    Voltar para vendas
+                </Button>
 
-            {/* Título */}
-            <Typography component="div" variant="h5" fontWeight="bold">
-                {isEditMode ? "Editar Venda" : "Nova Venda"}
-                {isEditMode && existingSale && (
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        component="span"
-                        sx={{ ml: 1 }}
-                    >
-                        (ID: {existingSale.id})
+                <Stack direction="row" alignItems="center" spacing={1.5}>
+                    <Typography variant="h5" fontWeight={700}>
+                        {isEditMode ? `Editar Venda #${existingSale?.id ?? ""}` : "Nova Venda"}
                     </Typography>
-                )}
-            </Typography>
 
-            {/* Indicador de status */}
-            {isEditMode && (
-                <Box sx={{ ml: "auto" }}>
-                    <Box
-                        sx={(theme) => ({
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 1,
-                            px: 1.75,
-                            py: 0.5,
-                            borderRadius: 1.5,
-                            transition: "background-color 0.3s ease, color 0.3s ease",
-                            bgcolor: existingSale
-                                ? theme.palette.primary.main + "1A"
-                                : theme.palette.action.hover,
-                            color: existingSale
-                                ? theme.palette.primary.main
-                                : theme.palette.text.secondary,
-                            border: `1px solid ${existingSale
-                                    ? theme.palette.primary.main + "40"
-                                    : theme.palette.divider
-                                }`,
-                        })}
-                    >
-                        {isLoadingSale ? (
-                            <CircularProgress size={16} thickness={4} />
-                        ) : (
-                            existingSale && <CheckCircle2 size={16} strokeWidth={2} />
-                        )}
+                    {isEditMode && isLoadingSale && (
+                        <Chip
+                            icon={<CircularProgress size={14} />}
+                            label="Carregando..."
+                            size="small"
+                            variant="outlined"
+                        />
+                    )}
+                </Stack>
 
-                        <Typography
-                            variant="body2"
-                            sx={{
-                                fontWeight: 600,
-                                lineHeight: 1.4,
-                            }}
-                        >
-                            {isLoadingSale
-                                ? "Carregando..."
-                                : existingSale
-                                    ? "Dados carregados"
-                                    : "Sem dados"}
-                        </Typography>
-                    </Box>
-                </Box>
-            )}
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    Preencha as etapas abaixo e acompanhe o resumo ao lado.
+                </Typography>
+            </Box>
         </Box>
     );
 }

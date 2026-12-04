@@ -1,33 +1,37 @@
-// Tabela de produtos adicionados à venda
-import { useState } from "react";
 import React from "react";
 import { useFormContext, useFieldArray, Controller } from "react-hook-form";
 import {
-    Paper, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, IconButton, TextField, Typography, Collapse,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    IconButton,
+    TextField,
+    Typography,
 } from "@mui/material";
-import { Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import type { SalePayload, SaleProductItem } from "@/modules/sales/types/salesTypes";
+import { ProductCategoryLabels } from "@/modules/products/types/productTypes";
 import { useSaleFormContext } from "@/modules/sales/context/useSaleFormContext";
 import FrameDetailsForm from "./FrameDetailsForm";
 
 export default function SaleProductTable() {
     const { control } = useFormContext<SalePayload>();
     const { handleRemoveProduct } = useSaleFormContext();
-    const [expandedRows, setExpandedRows] = useState<number[]>([]);
 
     const { fields } = useFieldArray({ control, name: "productItems" });
 
-    const toggleRowExpansion = (index: number) => {
-        setExpandedRows((prev) =>
-            prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
-        );
-    };
-
     if (fields.length === 0) {
         return (
-            <Paper variant="outlined" sx={{ p: 4, textAlign: "center", borderStyle: "dashed" }}>
-                <Typography color="text.secondary" variant="body1">
+            <Paper
+                elevation={0}
+                variant="outlined"
+                sx={{ p: 3, textAlign: "center", borderStyle: "dashed", borderRadius: 1.5 }}
+            >
+                <Typography color="text.secondary" variant="body2">
                     Nenhum produto adicionado à venda
                 </Typography>
             </Paper>
@@ -35,16 +39,26 @@ export default function SaleProductTable() {
     }
 
     return (
-        <TableContainer component={Paper} variant="outlined">
+        <TableContainer
+            component={Paper}
+            elevation={0}
+            variant="outlined"
+            sx={{ borderRadius: 1.5 }}
+        >
             <Table size="small">
                 <TableHead>
-                    <TableRow>
-                        <TableCell sx={{ width: 40 }} />
+                    <TableRow sx={{ bgcolor: "action.hover" }}>
                         <TableCell>Produto</TableCell>
-                        <TableCell align="center" sx={{ width: 120 }}>Quantidade</TableCell>
-                        <TableCell align="right" sx={{ width: 130 }}>Preço Unit.</TableCell>
-                        <TableCell align="right" sx={{ width: 130 }}>Subtotal</TableCell>
-                        <TableCell align="center" sx={{ width: 80 }}>Ações</TableCell>
+                        <TableCell align="center" sx={{ width: 100 }}>
+                            Qtd.
+                        </TableCell>
+                        <TableCell align="right" sx={{ width: 120 }}>
+                            Unitário
+                        </TableCell>
+                        <TableCell align="right" sx={{ width: 120 }}>
+                            Subtotal
+                        </TableCell>
+                        <TableCell align="center" sx={{ width: 64 }} />
                     </TableRow>
                 </TableHead>
                 <TableBody>
@@ -53,38 +67,40 @@ export default function SaleProductTable() {
                         const product = productItem.product;
                         const quantity = productItem.quantity ?? 0;
                         const unitPrice = product?.salePrice ?? 0;
-                        const isExpanded = expandedRows.includes(index);
-                        const hasFrameDetails = product?.category === "FRAME";
+                        const isFrame = product?.category === "FRAME";
+
+                        const meta = [
+                            product?.category ? ProductCategoryLabels[product.category] : null,
+                            product?.brand?.name,
+                        ]
+                            .filter(Boolean)
+                            .join(" • ");
 
                         return (
                             <React.Fragment key={item.id ?? index}>
-                                <TableRow>
+                                <TableRow
+                                    sx={{
+                                        ...(isFrame && { "& td": { borderBottom: "none" } }),
+                                    }}
+                                >
                                     <TableCell>
-                                        {hasFrameDetails && (
-                                            <IconButton size="small" onClick={() => toggleRowExpansion(index)}>
-                                                {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                                            </IconButton>
-                                        )}
-                                    </TableCell>
-
-                                    <TableCell>
-                                        <Typography variant="body2" fontWeight="medium">
+                                        <Typography variant="body2" fontWeight={600}>
                                             {product?.name || "Produto não encontrado"}
                                         </Typography>
-                                        {product?.category && (
+                                        {meta && (
                                             <Typography variant="caption" color="text.secondary">
-                                                Categoria: {product.category}
+                                                {meta}
                                             </Typography>
                                         )}
                                     </TableCell>
 
-                                    <TableCell>
+                                    <TableCell align="center">
                                         <Controller
                                             control={control}
                                             name={`productItems.${index}.quantity`}
                                             rules={{
-                                                required: "Quantidade é obrigatória",
-                                                min: { value: 1, message: "Mínimo 1" },
+                                                required: "Obrigatória",
+                                                min: { value: 1, message: "Mín. 1" },
                                             }}
                                             render={({ field, fieldState: { error } }) => (
                                                 <TextField
@@ -92,10 +108,12 @@ export default function SaleProductTable() {
                                                     type="number"
                                                     size="small"
                                                     error={!!error}
-                                                    helperText={error?.message}
                                                     sx={{
-                                                        width: 80,
-                                                        "& .MuiInputBase-input": { textAlign: "center", padding: "8px 6px" },
+                                                        width: 72,
+                                                        "& .MuiInputBase-input": {
+                                                            textAlign: "center",
+                                                            py: 0.75,
+                                                        },
                                                     }}
                                                     inputProps={{ min: 1, step: 1 }}
                                                     onChange={(e) => {
@@ -108,31 +126,42 @@ export default function SaleProductTable() {
                                     </TableCell>
 
                                     <TableCell align="right">
-                                        <Typography variant="body2" fontWeight="medium">
-                                            {unitPrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                                        <Typography variant="body2" color="text.secondary">
+                                            {unitPrice.toLocaleString("pt-BR", {
+                                                style: "currency",
+                                                currency: "BRL",
+                                            })}
                                         </Typography>
                                     </TableCell>
 
                                     <TableCell align="right">
-                                        <Typography variant="body2" fontWeight="medium" color="primary">
-                                            {(quantity * unitPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={600}
+                                            color="primary.main"
+                                        >
+                                            {(quantity * unitPrice).toLocaleString("pt-BR", {
+                                                style: "currency",
+                                                currency: "BRL",
+                                            })}
                                         </Typography>
                                     </TableCell>
 
                                     <TableCell align="center">
-                                        {/* remove via contexto para garantir limpeza do protocol */}
-                                        <IconButton size="small" color="error" onClick={() => handleRemoveProduct(index)}>
-                                            <Trash2 size={18} />
+                                        <IconButton
+                                            size="small"
+                                            color="error"
+                                            onClick={() => handleRemoveProduct(index)}
+                                        >
+                                            <Trash2 size={16} />
                                         </IconButton>
                                     </TableCell>
                                 </TableRow>
 
-                                {hasFrameDetails && (
+                                {isFrame && (
                                     <TableRow>
-                                        <TableCell colSpan={6} sx={{ p: 0, border: 0 }}>
-                                            <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-                                                <FrameDetailsForm index={index} />
-                                            </Collapse>
+                                        <TableCell colSpan={5} sx={{ p: 0 }}>
+                                            <FrameDetailsForm index={index} />
                                         </TableCell>
                                     </TableRow>
                                 )}
