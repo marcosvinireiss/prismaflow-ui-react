@@ -1,6 +1,6 @@
 import React, { type ReactNode, type ErrorInfo } from "react";
 import { Box, Paper, Typography, Button } from "@mui/material";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -19,8 +19,8 @@ class ErrorBoundary extends React.Component<
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(_: Error): ErrorBoundaryState {
-    console.error("ErrorBoundary captured an error: ", _ );
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    console.error("ErrorBoundary captured an error:", error);
     return { hasError: true };
   }
 
@@ -37,49 +37,69 @@ class ErrorBoundary extends React.Component<
       return (
         <Box
           sx={{
-            height: "100vh",
+            minHeight: "100vh",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             px: 2,
-            backgroundImage: 'url("/images/bg_black_layout_dark.webp")',
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            bgcolor: "background.default",
           }}
         >
           <Paper
-            elevation={3}
+            elevation={0}
             sx={{
               p: { xs: 3, sm: 4 },
-              borderRadius: 3,
+              borderRadius: 2.5,
+              border: "1px solid",
+              borderColor: "divider",
               width: "100%",
-              maxWidth: { xs: "100%", sm: 420 },
+              maxWidth: 420,
               textAlign: "center",
               bgcolor: "background.paper",
             }}
           >
-            <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
-              <AlertTriangle size={48} color="#f59e0b" />
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: "50%",
+                bgcolor: "warning.50",
+                color: "warning.main",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                mx: "auto",
+                mb: 2,
+              }}
+            >
+              <AlertTriangle size={24} />
             </Box>
 
-            <Typography variant="h6" fontWeight="bold" gutterBottom>
-              Oops! Algo deu errado
+            <Typography
+              variant="h6"
+              fontWeight={600}
+              color="text.primary"
+              gutterBottom
+            >
+              Algo deu errado por aqui
             </Typography>
 
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ mb: 3, lineHeight: 1.5 }}
+              sx={{ mb: 3, lineHeight: 1.6 }}
             >
-              Um erro inesperado ocorreu. Você pode tentar atualizar a página
-              para continuar usando o sistema.
+              Ocorreu uma falha inesperada ao exibir esta tela. Atualize a
+              página para retomar o uso normalmente.
             </Typography>
 
             <Button
               variant="contained"
+              size="small"
+              startIcon={<RefreshCw size={15} />}
               onClick={this.handleReload}
-              sx={{ borderRadius: 2, px: 4 }}
-              fullWidth={true}
+              fullWidth
+              sx={{ fontWeight: 600, py: 0.9 }}
             >
               Recarregar página
             </Button>

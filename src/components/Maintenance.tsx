@@ -1,8 +1,8 @@
-import { Box, Button, Typography, Paper } from "@mui/material";
-import { RefreshCw, ArrowLeft } from "lucide-react";
+import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { ArrowLeft, RefreshCw, Wrench } from "lucide-react";
 import { useRouter } from "@/routes/hooks";
 
-type PFMaintenanceProps = {
+type MaintenanceProps = {
     title?: string;
     description?: string;
     onRefresh?: () => void;
@@ -14,7 +14,7 @@ export default function Maintenance({
     description = "Estamos trabalhando para disponibilizar esta funcionalidade em breve.",
     onRefresh,
     backUrl,
-}: PFMaintenanceProps) {
+}: MaintenanceProps) {
     const router = useRouter();
 
     return (
@@ -22,64 +22,78 @@ export default function Maintenance({
             elevation={0}
             sx={{
                 borderRadius: 2,
-                borderColor: "grey.200",
-                backgroundColor: "background.paper",
-                p: 4,
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "background.paper",
+                p: { xs: 3, sm: 5 },
                 textAlign: "center",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                minHeight: "80vh",
+                minHeight: "75vh",
             }}
         >
-            <Box display="flex" flexDirection="column" alignItems="center" gap={2}>
-                {/* Ícone */}
+            <Stack alignItems="center" spacing={2} maxWidth={420}>
                 <Box
                     sx={{
-                        width: 64,
-                        height: 64,
+                        width: 56,
+                        height: 56,
                         borderRadius: "50%",
-                        backgroundColor: "grey.100",
+                        bgcolor: "primary.50",
+                        color: "primary.main",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                     }}
                 >
-                    <RefreshCw size={28} />
+                    <Wrench size={24} />
                 </Box>
 
-                {/* Texto */}
-                <Typography variant="h6">{title}</Typography>
+                <Typography variant="h6" fontWeight={600} color="text.primary">
+                    {title}
+                </Typography>
 
-                <Typography variant="body2" color="text.secondary" maxWidth={400}>
+                <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ lineHeight: 1.6 }}
+                >
                     {description}
                 </Typography>
 
-                {/* Ações */}
-                <Box display="flex" gap={1.5} mt={1}>
-                    {backUrl && (
-                        <Button
-                            variant="outlined"
-                            startIcon={<ArrowLeft size={18} />}
-                            onClick={() =>
-                                backUrl ? router.push(backUrl) : router.back()
-                            }
-                        >
-                            Voltar
-                        </Button>
-                    )}
+                {(backUrl || onRefresh) && (
+                    <Stack
+                        direction="row"
+                        spacing={1.25}
+                        pt={1}
+                        flexWrap="wrap"
+                        justifyContent="center"
+                    >
+                        {backUrl && (
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<ArrowLeft size={15} />}
+                                onClick={() => router.push(backUrl)}
+                            >
+                                Voltar
+                            </Button>
+                        )}
 
-                    {onRefresh && (
-                        <Button
-                            variant="contained"
-                            startIcon={<RefreshCw size={18} />}
-                            onClick={onRefresh}
-                        >
-                            Tentar novamente
-                        </Button>
-                    )}
-                </Box>
-            </Box>
+                        {onRefresh && (
+                            <Button
+                                size="small"
+                                variant="contained"
+                                startIcon={<RefreshCw size={15} />}
+                                onClick={onRefresh}
+                                sx={{ fontWeight: 600 }}
+                            >
+                                Tentar novamente
+                            </Button>
+                        )}
+                    </Stack>
+                )}
+            </Stack>
         </Paper>
     );
 }
