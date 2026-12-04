@@ -159,7 +159,7 @@ export default function FoundersOfferFormSection() {
                             >
                                 Apenas{" "}
                                 <Box component="span" sx={{ color: "primary.main" }}>
-                                    {FOUNDERS_TOTAL_SLOTS} óticas fundadoras
+                                    {FOUNDERS_TOTAL_SLOTS} primeiras óticas
                                 </Box>{" "}
                                 terão mensalidade vitalícia com desconto.
                             </Typography>

@@ -30,7 +30,7 @@ const FOUNDER_COMMITMENTS = [
         icon: Database,
         title: "Migração completa dos seus dados antigos",
         description:
-            "Já fiz a migração inteira do banco antigo da Ótica Cristã preservando clientes, receitas e histórico. Você não começa do zero.",
+            "Já fiz a migração inteira do banco antigo da Ótica Cristã preservando clientes, receitas e histórico. Você também terá esse apoio.",
     },
     {
         icon: HeartHandshake,
@@ -261,8 +261,22 @@ export default function FounderStorySection() {
                                     Eles sempre abriram mão de tudo para que eu e meu irmão
                                     pudéssemos focar nos estudos. Com esse apoio dentro de casa,
                                     passei em{" "}
-                                    <strong>1º lugar em Sistemas de Informação no IFMA</strong>.
-                                    Enquanto eu aprendia a programar, via meu pai enfrentar dores de
+                                    <strong>1º lugar em Sistemas de Informação no IFMA</strong>{" "}
+                                    <Box
+                                        component="span"
+                                        sx={{
+                                            fontStyle: "italic",
+                                            color: "text.primary",
+                                            bgcolor: "action.hover",
+                                            px: 0.85,
+                                            py: 0.2,
+                                            borderRadius: 1,
+                                            fontSize: "0.92em",
+                                        }}
+                                    >
+                                        (e, para alegria deles, meu irmão realmente virou doutor)
+                                    </Box>
+                                    . Enquanto eu aprendia a programar, via meu pai enfrentar dores de
                                     cabeça diárias no balcão com um programa antigo que travava,
                                     gerava furos de caixa e não tinha suporte. Chegou ao ponto de ele
                                     precisar{" "}
@@ -270,7 +284,7 @@ export default function FounderStorySection() {
                                         component="span"
                                         sx={{ color: "text.primary", fontWeight: 600 }}
                                     >
-                                        anotar observações da receita dentro do campo de e-mail
+                                        anotar observações da vendas dentro do campo de e-mail do cliente
                                     </Box>{" "}
                                     porque o sistema não tinha espaço para registrar o que ele
                                     precisava.

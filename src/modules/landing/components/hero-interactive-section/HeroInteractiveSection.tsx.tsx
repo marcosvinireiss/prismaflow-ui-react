@@ -58,7 +58,7 @@ export default function HeroInteractiveSection() {
                     mb={{ xs: 4.5, md: 6 }}
                 >
                     <Chip
-                        label={`Lançamento ${LAUNCH_YEAR} • ${FOUNDERS_TOTAL_SLOTS} vagas fundadoras com desconto vitalício`}
+                        label={`Lançamento ${LAUNCH_YEAR} • ${FOUNDERS_TOTAL_SLOTS} primeiras óticas com desconto vitalício`}
                         size="small"
                         sx={{
                             height: "auto",
@@ -79,7 +79,7 @@ export default function HeroInteractiveSection() {
                     <Typography
                         variant="h1"
                         sx={{
-                            fontSize: { xs: "1.95rem", sm: "2.65rem", md: "3.25rem" },
+                            fontSize: { xs: "1.95rem", sm: "2.65rem", md: "3.21rem" },
                             fontWeight: 800,
                             lineHeight: 1.12,
                             letterSpacing: "-0.03em",
