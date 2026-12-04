@@ -4,6 +4,7 @@ export interface FounderLeadPayload {
   ownerName: string;
   opticalStoreName: string;
   whatsapp: string;
+  email?: string;
   storesCount: StoresCountOption;
 }
 

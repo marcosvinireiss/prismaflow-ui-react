@@ -1,9 +1,8 @@
-// Já estruturado como camada de serviço única: hoje dispara via EmailJS 
-// para marcosvinireiss@gmail.com e monta o link de redirecionamento do 
-// WhatsApp (5598989133135); quando você criar a tabela/endpoint de leads 
-// no backend, basta substituir o miolo de submitFounderLead 
+// Já estruturado como camada de serviço única: hoje dispara via EmailJS
+// para marcosvinireiss@gmail.com e monta o link de redirecionamento do
+// WhatsApp (5598989133135); quando você criar a tabela/endpoint de leads
+// no backend, basta substituir o miolo de submitFounderLead
 // por api.post("/leads", payload).
-
 
 import emailjs from "@emailjs/browser";
 import type {
@@ -14,6 +13,7 @@ import type {
 export const COMMERCIAL_WHATSAPP_NUMBER = "5598989133135";
 export const FOUNDERS_TOTAL_SLOTS = 15;
 export const LAUNCH_YEAR = 2027;
+export const FOUNDER_PORTFOLIO_URL = "https://marcosvinireiss.vercel.app/";
 
 const STORES_LABELS: Record<FounderLeadPayload["storesCount"], string> = {
   "1": "1 loja",
@@ -22,24 +22,25 @@ const STORES_LABELS: Record<FounderLeadPayload["storesCount"], string> = {
 };
 
 export function buildWhatsAppUrl(customMessage?: string): string {
-  const defaultMessage = `Olá! Vim pela página do PrismaFlow e tenho interesse em garantir uma das ${FOUNDERS_TOTAL_SLOTS} vagas de Ótica Fundadora (${LAUNCH_YEAR}) com desconto vitalício.`;
+  const defaultMessage = `Olá! Vim pela página do PrismaFlow e tenho interesse em garantir uma das ${FOUNDERS_TOTAL_SLOTS} vagas de Ótica Fundadora (${LAUNCH_YEAR}) com mensalidade vitalícia com desconto.`;
   const text = encodeURIComponent(customMessage ?? defaultMessage);
   return `https://wa.me/${COMMERCIAL_WHATSAPP_NUMBER}?text=${text}`;
 }
 
 export function buildLeadWhatsAppUrl(payload: FounderLeadPayload): string {
-  const message = [
+  const lines = [
     `Olá! Acabei de me cadastrar na Lista VIP de Óticas Fundadoras (${LAUNCH_YEAR}) do *PrismaFlow*:`,
     "",
     `• *Responsável:* ${payload.ownerName}`,
     `• *Ótica:* ${payload.opticalStoreName}`,
     `• *WhatsApp:* ${payload.whatsapp}`,
+    ...(payload.email?.trim() ? [`• *E-mail:* ${payload.email.trim()}`] : []),
     `• *Unidades:* ${STORES_LABELS[payload.storesCount]}`,
     "",
     "Quero garantir minha vaga com mensalidade vitalícia com desconto!",
-  ].join("\n");
+  ];
 
-  return buildWhatsAppUrl(message);
+  return buildWhatsAppUrl(lines.join("\n"));
 }
 
 export async function submitFounderLead(
@@ -69,6 +70,7 @@ export async function submitFounderLead(
         owner_name: payload.ownerName,
         optical_store_name: payload.opticalStoreName,
         whatsapp: payload.whatsapp,
+        email: payload.email?.trim() || "Não informado",
         stores_count: STORES_LABELS[payload.storesCount],
         submitted_at: new Date().toLocaleString("pt-BR"),
       },
@@ -81,7 +83,6 @@ export async function submitFounderLead(
       whatsappUrl,
     };
   } catch {
-    // Fallback resiliente: nunca perde o lead caso haja falha de rede/cota
     return {
       success: true,
       channel: "whatsapp_fallback",

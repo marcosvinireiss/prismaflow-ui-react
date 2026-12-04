@@ -10,15 +10,16 @@ import {
     Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import { Moon, Sun, ArrowRight } from "lucide-react";
+import { ArrowRight, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import useThemeMode from "@/context/theme/useThemeMode";
 import { useRouter } from "@/routes/hooks";
 
 const NAV_LINKS = [
-    { label: "Por que o PrismaFlow", href: "#comparativo" },
-    { label: "Funcionalidades", href: "#funcionalidades" },
-    { label: "Turma Fundadora", href: "#cadastro" },
+    { label: "Na prática", href: "#simulador" },
+    { label: "Por que existe", href: "#manifesto" },
+    { label: "Vagas 2027", href: "#cadastro" },
+    { label: "Quem criou", href: "#criador" },
     { label: "Dúvidas", href: "#faq" },
 ];
 
@@ -27,6 +28,7 @@ export default function LandingNavbar() {
     const router = useRouter();
     const { mode, toggleMode } = useThemeMode();
     const [imgError, setImgError] = useState(false);
+    const [scrollProgress, setScrollProgress] = useState(0);
 
     const logoSrc =
         theme.palette.mode === "dark"
@@ -36,6 +38,30 @@ export default function LandingNavbar() {
     useEffect(() => {
         setImgError(false);
     }, [theme.palette.mode]);
+
+    useEffect(() => {
+        const updateScrollProgress = () => {
+            const scrollTop = window.scrollY;
+            const docHeight =
+                document.documentElement.scrollHeight -
+                document.documentElement.clientHeight;
+            if (docHeight <= 0) {
+                setScrollProgress(0);
+                return;
+            }
+            const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+            setScrollProgress(progress);
+        };
+
+        updateScrollProgress();
+        window.addEventListener("scroll", updateScrollProgress, { passive: true });
+        window.addEventListener("resize", updateScrollProgress);
+
+        return () => {
+            window.removeEventListener("scroll", updateScrollProgress);
+            window.removeEventListener("resize", updateScrollProgress);
+        };
+    }, []);
 
     const handleScrollTo = (href: string) => {
         const element = document.querySelector(href);
@@ -49,7 +75,7 @@ export default function LandingNavbar() {
             position="sticky"
             elevation={0}
             sx={{
-                bgcolor: alpha(theme.palette.background.default, 0.85),
+                bgcolor: alpha(theme.palette.background.default, 0.88),
                 backdropFilter: "blur(10px)",
                 borderBottom: "1px solid",
                 borderColor: "divider",
@@ -60,12 +86,12 @@ export default function LandingNavbar() {
                 <Toolbar
                     disableGutters
                     sx={{
-                        minHeight: { xs: 64, sm: 70 },
+                        minHeight: { xs: 62, sm: 68 },
                         justifyContent: "space-between",
                         gap: 2,
                     }}
                 >
-                    {/* Logo Oficial */}
+                    {/* Marca Oficial */}
                     <Box
                         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                         sx={{
@@ -79,17 +105,22 @@ export default function LandingNavbar() {
                             <img
                                 src={logoSrc}
                                 alt="PrismaFlow"
-                                style={{ height: 36, width: "auto", objectFit: "contain" }}
+                                style={{ height: 34, width: "auto", objectFit: "contain" }}
                                 onError={() => setImgError(true)}
                             />
                         ) : (
-                            <Typography variant="h6" fontWeight={700} color="text.primary">
+                            <Typography
+                                variant="h6"
+                                fontWeight={800}
+                                letterSpacing="-0.03em"
+                                color="text.primary"
+                            >
                                 PrismaFlow
                             </Typography>
                         )}
                     </Box>
 
-                    {/* Links Âncora (Desktop) */}
+                    {/* Links Âncora */}
                     <Stack
                         direction="row"
                         spacing={0.5}
@@ -103,6 +134,7 @@ export default function LandingNavbar() {
                                 sx={{
                                     color: "text.secondary",
                                     fontWeight: 500,
+                                    fontSize: "0.85rem",
                                     px: 1.5,
                                     "&:hover": {
                                         color: "text.primary",
@@ -116,7 +148,7 @@ export default function LandingNavbar() {
                     </Stack>
 
                     {/* Ações à Direita */}
-                    <Stack direction="row" alignItems="center" spacing={1.25}>
+                    <Stack direction="row" alignItems="center" spacing={1}>
                         <Tooltip title={mode === "light" ? "Modo escuro" : "Modo claro"}>
                             <IconButton
                                 size="small"
@@ -131,9 +163,9 @@ export default function LandingNavbar() {
                                 }}
                             >
                                 {mode === "dark" ? (
-                                    <Sun size={17} strokeWidth={1.9} />
+                                    <Sun size={16} strokeWidth={1.9} />
                                 ) : (
-                                    <Moon size={17} strokeWidth={1.9} />
+                                    <Moon size={16} strokeWidth={1.9} />
                                 )}
                             </IconButton>
                         </Tooltip>
@@ -141,14 +173,15 @@ export default function LandingNavbar() {
                         <Button
                             size="small"
                             variant="text"
-                            onClick={() => router.push("/login")}
+                            onClick={() => router.push("/")}
                             sx={{
                                 display: { xs: "none", sm: "inline-flex" },
                                 color: "text.secondary",
                                 fontWeight: 500,
+                                fontSize: "0.85rem",
                             }}
                         >
-                            Já sou cliente
+                            Entrar na loja
                         </Button>
 
                         <Button
@@ -163,6 +196,28 @@ export default function LandingNavbar() {
                     </Stack>
                 </Toolbar>
             </Container>
+
+            {/* Barra de Progresso de Leitura */}
+            <Box
+                sx={{
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    width: "100%",
+                    height: 2,
+                    bgcolor: "transparent",
+                    pointerEvents: "none",
+                }}
+            >
+                <Box
+                    sx={{
+                        height: "100%",
+                        width: `${scrollProgress}%`,
+                        bgcolor: "primary.main",
+                        transition: "width 0.1s ease-out",
+                    }}
+                />
+            </Box>
         </AppBar>
     );
 }
