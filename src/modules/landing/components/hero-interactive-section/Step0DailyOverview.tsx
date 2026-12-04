@@ -66,36 +66,30 @@ export default function Step0DailyOverview({
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                height: "100%",
-                gap: { xs: 1.5, md: 2.5 },
+                flexGrow: 1,
+                gap: { xs: 1.25, md: 2 },
             }}
         >
             {/* Grupo 1: Cabeçalho */}
-            <Fade in timeout={300}>
+            <Fade in timeout={550}>
                 <Stack
                     direction={{ xs: "column", sm: "row" }}
                     justifyContent="space-between"
                     alignItems={{ xs: "flex-start", sm: "center" }}
-                    spacing={1}
+                    spacing={0.75}
                 >
                     <Box>
                         <Typography
                             variant="subtitle1"
                             fontWeight={700}
-                            sx={{ fontSize: { xs: "0.95rem", sm: "1.05rem" } }}
+                            sx={{ fontSize: { xs: "0.92rem", sm: "1.05rem" }, lineHeight: 1.25 }}
                         >
                             Resumo da sua loja ao abrir o sistema
                         </Typography>
                         <Typography
                             variant="body2"
                             color="text.secondary"
-                            sx={{
-                                fontSize: { xs: "0.78rem", sm: "0.875rem" },
-                                display: { xs: "-webkit-box", sm: "block" },
-                                WebkitLineClamp: { xs: 2, sm: "unset" },
-                                WebkitBoxOrient: "vertical",
-                                overflow: "hidden",
-                            }}
+                            sx={{ fontSize: { xs: "0.75rem", sm: "0.875rem" }, lineHeight: 1.4 }}
                         >
                             O que você anotava em caderno ou guardava de cabeça já aparece
                             organizado na tela inicial.
@@ -109,122 +103,135 @@ export default function Step0DailyOverview({
                         sx={{
                             fontWeight: 600,
                             display: { xs: "none", sm: "inline-flex" },
+                            flexShrink: 0,
                         }}
                     />
                 </Stack>
             </Fade>
 
-            {/* Grupo 2: Cards de Métricas (2x2 compacto no mobile, 4 colunas no desktop) */}
-            <Grid container spacing={{ xs: 1.25, sm: 2 }}>
-                {DAILY_ALERTS.map((item, idx) => {
-                    const Icon = item.icon;
-                    return (
-                        <Grid key={item.label} size={{ xs: 6, md: 3 }}>
-                            <Fade
-                                in
-                                timeout={350}
-                                style={{ transitionDelay: `${100 + idx * 70}ms` }}
-                            >
-                                <Paper
-                                    elevation={0}
-                                    sx={{
-                                        p: { xs: 1.35, sm: 2 },
-                                        height: "100%",
-                                        borderRadius: 2,
-                                        border: "1px solid",
-                                        borderColor: "divider",
-                                        bgcolor: "background.default",
-                                    }}
+            {/* Grupo 2: Conteúdo Principal Centralizado no Desktop */}
+            <Box
+                sx={{
+                    flexGrow: 1,
+                    display: "flex",
+                    alignItems: "center",
+                }}
+            >
+                <Grid container spacing={{ xs: 1.1, sm: 2 }} sx={{ width: "100%" }}>
+                    {DAILY_ALERTS.map((item, idx) => {
+                        const Icon = item.icon;
+                        return (
+                            <Grid key={item.label} size={{ xs: 6, md: 3 }}>
+                                <Fade
+                                    in
+                                    timeout={550}
+                                    style={{ transitionDelay: `${200 + idx * 140}ms` }}
                                 >
-                                    <Stack
-                                        direction="row"
-                                        alignItems="center"
-                                        justifyContent="space-between"
-                                        mb={{ xs: 0.75, sm: 1.25 }}
-                                        spacing={0.5}
+                                    <Paper
+                                        elevation={0}
+                                        sx={{
+                                            p: { xs: 1.25, sm: 2 },
+                                            height: "100%",
+                                            borderRadius: 2,
+                                            border: "1px solid",
+                                            borderColor: "divider",
+                                            bgcolor: "background.default",
+                                        }}
                                     >
-                                        <Typography
-                                            variant="caption"
-                                            fontWeight={600}
-                                            color="text.secondary"
-                                            noWrap
-                                            sx={{ fontSize: { xs: "0.7rem", sm: "0.75rem" } }}
+                                        <Stack
+                                            direction="row"
+                                            alignItems="flex-start"
+                                            justifyContent="space-between"
+                                            mb={{ xs: 0.6, sm: 1.25 }}
+                                            spacing={0.5}
                                         >
-                                            {item.label}
-                                        </Typography>
-                                        <Box
+                                            <Typography
+                                                variant="caption"
+                                                fontWeight={600}
+                                                color="text.secondary"
+                                                sx={{
+                                                    fontSize: { xs: "0.68rem", sm: "0.75rem" },
+                                                    lineHeight: 1.25,
+                                                }}
+                                            >
+                                                {item.label}
+                                            </Typography>
+                                            <Box
+                                                sx={{
+                                                    width: { xs: 22, sm: 28 },
+                                                    height: { xs: 22, sm: 28 },
+                                                    borderRadius: 1.5,
+                                                    bgcolor: `${item.color}.50`,
+                                                    color: `${item.color}.main`,
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    flexShrink: 0,
+                                                }}
+                                            >
+                                                <Icon size={13} />
+                                            </Box>
+                                        </Stack>
+
+                                        <Typography
+                                            variant="h6"
+                                            fontWeight={800}
                                             sx={{
-                                                width: { xs: 24, sm: 28 },
-                                                height: { xs: 24, sm: 28 },
-                                                borderRadius: 1.5,
-                                                bgcolor: `${item.color}.50`,
-                                                color: `${item.color}.main`,
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                flexShrink: 0,
+                                                fontVariantNumeric: "tabular-nums",
+                                                fontSize: { xs: "0.95rem", sm: "1.2rem" },
+                                                lineHeight: 1.2,
                                             }}
                                         >
-                                            <Icon size={14} />
-                                        </Box>
-                                    </Stack>
+                                            <AnimatedNumber
+                                                value={item.numericValue}
+                                                prefix={item.prefix}
+                                                suffix={item.suffix}
+                                                decimals={item.decimals ?? 0}
+                                                duration={1200}
+                                            />
+                                        </Typography>
 
-                                    <Typography
-                                        variant="h6"
-                                        fontWeight={800}
-                                        sx={{
-                                            fontVariantNumeric: "tabular-nums",
-                                            fontSize: { xs: "0.98rem", sm: "1.2rem" },
-                                            lineHeight: 1.2,
-                                        }}
-                                    >
-                                        <AnimatedNumber
-                                            value={item.numericValue}
-                                            prefix={item.prefix}
-                                            suffix={item.suffix}
-                                            decimals={item.decimals ?? 0}
-                                        />
-                                    </Typography>
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            display="block"
+                                            sx={{
+                                                mt: 0.35,
+                                                fontSize: { xs: "0.66rem", sm: "0.75rem" },
+                                                lineHeight: 1.3,
+                                            }}
+                                        >
+                                            {item.detail}
+                                        </Typography>
+                                    </Paper>
+                                </Fade>
+                            </Grid>
+                        );
+                    })}
+                </Grid>
+            </Box>
 
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
-                                        display="block"
-                                        noWrap
-                                        sx={{
-                                            mt: 0.35,
-                                            fontSize: { xs: "0.68rem", sm: "0.75rem" },
-                                        }}
-                                    >
-                                        {item.detail}
-                                    </Typography>
-                                </Paper>
-                            </Fade>
-                        </Grid>
-                    );
-                })}
-            </Grid>
-
-            {/* Grupo 3: Barra de Ação */}
-            <Fade in timeout={350} style={{ transitionDelay: "360ms" }}>
+            {/* Grupo 3: Barra de Ação Ancorada no Bottom */}
+            <Fade in timeout={550} style={{ transitionDelay: "720ms" }}>
                 <Stack
                     direction={{ xs: "column", sm: "row" }}
                     alignItems={{ xs: "stretch", sm: "center" }}
                     justifyContent="space-between"
-                    spacing={{ xs: 1.25, sm: 2 }}
+                    spacing={{ xs: 1, sm: 2 }}
                     sx={{
-                        p: { xs: 1.5, sm: 2 },
+                        p: { xs: 1.35, sm: 1.75 },
                         borderRadius: 2,
                         border: "1px dashed",
                         borderColor: "primary.200",
                         bgcolor: "primary.50",
+                        flexShrink: 0,
                     }}
                 >
                     <Typography
                         variant="body2"
                         fontWeight={500}
                         color="text.primary"
-                        sx={{ fontSize: { xs: "0.8rem", sm: "0.875rem" } }}
+                        sx={{ fontSize: { xs: "0.76rem", sm: "0.875rem" }, lineHeight: 1.35 }}
                     >
                         Cliente chegou no balcão com receita nova. Veja o atendimento em
                         segundos:
@@ -238,7 +245,7 @@ export default function Step0DailyOverview({
                         sx={{
                             fontWeight: 700,
                             px: 3,
-                            py: { xs: 1, sm: 0.9 },
+                            py: { xs: 0.95, sm: 0.9 },
                             flexShrink: 0,
                         }}
                     >

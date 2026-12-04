@@ -190,10 +190,10 @@ export default function HeroInteractiveSection() {
                             overflow: "hidden",
                             display: "flex",
                             flexDirection: "column",
-                            // Altura fixa no mobile para visualizar tudo dentro da viewport sem pular
-                            height: { xs: "calc(100svh - 110px)", sm: "auto" },
-                            minHeight: { xs: 470, sm: 410, md: 425 },
-                            maxHeight: { xs: 560, sm: "none" },
+                            // Altura fixa no mobile (um pouco menor que a viewport) e altura fixa estável no desktop
+                            height: { xs: "calc(100svh - 96px)", sm: "auto", md: 500 },
+                            minHeight: { xs: 510, sm: 440, md: 500 },
+                            maxHeight: { xs: 620, sm: "none", md: 500 },
                             boxShadow:
                                 theme.palette.mode === "dark"
                                     ? "0 24px 48px rgba(0, 0, 0, 0.45)"
@@ -232,13 +232,15 @@ export default function HeroInteractiveSection() {
                                 </Typography>
                             </Stack>
 
-                            {/* Pílulas das etapas (scroll horizontal suave no mobile) */}
-                            <Stack
-                                direction="row"
-                                spacing={0.75}
+                            {/* 2 linhas no mobile (2x2), linha única no desktop */}
+                            <Box
                                 sx={{
-                                    overflowX: "auto",
-                                    "&::-webkit-scrollbar": { display: "none" },
+                                    display: "grid",
+                                    gridTemplateColumns: {
+                                        xs: "repeat(2, 1fr)",
+                                        sm: "repeat(4, auto)",
+                                    },
+                                    gap: 0.75,
                                 }}
                             >
                                 {SIMULATION_STEPS.map((step) => {
@@ -250,10 +252,10 @@ export default function HeroInteractiveSection() {
                                             onClick={() => setActiveStep(step.index)}
                                             sx={(theme) => ({
                                                 px: { xs: 1.25, sm: 1.5 },
-                                                py: { xs: 0.5, sm: 0.65 },
+                                                py: { xs: 0.55, sm: 0.65 },
                                                 borderRadius: 1.5,
                                                 cursor: "pointer",
-                                                whiteSpace: "nowrap",
+                                                textAlign: { xs: "center", sm: "left" },
                                                 fontSize: { xs: "0.72rem", sm: "0.75rem" },
                                                 fontWeight: isCurrent ? 700 : 500,
                                                 border: "1px solid",
@@ -275,7 +277,7 @@ export default function HeroInteractiveSection() {
                                         </Box>
                                     );
                                 })}
-                            </Stack>
+                            </Box>
                         </Box>
 
                         {/* Área Ativa da Simulação */}

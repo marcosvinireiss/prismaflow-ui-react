@@ -10,7 +10,7 @@ type AnimatedNumberProps = {
 
 export default function AnimatedNumber({
     value,
-    duration = 650,
+    duration = 1100, // 👈 Altere aqui para mudar o tempo padrão (em milissegundos)
     prefix = "",
     suffix = "",
     decimals = 0,
