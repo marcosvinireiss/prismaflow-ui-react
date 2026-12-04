@@ -1,5 +1,14 @@
-import { Box, Button, IconButton, TextField, Typography } from "@mui/material";
-import { ArrowLeft, RefreshCw, Plus } from "lucide-react";
+import {
+    Box,
+    Button,
+    IconButton,
+    InputAdornment,
+    Stack,
+    TextField,
+    Tooltip,
+    Typography,
+} from "@mui/material";
+import { ArrowLeft, RefreshCw, Plus, Search, X } from "lucide-react";
 import { useState, useEffect, type ReactNode } from "react";
 import { useDebouncedValue } from "@/hooks/useDebouncedSearch";
 import { useRouter } from "@/routes/hooks";
@@ -11,11 +20,7 @@ type PFTopToolbarProps = {
     onAdd?: () => void;
     addLabel?: string;
     backUrl?: string;
-
-    /** 🆕 Permite ações extras, como "Excluir selecionados" */
     actionsExtra?: ReactNode;
-
-    /** 🆕 Permite adicionar filtros customizados para cada entidade */
     filters?: ReactNode;
 };
 
@@ -27,7 +32,7 @@ export default function TopToolbar({
     addLabel = "Adicionar novo",
     backUrl,
     actionsExtra,
-    filters, // 🆕
+    filters,
 }: PFTopToolbarProps) {
     const router = useRouter();
     const [search, setSearch] = useState("");
@@ -39,40 +44,51 @@ export default function TopToolbar({
         }
     }, [debouncedSearch, onSearch]);
 
+    const handleClearSearch = () => {
+        setSearch("");
+        onSearch?.("");
+    };
+
     return (
         <Box
             sx={{
                 display: "flex",
-                flexDirection: { xs: "column", sm: "row" },
-                alignItems: { xs: "stretch", sm: "center" },
+                flexDirection: { xs: "column", md: "row" },
+                alignItems: { xs: "stretch", md: "center" },
                 justifyContent: "space-between",
-                gap: { xs: 2, sm: 0 },
+                gap: 2,
                 mb: 3,
             }}
         >
-            {/* Esquerda: voltar + título */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <IconButton
-                    onClick={() => (backUrl ? router.push(backUrl) : router.back())}
-                    sx={{ width: { xs: 40, sm: 36 }, height: { xs: 40, sm: 36 } }}
-                >
-                    <ArrowLeft size={20} />
-                </IconButton>
-                <Typography variant="h6">{title}</Typography>
-            </Box>
+            {/* Esquerda: Voltar + Título */}
+            <Stack direction="row" alignItems="center" spacing={1.25}>
+                <Tooltip title="Voltar">
+                    <IconButton
+                        size="small"
+                        onClick={() => (backUrl ? router.push(backUrl) : router.back())}
+                        sx={{
+                            border: "1px solid",
+                            borderColor: "divider",
+                            bgcolor: "background.paper",
+                        }}
+                    >
+                        <ArrowLeft size={18} />
+                    </IconButton>
+                </Tooltip>
 
-            {/* Direita: filters + search + refresh + add + extras */}
-            <Box
-                sx={{
-                    display: "flex",
-                    flexDirection: { xs: "column", sm: "row" },
-                    alignItems: { xs: "stretch", sm: "center" },
-                    gap: 1,
-                    width: { xs: "100%", sm: "auto" },
-                    mt: { xs: 2, sm: 0 },
-                }}
+                <Typography variant="h5" fontWeight={600} lineHeight={1.2}>
+                    {title}
+                </Typography>
+            </Stack>
+
+            {/* Direita: Filtros + Busca + Ações */}
+            <Stack
+                direction={{ xs: "column", sm: "row" }}
+                alignItems={{ xs: "stretch", sm: "center" }}
+                flexWrap="wrap"
+                useFlexGap
+                spacing={1}
             >
-                {/* 🆕 Filtros customizados (ex: Select de filial) */}
                 {filters}
 
                 {onSearch && (
@@ -81,21 +97,43 @@ export default function TopToolbar({
                         placeholder="Pesquisar..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        fullWidth={false}
                         sx={{
-                            width: { xs: "100%", sm: "auto" },
-                            minWidth: { sm: 200 },
+                            minWidth: { sm: 220 },
+                            bgcolor: "background.paper",
+                            borderRadius: 1,
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <Search size={16} style={{ opacity: 0.55 }} />
+                                </InputAdornment>
+                            ),
+                            endAdornment: search ? (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        size="small"
+                                        edge="end"
+                                        aria-label="Limpar pesquisa"
+                                        onClick={handleClearSearch}
+                                    >
+                                        <X size={14} />
+                                    </IconButton>
+                                </InputAdornment>
+                            ) : null,
                         }}
                     />
                 )}
 
+                {actionsExtra}
+
                 {onRefresh && (
                     <Button
+                        size="small"
                         variant="outlined"
-                        startIcon={<RefreshCw size={18} />}
+                        startIcon={<RefreshCw size={15} />}
                         onClick={onRefresh}
                         sx={{
-                            width: { xs: "100%", sm: "auto" },
+                            bgcolor: "background.paper",
                             whiteSpace: "nowrap",
                         }}
                     >
@@ -103,23 +141,18 @@ export default function TopToolbar({
                     </Button>
                 )}
 
-                {/* Ações extras (ex: Excluir selecionados) */}
-                {actionsExtra}
-
                 {onAdd && (
                     <Button
+                        size="small"
                         variant="contained"
-                        startIcon={<Plus size={18} />}
+                        startIcon={<Plus size={16} />}
                         onClick={onAdd}
-                        sx={{
-                            width: { xs: "100%", sm: "auto" },
-                            whiteSpace: "nowrap",
-                        }}
+                        sx={{ whiteSpace: "nowrap" }}
                     >
                         {addLabel}
                     </Button>
                 )}
-            </Box>
+            </Stack>
         </Box>
     );
 }

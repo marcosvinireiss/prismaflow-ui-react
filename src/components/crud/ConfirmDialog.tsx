@@ -6,7 +6,11 @@ import {
     Button,
     Typography,
     CircularProgress,
+    Box,
+    Stack,
+    IconButton,
 } from "@mui/material";
+import { AlertTriangle, X } from "lucide-react";
 
 type PFConfirmDialogProps = {
     open: boolean;
@@ -15,6 +19,10 @@ type PFConfirmDialogProps = {
     onCancel: () => void;
     onConfirm: () => void | Promise<void>;
     loading?: boolean;
+    confirmLabel?: string;
+    loadingLabel?: string;
+    cancelLabel?: string;
+    severity?: "error" | "warning" | "primary";
 };
 
 export default function ConfirmDialog({
@@ -24,46 +32,100 @@ export default function ConfirmDialog({
     onCancel,
     onConfirm,
     loading = false,
+    confirmLabel = "Confirmar",
+    loadingLabel = "Excluindo...",
+    cancelLabel = "Cancelar",
+    severity = "error",
 }: PFConfirmDialogProps) {
     return (
-        <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
-            <DialogTitle>
-                <Typography variant="h6">{title}</Typography>
+        <Dialog
+            open={open}
+            onClose={() => !loading && onCancel()}
+            maxWidth="xs"
+            fullWidth
+            PaperProps={{
+                sx: { borderRadius: 2 },
+            }}
+        >
+            <DialogTitle sx={{ pb: 1, pt: 2.5, px: 2.5 }}>
+                <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1.5}>
+                    <Stack direction="row" alignItems="center" spacing={1.5}>
+                        <Box
+                            sx={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: "50%",
+                                bgcolor: `${severity}.50`,
+                                color: `${severity}.main`,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0,
+                            }}
+                        >
+                            <AlertTriangle size={18} />
+                        </Box>
+
+                        <Typography variant="subtitle1" fontWeight={600} lineHeight={1.3}>
+                            {title}
+                        </Typography>
+                    </Stack>
+
+                    <IconButton
+                        size="small"
+                        onClick={onCancel}
+                        disabled={loading}
+                        sx={{ mt: -0.5, mr: -0.5 }}
+                    >
+                        <X size={18} />
+                    </IconButton>
+                </Stack>
             </DialogTitle>
 
-            <DialogContent>
-                {description && (
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {description && (
+                <DialogContent sx={{ pt: 1, pb: 2, px: 2.5 }}>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ pl: { sm: 6.25 } }}
+                    >
                         {description}
                     </Typography>
-                )}
-            </DialogContent>
+                </DialogContent>
+            )}
 
             <DialogActions
                 sx={{
-                    p: 2.5,
-                    gap: 1.5,
-                    flexDirection: { xs: "column", sm: "row" },
+                    px: 2.5,
+                    pb: 2.5,
+                    pt: description ? 1 : 2,
+                    gap: 1,
+                    flexDirection: { xs: "column-reverse", sm: "row" },
                     "& > .MuiButton-root": {
                         width: { xs: "100%", sm: "auto" },
+                        m: 0,
                     },
                 }}
             >
                 <Button
+                    size="small"
                     onClick={onCancel}
                     variant="outlined"
                     disabled={loading}
                 >
-                    Cancelar
+                    {cancelLabel}
                 </Button>
                 <Button
+                    size="small"
                     onClick={onConfirm}
-                    color="error"
+                    color={severity}
                     variant="contained"
                     disabled={loading}
-                    endIcon={loading ? <CircularProgress size={16} /> : undefined}
+                    startIcon={
+                        loading ? <CircularProgress size={15} color="inherit" /> : undefined
+                    }
                 >
-                    {loading ? "Excluindo..." : "Confirmar"}
+                    {loading ? loadingLabel : confirmLabel}
                 </Button>
             </DialogActions>
         </Dialog>
