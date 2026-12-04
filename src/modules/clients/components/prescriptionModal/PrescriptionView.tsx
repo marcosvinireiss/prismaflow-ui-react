@@ -4,6 +4,7 @@ import {
     Divider,
     Typography,
     Box,
+    Grid,
 } from "@mui/material";
 import { Pencil, Trash2 } from "lucide-react";
 import formatDateBR from "@/utils/format-date";
@@ -13,167 +14,287 @@ type PrescriptionViewProps = {
     prescription: Prescription;
     onEdit?: () => void;
     onDelete?: (prescription: Prescription) => void;
-    onCreateNew?: () => void;
 };
+
+type EyeRow = {
+    label: string;
+    od: string | number | null | undefined;
+    oe: string | number | null | undefined;
+};
+
+const hasValue = (v?: string | number | null) =>
+    v !== null && v !== undefined && String(v).trim() !== "";
 
 export default function PrescriptionView({
     prescription,
     onEdit,
     onDelete,
-    onCreateNew,
 }: PrescriptionViewProps) {
+    const farRows: EyeRow[] = [
+        { label: "Esférico", od: prescription.odSphericalFar, oe: prescription.oeSphericalFar },
+        { label: "Cilíndrico", od: prescription.odCylindricalFar, oe: prescription.oeCylindricalFar },
+        { label: "Eixo", od: prescription.odAxisFar, oe: prescription.oeAxisFar },
+        { label: "DNP", od: prescription.odDnpFar, oe: prescription.oeDnpFar },
+        { label: "Película", od: prescription.odPellicleFar, oe: prescription.oePellicleFar },
+    ];
+
+    const nearRows: EyeRow[] = [
+        { label: "Esférico", od: prescription.odSphericalNear, oe: prescription.oeSphericalNear },
+        { label: "Cilíndrico", od: prescription.odCylindricalNear, oe: prescription.oeCylindricalNear },
+        { label: "Eixo", od: prescription.odAxisNear, oe: prescription.oeAxisNear },
+        { label: "DNP", od: prescription.odDnpNear, oe: prescription.oeDnpNear },
+        { label: "Película", od: prescription.odPellicleNear, oe: prescription.oePellicleNear },
+        { label: "Adição", od: prescription.additionRight, oe: prescription.additionLeft },
+        { label: "Centro Óptico", od: prescription.opticalCenterRight, oe: prescription.opticalCenterLeft },
+    ];
+
+    const hasGeneralInfo = Boolean(
+        hasValue(prescription.frameAndRef) ||
+        hasValue(prescription.lensType) ||
+        hasValue(prescription.notes)
+    );
+
+    const formattedDate = formatDateBR(prescription.prescriptionDate);
+
     return (
-        <Stack spacing={2}>
-            {/* Botões de Ação */}
+        <Stack spacing={2.5}>
+            {/* Barra de Ações (padrão EntityDrawer) */}
             {(onEdit || onDelete) && (
-                <Stack direction="row" spacing={1} mb={1}>
-                    {onEdit && (
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<Pencil size={14} />}
-                            onClick={onEdit}
-                        >
-                            Editar
-                        </Button>
-                    )}
-                    {onDelete && (
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            color="error"
-                            startIcon={<Trash2 size={14} />}
-                            onClick={() => onDelete(prescription)}
-                        >
-                            Remover
-                        </Button>
-                    )}
-                </Stack>
+                <>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        {onEdit ? (
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<Pencil size={14} />}
+                                onClick={onEdit}
+                            >
+                                Editar
+                            </Button>
+                        ) : (
+                            <Box />
+                        )}
+
+                        {onDelete && (
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                color="error"
+                                startIcon={<Trash2 size={14} />}
+                                onClick={() => onDelete(prescription)}
+                            >
+                                Remover
+                            </Button>
+                        )}
+                    </Stack>
+
+                    <Divider />
+                </>
             )}
 
-            <Divider sx={{ my: 1 }} />
+            {/* Identificação da Receita */}
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: 2,
+                }}
+            >
+                <Box>
+                    <Typography variant="h6" fontWeight={600} lineHeight={1.3}>
+                        {prescription.doctorName || "Médico não informado"}
+                    </Typography>
+                    {hasValue(prescription.crm) && (
+                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
+                            CRM: {prescription.crm}
+                        </Typography>
+                    )}
+                </Box>
 
-            {/* Informações Básicas */}
-            <Row label="Médico" value={prescription.doctorName} />
-            <Row label="CRM" value={prescription.crm} />
-            <Row
-                label="Data da Receita"
-                value={formatDateBR(prescription.prescriptionDate)}
-            />
+                {formattedDate && (
+                    <Box textAlign="right">
+                        <Typography variant="caption" color="text.secondary" display="block">
+                            Data da receita
+                        </Typography>
+                        <Typography variant="body2" fontWeight={600}>
+                            {formattedDate}
+                        </Typography>
+                    </Box>
+                )}
+            </Box>
+
+            {/* Grau de Longe e Perto (OD x OE) */}
+            <Grid container spacing={2}>
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <EyeComparisonCard title="Grau de Longe" rows={farRows} />
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <EyeComparisonCard title="Grau de Perto" rows={nearRows} />
+                </Grid>
+            </Grid>
 
             {/* Informações Gerais */}
-            <Divider sx={{ my: 2 }} />
-            <Typography fontWeight={600} fontSize={14}>
-                Informações Gerais
-            </Typography>
-            <GridBlock>
-                <Row label="Armação e Ref" value={prescription.frameAndRef} />
-                <Row label="Tipo de Lente" value={prescription.lensType} />
-                <Row label="Observações" value={prescription.notes} />
-            </GridBlock>
-
-            {/* Grau de Longe */}
-            <Divider sx={{ my: 2 }} />
-            <Typography fontWeight={600} fontSize={15}>
-                Grau de Longe
-            </Typography>
-
-            <Typography fontWeight={500} fontSize={14} mt={1}>
-                Olho Direito (OD)
-            </Typography>
-            <GridBlock>
-                <Row label="Esférico" value={prescription.odSphericalFar} />
-                <Row label="Cilíndrico" value={prescription.odCylindricalFar} />
-                <Row label="Eixo" value={prescription.odAxisFar} />
-                <Row label="DNP" value={prescription.odDnpFar} />
-                <Row label="Película" value={prescription.odPellicleFar} />
-            </GridBlock>
-
-            <Typography fontWeight={500} fontSize={14} mt={1}>
-                Olho Esquerdo (OE)
-            </Typography>
-            <GridBlock>
-                <Row label="Esférico" value={prescription.oeSphericalFar} />
-                <Row label="Cilíndrico" value={prescription.oeCylindricalFar} />
-                <Row label="Eixo" value={prescription.oeAxisFar} />
-                <Row label="DNP" value={prescription.oeDnpFar} />
-                <Row label="Película" value={prescription.oePellicleFar} />
-            </GridBlock>
-
-            {/* Grau de Perto */}
-            <Divider sx={{ my: 2 }} />
-            <Typography fontWeight={600} fontSize={15}>
-                Grau de Perto
-            </Typography>
-
-            <Typography fontWeight={500} fontSize={14} mt={1}>
-                Olho Direito (OD)
-            </Typography>
-            <GridBlock>
-                <Row label="Esférico" value={prescription.odSphericalNear} />
-                <Row label="Cilíndrico" value={prescription.odCylindricalNear} />
-                <Row label="Eixo" value={prescription.odAxisNear} />
-                <Row label="DNP" value={prescription.odDnpNear} />
-                <Row label="Película" value={prescription.odPellicleNear} />
-                <Row label="Adição" value={prescription.additionRight} />
-                <Row label="Centro Óptico" value={prescription.opticalCenterRight} />
-            </GridBlock>
-
-            <Typography fontWeight={500} fontSize={14} mt={1}>
-                Olho Esquerdo (OE)
-            </Typography>
-            <GridBlock>
-                <Row label="Esférico" value={prescription.oeSphericalNear} />
-                <Row label="Cilíndrico" value={prescription.oeCylindricalNear} />
-                <Row label="Eixo" value={prescription.oeAxisNear} />
-                <Row label="DNP" value={prescription.oeDnpNear} />
-                <Row label="Película" value={prescription.oePellicleNear} />
-                <Row label="Adição" value={prescription.additionLeft} />
-                <Row label="Centro Óptico" value={prescription.opticalCenterLeft} />
-            </GridBlock>
-
-            {/* Botão Nova Receita */}
-            {onCreateNew && (
-                <>
-                    <Divider sx={{ my: 3 }} />
-                    <Button fullWidth variant="contained" onClick={onCreateNew}>
-                        Nova Receita
-                    </Button>
-                </>
+            {hasGeneralInfo && (
+                <Box>
+                    <SectionTitle>Informações gerais</SectionTitle>
+                    <Grid container spacing={1.25}>
+                        {hasValue(prescription.frameAndRef) && (
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <InfoCard label="Armação e Ref." value={prescription.frameAndRef} />
+                            </Grid>
+                        )}
+                        {hasValue(prescription.lensType) && (
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <InfoCard label="Tipo de Lente" value={prescription.lensType} />
+                            </Grid>
+                        )}
+                        {hasValue(prescription.notes) && (
+                            <Grid size={12}>
+                                <InfoCard label="Observações" value={prescription.notes} />
+                            </Grid>
+                        )}
+                    </Grid>
+                </Box>
             )}
         </Stack>
     );
 }
 
-// Componentes auxiliares (podem ficar no mesmo arquivo)
-function GridBlock({ children }: { children: React.ReactNode }) {
+// ==============================
+// Subcomponentes auxiliares
+// ==============================
+function SectionTitle({ children }: { children: React.ReactNode }) {
     return (
-        <Box
+        <Typography
+            variant="caption"
+            fontWeight={600}
+            color="text.secondary"
             sx={{
-                display: "grid",
-                gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-                gap: 2,
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+                display: "block",
+                mb: 1,
             }}
         >
             {children}
+        </Typography>
+    );
+}
+
+function EyeComparisonCard({ title, rows }: { title: string; rows: EyeRow[] }) {
+    const visibleRows = rows.filter((r) => hasValue(r.od) || hasValue(r.oe));
+
+    return (
+        <Box
+            sx={{
+                p: 2,
+                borderRadius: 1.5,
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "background.paper",
+                height: "100%",
+            }}
+        >
+            <SectionTitle>{title}</SectionTitle>
+
+            {visibleRows.length === 0 ? (
+                <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: "center" }}>
+                    Sem medidas registradas
+                </Typography>
+            ) : (
+                <>
+                    {/* Cabeçalho OD / OE */}
+                    <Box
+                        sx={{
+                            display: "grid",
+                            gridTemplateColumns: "1.3fr 1fr 1fr",
+                            pb: 0.75,
+                            borderBottom: "1px solid",
+                            borderColor: "divider",
+                        }}
+                    >
+                        <Box />
+                        <Typography
+                            variant="caption"
+                            fontWeight={700}
+                            color="primary.main"
+                            textAlign="center"
+                        >
+                            OD
+                        </Typography>
+                        <Typography
+                            variant="caption"
+                            fontWeight={700}
+                            color="text.primary"
+                            textAlign="center"
+                        >
+                            OE
+                        </Typography>
+                    </Box>
+
+                    {/* Linhas de medidas */}
+                    <Stack divider={<Divider flexItem sx={{ borderStyle: "dashed" }} />}>
+                        {visibleRows.map((row) => (
+                            <Box
+                                key={row.label}
+                                sx={{
+                                    display: "grid",
+                                    gridTemplateColumns: "1.3fr 1fr 1fr",
+                                    py: 0.85,
+                                    alignItems: "center",
+                                }}
+                            >
+                                <Typography variant="body2" color="text.secondary">
+                                    {row.label}
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    fontWeight={600}
+                                    textAlign="center"
+                                    sx={{ fontVariantNumeric: "tabular-nums" }}
+                                >
+                                    {hasValue(row.od) ? row.od : "—"}
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    fontWeight={600}
+                                    textAlign="center"
+                                    sx={{ fontVariantNumeric: "tabular-nums" }}
+                                >
+                                    {hasValue(row.oe) ? row.oe : "—"}
+                                </Typography>
+                            </Box>
+                        ))}
+                    </Stack>
+                </>
+            )}
         </Box>
     );
 }
 
-function Row({
+function InfoCard({
     label,
     value,
 }: {
     label: string;
     value: string | number | null | undefined;
 }) {
-    if (!value && value !== 0) return null;
+    if (!hasValue(value)) return null;
+
     return (
-        <Box sx={{ display: "flex", gap: 1 }}>
-            <Typography variant="body2" fontWeight={600}>
-                {label}:
+        <Box
+            sx={{
+                p: 1.5,
+                borderRadius: 1.5,
+                bgcolor: "action.hover",
+            }}
+        >
+            <Typography variant="caption" color="text.secondary" display="block">
+                {label}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" fontWeight={500} sx={{ mt: 0.25 }}>
                 {value}
             </Typography>
         </Box>

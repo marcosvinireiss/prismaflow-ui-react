@@ -1,21 +1,16 @@
-import React, { useCallback, useRef } from "react";
-import { TextField, MenuItem } from "@mui/material";
-
-type Props = {
-    value: string | null;
-    onChange: (v: string | null) => void;
-    label?: string;
-    placeholder?: string;
-    size?: "small" | "medium";
-    helperText?: string;
-};
+import React from "react";
+import {
+    OpticalMeasureAutocomplete,
+    type OpticalMeasureInputProps,
+} from "./OpticalMeasureAutocomplete";
 
 function montarOpcoes() {
     const range = 40;
     const step = 0.25;
-    const formatter = (n: number) => (n > 0 ? "+" : n < 0 ? "" : "") + n.toFixed(2).replace(".", ",");
-    const opcoesPos = [];
-    const opcoesNeg = [];
+    const formatter = (n: number) =>
+        (n > 0 ? "+" : "") + n.toFixed(2).replace(".", ",");
+    const opcoesPos: string[] = [];
+    const opcoesNeg: string[] = [];
 
     for (let v = step; v <= range; v += step) opcoesPos.push(formatter(v));
     for (let v = -step; v >= -range; v -= step) opcoesNeg.push(formatter(v));
@@ -23,68 +18,32 @@ function montarOpcoes() {
 }
 
 const GRAU_OPTIONS = montarOpcoes();
-const ZERO_OPTION = "0,00";
 
-const SphericalInput: React.FC<Props> = ({
-    value,
-    onChange,
+const formatSpherical = (raw: string): string | null => {
+    const cleaned = raw.trim().replace(",", ".");
+    const parsed = Number.parseFloat(cleaned);
+    if (Number.isNaN(parsed)) return null;
+
+    const clamped = Math.min(Math.max(parsed, -40), 40);
+    const rounded = Math.round(clamped * 4) / 4;
+    if (rounded === 0) return "0,00";
+    return `${rounded > 0 ? "+" : ""}${rounded.toFixed(2).replace(".", ",")}`;
+};
+
+const SphericalInput: React.FC<OpticalMeasureInputProps> = ({
     label = "Esférico",
-    placeholder = "",
-    size = "medium",
-    helperText = "",
+    placeholder = "0,00",
+    ...props
 }) => {
-    const menuPaperRef = useRef<HTMLDivElement | null>(null);
-
-    const centerOptionInScroll = useCallback((targetValue: string) => {
-        const paper = menuPaperRef.current;
-        if (!paper) return;
-
-        const option = paper.querySelector<HTMLElement>(`[data-option-value="${targetValue}"]`);
-        if (!option) return;
-
-        const optionTop = option.offsetTop;
-        const optionHeight = option.offsetHeight;
-        const paperHeight = paper.clientHeight;
-        const nextScrollTop = optionTop - paperHeight / 2 + optionHeight / 2;
-
-        paper.scrollTop = Math.max(0, nextScrollTop);
-    }, []);
-
     return (
-        <TextField
-            select
-            fullWidth
-            size={size}
-            value={value ?? ""}
-            onChange={(e) => onChange(e.target.value)}
+        <OpticalMeasureAutocomplete
+            {...props}
             label={label}
             placeholder={placeholder}
-            helperText={helperText}
-            variant="outlined"
-            SelectProps={{
-                MenuProps: {
-                    PaperProps: {
-                        ref: menuPaperRef,
-                        style: { maxHeight: 360 },
-                    },
-                    anchorOrigin: { vertical: "center", horizontal: "left" },
-                    transformOrigin: { vertical: "center", horizontal: "left" },
-                    TransitionProps: {
-                        onEntered: () => {
-                            centerOptionInScroll(value || ZERO_OPTION);
-                        },
-                    },
-                },
-                native: false,
-            }}
-        >
-            <MenuItem value="">Selecione</MenuItem>
-            {GRAU_OPTIONS.map((option) => (
-                <MenuItem key={option} value={option} data-option-value={option}>
-                    {option}
-                </MenuItem>
-            ))}
-        </TextField>
+            options={GRAU_OPTIONS}
+            defaultScrollOption="0,00"
+            formatOnBlur={formatSpherical}
+        />
     );
 };
 

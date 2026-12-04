@@ -4,6 +4,8 @@ import {
     TextField,
     createFilterOptions,
     type AutocompleteInputChangeReason,
+    type SxProps,
+    type Theme,
 } from "@mui/material";
 
 type Props = {
@@ -11,10 +13,12 @@ type Props = {
     onChange: (v: string | null) => void;
     label?: string;
     placeholder?: string;
-    helperText?: string; // 👈 Prop para mensagem customizada
+    helperText?: string;
     size?: "small" | "medium";
     disabled?: boolean;
     required?: boolean;
+    fullWidth?: boolean;
+    sx?: SxProps<Theme>;
     onValidationChange?: (isValid: boolean) => void;
 };
 
@@ -26,7 +30,6 @@ type ValidationResult = {
 const MIN_VALUE = 0;
 const MAX_VALUE = 180;
 
-// Gera lista de opções de 0° a 180°
 const AXIS_OPTIONS = Array.from({ length: 181 }, (_, i) => `${i}°`);
 
 const filterOptions = createFilterOptions<string>({
@@ -48,7 +51,6 @@ const validateAxisValue = (
     touched: boolean,
     required: boolean
 ): ValidationResult => {
-    // Campo vazio
     if (!value || value.trim() === "") {
         if (!required) {
             return { isValid: true, message: "" };
@@ -61,12 +63,10 @@ const validateAxisValue = (
 
     const parsed = parseAxisValue(value);
 
-    // Não é número
     if (isNaN(parsed)) {
         return { isValid: false, message: touched ? "Valor inválido" : "" };
     }
 
-    // Fora do range
     if (parsed < MIN_VALUE || parsed > MAX_VALUE) {
         return {
             isValid: false,
@@ -85,13 +85,13 @@ export default function AxisInputAutocomplete({
     label = "Eixo (°)",
     placeholder = "0°",
     size = "small",
-    helperText, // 👈 Recebe helperText customizado
+    helperText,
     disabled = false,
     required = false,
+    fullWidth = true,
+    sx,
     onValidationChange,
 }: Props) {
-
-
     const [inputValue, setInputValue] = useState(value ?? "");
     const [touched, setTouched] = useState(false);
 
@@ -101,26 +101,19 @@ export default function AxisInputAutocomplete({
 
     const validation = validateAxisValue(inputValue, touched, required);
 
-    // Notifica validação ao pai
     useEffect(() => {
         onValidationChange?.(validation.isValid);
     }, [validation.isValid, onValidationChange]);
 
-    // ✅ LÓGICA: Prioriza helperText customizado quando desabilitado
-    const getHelperText = (): string => {
-        // 1. Se campo desabilitado E helperText foi passado → usa helperText
-        if (disabled && helperText) {
-            return helperText;
-        }
-
-        // 2. Se campo habilitado E tem erro de validação → mostra erro
-        if (!disabled && touched && !validation.isValid) {
-            return validation.message;
-        }
-
-        // 3. Caso contrário → vazio
+    const resolvedHelperText = (() => {
+        if (helperText) return helperText;
+        if (!disabled && touched && !validation.isValid) return validation.message;
         return "";
-    };
+    })();
+
+    const hasError = Boolean(
+        !disabled && (helperText || (touched && !validation.isValid))
+    );
 
     const handleInputChange = (
         _event: React.SyntheticEvent,
@@ -142,7 +135,6 @@ export default function AxisInputAutocomplete({
                 return;
             }
 
-            // Limita entre 0 e 180
             const num = Math.min(Math.max(parseInt(digits, 10), MIN_VALUE), MAX_VALUE);
             const formatted = formatAxisValue(num);
 
@@ -168,7 +160,6 @@ export default function AxisInputAutocomplete({
     const handleBlur = () => {
         setTouched(true);
 
-        // Formata valor ao perder foco
         if (inputValue && inputValue.trim() !== "") {
             const parsed = parseAxisValue(inputValue);
 
@@ -183,7 +174,8 @@ export default function AxisInputAutocomplete({
     return (
         <Autocomplete
             freeSolo
-            autoSelect
+            autoHighlight
+            fullWidth={fullWidth}
             disableClearable={false}
             size={size}
             disabled={disabled}
@@ -194,6 +186,7 @@ export default function AxisInputAutocomplete({
             inputValue={inputValue}
             onInputChange={handleInputChange}
             onChange={handleChange}
+            sx={sx}
             renderInput={(params) => (
                 <TextField
                     {...params}
@@ -203,11 +196,15 @@ export default function AxisInputAutocomplete({
                     required={required}
                     disabled={disabled}
                     onBlur={handleBlur}
-                    error={!disabled && touched && !validation.isValid} // 👈 Erro só se habilitado
-                    helperText={getHelperText()} // 👈 Usa função customizada
+                    error={hasError}
+                    helperText={resolvedHelperText}
                     inputProps={{
                         ...params.inputProps,
                         inputMode: "numeric",
+                        style: {
+                            ...params.inputProps?.style,
+                            fontVariantNumeric: "tabular-nums",
+                        },
                     }}
                 />
             )}

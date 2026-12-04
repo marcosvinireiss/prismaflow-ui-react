@@ -1,60 +1,36 @@
 import React from "react";
-import { TextField, MenuItem } from "@mui/material";
+import {
+    OpticalMeasureAutocomplete,
+    type OpticalMeasureInputProps,
+} from "./OpticalMeasureAutocomplete";
 
-type Props = {
-    value: string | null;
-    onChange: (v: string | null) => void;
-    label?: string;
-    placeholder?: string;
-    size?: "small" | "medium";
-    helperText?: string;
+const PELLICLE_OPTIONS = Array.from({ length: 17 }, (_, i) =>
+    (i * 0.25).toFixed(2).replace(".", ",")
+);
+
+const formatPellicle = (raw: string): string | null => {
+    const cleaned = raw.trim().replace(",", ".");
+    const parsed = Number.parseFloat(cleaned);
+    if (Number.isNaN(parsed)) return null;
+
+    const clamped = Math.min(Math.max(Math.abs(parsed), 0), 4);
+    const rounded = Math.round(clamped * 4) / 4;
+    return rounded.toFixed(2).replace(".", ",");
 };
 
-const PELLICLE_OPTIONS = [
-    "0,00",
-    "0,25",
-    "0,50",
-    "0,75",
-    "1,00",
-    "1,25",
-    "1,50",
-    "1,75",
-    "2,00",
-    "2,25",
-    "2,50",
-    "2,75",
-    "3,00",
-    "3,25",
-    "3,50",
-    "3,75",
-    "4,00"
-];
-
-const PellicleInput: React.FC<Props> = ({
-    value,
-    onChange,
+const PellicleInput: React.FC<OpticalMeasureInputProps> = ({
     label = "Película",
-    placeholder = "",
-    size = "medium",
-    helperText = "",
+    placeholder = "0,00",
+    ...props
 }) => {
     return (
-        <TextField
-            select
-            fullWidth
-            size={size}
-            value={value ?? ""}
-            onChange={(e) => onChange(e.target.value)}
+        <OpticalMeasureAutocomplete
+            {...props}
             label={label}
             placeholder={placeholder}
-            helperText={helperText}
-            variant="outlined"
-        >
-            <MenuItem value="">Selecione</MenuItem>
-            {PELLICLE_OPTIONS.map((option) => (
-                <MenuItem key={option} value={option}>{option}</MenuItem>
-            ))}
-        </TextField>
+            options={PELLICLE_OPTIONS}
+            formatOnBlur={formatPellicle}
+        />
     );
 };
 

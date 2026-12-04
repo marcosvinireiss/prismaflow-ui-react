@@ -2,13 +2,13 @@ import {
     Dialog,
     DialogTitle,
     DialogContent,
-    Box,
+    DialogActions,
     IconButton,
-    Divider,
     Button,
     Stack,
+    Typography,
 } from "@mui/material";
-import { X, Save, Trash2 } from "lucide-react";
+import { X, Save, Trash2, Plus } from "lucide-react";
 import { useState } from "react";
 import { usePrescriptionModalController } from "../../hooks/usePrescriptionModalController";
 import type { Prescription } from "../../types/prescriptionTypes";
@@ -69,7 +69,6 @@ export default function PrescriptionModal({
     const handleDialogClose = (_event: object, reason: string) => {
         if (reason === "backdropClick" || reason === "escapeKeyDown") {
             handleClose();
-            return;
         }
     };
 
@@ -89,6 +88,8 @@ export default function PrescriptionModal({
         setShowConfirmDialog(false);
     };
 
+    const showViewFooter = controller.isView && !!prescription && !!onCreateNew;
+
     return (
         <>
             <Dialog
@@ -96,19 +97,21 @@ export default function PrescriptionModal({
                 onClose={handleDialogClose}
                 fullWidth
                 maxWidth="md"
-                PaperProps={{ sx: { borderRadius: 2, p: 1.5 } }}
+                PaperProps={{ sx: { borderRadius: 2 } }}
             >
-                <Box
+                <DialogTitle
                     sx={{
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
-                        mb: 1,
+                        gap: 2,
+                        py: 2,
+                        px: 3,
                     }}
                 >
-                    <DialogTitle sx={{ p: 0, fontWeight: "bold" }}>
+                    <Typography variant="h6" fontWeight={600} lineHeight={1.2}>
                         {getTitle()}
-                    </DialogTitle>
+                    </Typography>
 
                     {/* Botões de Rascunho + Fechar */}
                     <Stack direction="row" spacing={1} alignItems="center">
@@ -119,7 +122,7 @@ export default function PrescriptionModal({
                                         size="small"
                                         variant="outlined"
                                         color="error"
-                                        startIcon={<Trash2 size={16} />}
+                                        startIcon={<Trash2 size={15} />}
                                         onClick={controller.clearDraft}
                                     >
                                         Limpar
@@ -128,28 +131,25 @@ export default function PrescriptionModal({
                                 <Button
                                     size="small"
                                     variant="outlined"
-                                    startIcon={<Save size={16} />}
+                                    startIcon={<Save size={15} />}
                                     onClick={controller.saveDraft}
                                 >
                                     Salvar Rascunho
                                 </Button>
                             </>
                         )}
-                        <IconButton onClick={handleClose}>
-                            <X size={20} />
+                        <IconButton size="small" onClick={handleClose}>
+                            <X size={18} />
                         </IconButton>
                     </Stack>
-                </Box>
+                </DialogTitle>
 
-                <Divider sx={{ mb: 2 }} />
-
-                <DialogContent dividers={controller.isView && !!prescription} sx={{ px: 1.5, py: 2 }}>
+                <DialogContent dividers sx={{ p: { xs: 2, sm: 3 } }}>
                     {controller.isView && prescription ? (
                         <PrescriptionView
                             prescription={prescription}
                             onEdit={onEdit}
                             onDelete={onDelete}
-                            onCreateNew={onCreateNew}
                         />
                     ) : (
                         <PrescriptionForm
@@ -158,6 +158,19 @@ export default function PrescriptionModal({
                         />
                     )}
                 </DialogContent>
+
+                {showViewFooter && (
+                    <DialogActions sx={{ px: 3, py: 2 }}>
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            startIcon={<Plus size={16} />}
+                            onClick={onCreateNew}
+                        >
+                            Nova Receita
+                        </Button>
+                    </DialogActions>
+                )}
             </Dialog>
 
             <ConfirmCloseDialog
