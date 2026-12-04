@@ -12,7 +12,7 @@ import '@fontsource/inter/500.css';
 import App from './App.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { NotificationProvider } from './context/NotificationContext.tsx';
-import PFToast from './components/PFToast.tsx';
+import Toast from './components/Toast.tsx';
 import ThemeModeProvider from './context/theme/ThemeModeProvider.tsx';
 
 const queryClient = new QueryClient({
@@ -36,7 +36,7 @@ createRoot(document.getElementById('root')!).render(
             <NotificationProvider>
               <Suspense>
                 <App />
-                <PFToast />
+                <Toast />
               </Suspense>
             </NotificationProvider>
           </ThemeModeProvider>

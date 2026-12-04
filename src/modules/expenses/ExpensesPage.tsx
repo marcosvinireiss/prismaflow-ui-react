@@ -1,7 +1,7 @@
 // src/modules/expenses/ExpensesPage.tsx
 
 import { Paper, Button, MenuItem, TextField } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/PFTable";
+import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import type { Expense } from "./types/expenseTypes";

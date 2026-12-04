@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Paper } from "@mui/material";
 
-import PFTable, { type ColumnDef } from "@/components/PFTable";
+import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useNotification } from "@/context/NotificationContext";

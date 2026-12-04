@@ -10,7 +10,7 @@ interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-class PFErrorBoundary extends React.Component<
+class ErrorBoundary extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
@@ -92,4 +92,4 @@ class PFErrorBoundary extends React.Component<
   }
 }
 
-export default PFErrorBoundary;
+export default ErrorBoundary;

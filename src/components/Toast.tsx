@@ -9,7 +9,7 @@ const iconMap = {
     warning: <AlertTriangle size={18} />,
 } as const;
 
-export default function PFToast() {
+export default function Toast() {
     const { notifications, removeNotification } = useNotification();
     const theme = useTheme();
 

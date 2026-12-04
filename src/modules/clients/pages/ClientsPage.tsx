@@ -1,5 +1,5 @@
 import { Button, FormControl, InputLabel, MenuItem, Paper, Select } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/PFTable";
+import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
 import TopToolbar from "@/components/top-tool-bar/TopToolbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import ClientDrawer from "../components/client-drawer/ClientDrawer";

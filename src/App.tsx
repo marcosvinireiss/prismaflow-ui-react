@@ -1,7 +1,7 @@
 import { LinearProgress } from "@mui/material";
 import { useAuth } from "./context/AuthContext";
 import { PrivateRouter, PublicRouter } from "./routes/section";
-import PFErrorBoundary from "./components/PFErrorBoundary"; // 👈 importar
+import ErrorBoundary from "./components/ErrorBoundary";
 import '@/global.css';
 
 function App() {
@@ -13,9 +13,9 @@ function App() {
   }
 
   return (
-    <PFErrorBoundary>
+    <ErrorBoundary>
       {auth ? <PrivateRouter /> : <PublicRouter />}
-    </PFErrorBoundary>
+    </ErrorBoundary>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Paper } from "@mui/material";
-import PFTable, { type ColumnDef } from "@/components/PFTable";
+import PFTable, { type ColumnDef } from "@/components/pf-table/PFTable";
 import formatDateBR from "@/utils/format-date";
 import BirthdayMessageModal from "../components/BirthdayMessageModal";
 import type { Client } from "../types/clientTypes";
