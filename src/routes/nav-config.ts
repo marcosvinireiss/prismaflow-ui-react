@@ -1,4 +1,4 @@
-import type { NavItem } from "@/layout/components/sidebar/types";
+import type { NavItem } from "@/layout/components/sidebar/Sidebar";
 
 export const navData: NavItem[] = [
   { title: "Página Inicial", path: "/", icon: "Home" },

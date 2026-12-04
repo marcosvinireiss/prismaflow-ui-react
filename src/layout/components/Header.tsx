@@ -11,19 +11,18 @@ import {
     Divider,
     Stack,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@mui/material/styles";
 import { User, LogOut, Menu as MenuIcon, Sun, Moon, Building2, Building } from "lucide-react";
 import useThemeMode from "@/context/theme/useThemeMode";
-import { UserRoleLabels } from "@/modules/auth/types/auth"; // ✅ import dos rótulos traduzidos
+import { UserRoleLabels } from "@/modules/auth/types/auth";
 
 type PFHeaderProps = {
     onToggleSidebar?: () => void;
 };
 
 export default function Header({ onToggleSidebar }: PFHeaderProps) {
-    const theme = useTheme();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
 
@@ -34,128 +33,196 @@ export default function Header({ onToggleSidebar }: PFHeaderProps) {
 
     return (
         <AppBar
-            position="static"
+            position="sticky"
             elevation={0}
-            sx={{
-                bgcolor: theme.palette.background.default,
-                borderColor: theme.palette.divider,
+            sx={(theme) => ({
+                bgcolor: alpha(theme.palette.background.default, 0.85),
+                backdropFilter: "blur(8px)",
+                borderBottom: "1px solid",
+                borderColor: "divider",
                 borderRadius: 0,
-                height: 60,
-            }}
+                color: "text.primary",
+            })}
         >
-            <Toolbar sx={{ justifyContent: "space-between", gap: 2 }}>
+            <Toolbar
+                sx={{
+                    minHeight: { xs: 64, sm: 64 },
+                    px: { xs: 2, sm: 3 },
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                }}
+            >
                 {/* Botão hamburguer (mobile) */}
-                <Box sx={{ display: { xs: "block", md: "none" } }}>
-                    <IconButton onClick={onToggleSidebar}>
-                        <MenuIcon />
+                <Box sx={{ display: { xs: "flex", md: "none" }, alignItems: "center" }}>
+                    <IconButton
+                        size="small"
+                        onClick={onToggleSidebar}
+                        aria-label="Abrir menu"
+                        sx={{
+                            border: "1px solid",
+                            borderColor: "divider",
+                            bgcolor: "background.paper",
+                        }}
+                    >
+                        <MenuIcon size={18} />
                     </IconButton>
                 </Box>
 
-                <Box sx={{ flexGrow: 1 }} />
+                {/* Espaço central (pode receber filial ativa futuramente) */}
+                <Box sx={{ flexGrow: 1, display: "flex", alignItems: "center" }}>
+                    {user?.branchName && (
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={0.75}
+                            sx={{
+                                display: { xs: "none", sm: "flex" },
+                                px: 1.25,
+                                py: 0.5,
+                                borderRadius: 1.5,
+                                bgcolor: "action.hover",
+                            }}
+                        >
+                            <Building size={14} style={{ opacity: 0.7 }} />
+                            <Typography variant="caption" fontWeight={600} color="text.secondary">
+                                {user.branchName}
+                            </Typography>
+                        </Stack>
+                    )}
+                </Box>
 
-                {/* Alternar tema */}
-                <Tooltip title={mode === "light" ? "Modo escuro" : "Modo claro"}>
-                    <IconButton onClick={toggleMode} sx={{ mr: 1 }}>
-                        {mode === "dark" ? (
-                            <Moon size={20} strokeWidth={1.8} />
-                        ) : (
-                            <Sun size={20} strokeWidth={1.8} />
-                        )}
-                    </IconButton>
-                </Tooltip>
+                {/* Ações à direita */}
+                <Stack direction="row" alignItems="center" spacing={1.25}>
+                    <Tooltip title={mode === "light" ? "Modo escuro" : "Modo claro"}>
+                        <IconButton
+                            size="small"
+                            onClick={toggleMode}
+                            aria-label="Alternar tema"
+                            sx={{
+                                width: 34,
+                                height: 34,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                bgcolor: "background.paper",
+                            }}
+                        >
+                            {mode === "dark" ? (
+                                <Sun size={17} strokeWidth={1.9} />
+                            ) : (
+                                <Moon size={17} strokeWidth={1.9} />
+                            )}
+                        </IconButton>
+                    </Tooltip>
 
-                {/* Perfil */}
-                <Box>
                     <Tooltip title="Perfil do usuário">
-                        <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0 }}>
+                        <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0.25 }}>
                             <Avatar
                                 sx={{
-                                    width: 32,
-                                    height: 32,
-                                    bgcolor: theme.palette.primary.main,
-                                    fontSize: 14,
-                                    fontWeight: 600,
+                                    width: 34,
+                                    height: 34,
+                                    bgcolor: "primary.dark",
+                                    color: "#ffffff",
+                                    fontSize: "0.85rem",
+                                    fontWeight: 700,
                                 }}
                             >
                                 {initial}
                             </Avatar>
                         </IconButton>
                     </Tooltip>
+                </Stack>
 
-                    <Menu
-                        anchorEl={anchorEl}
-                        open={open}
-                        onClose={() => setAnchorEl(null)}
-                        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                        transformOrigin={{ vertical: "top", horizontal: "right" }}
-                        PaperProps={{
-                            sx: { borderRadius: 2, minWidth: 240, p: 1 },
-                        }}
-                    >
-                        {/* Cabeçalho do menu */}
-                        <Box sx={{ px: 2, py: 1.5 }}>
-                            {user?.name && (
-                                <Typography variant="subtitle2" fontWeight={700}>
-                                    {user.name}
-                                </Typography>
-                            )}
+                {/* Menu de Perfil */}
+                <Menu
+                    anchorEl={anchorEl}
+                    open={open}
+                    onClose={() => setAnchorEl(null)}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                    transformOrigin={{ vertical: "top", horizontal: "right" }}
+                    PaperProps={{
+                        sx: {
+                            mt: 1,
+                            borderRadius: 2,
+                            minWidth: 240,
+                            border: "1px solid",
+                            borderColor: "divider",
+                        },
+                    }}
+                >
+                    <Box sx={{ px: 2, py: 1.5 }}>
+                        {user?.name && (
+                            <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                {user.name}
+                            </Typography>
+                        )}
 
-                            {user?.email && (
-                                <Typography variant="body2" color="text.secondary">
-                                    {user.email}
-                                </Typography>
-                            )}
+                        {user?.email && (
+                            <Typography variant="caption" color="text.secondary" display="block" noWrap>
+                                {user.email}
+                            </Typography>
+                        )}
 
-                            {(user?.role || user?.tenantName || user?.branchName) && (
-                                <>
-                                    <Divider sx={{ my: 1 }} />
+                        {(user?.role || user?.tenantName || user?.branchName) && (
+                            <>
+                                <Divider sx={{ my: 1.25 }} />
 
-                                    <Stack spacing={0.3}>
-                                        {user?.role && (
-                                            <Typography variant="caption" color="text.secondary">
-                                                <strong>Cargo:</strong> {UserRoleLabels[user.role]}
-                                            </Typography>
-                                        )}
+                                <Stack spacing={0.5}>
+                                    {user?.role && (
+                                        <Typography variant="caption" color="text.secondary">
+                                            <strong>Cargo:</strong> {UserRoleLabels[user.role]}
+                                        </Typography>
+                                    )}
 
-                                        {user?.tenantName && (
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                display="flex"
-                                                alignItems="center"
-                                                gap={0.5}
-                                            >
-                                                <Building2 size={12} /> {user.tenantName}
-                                            </Typography>
-                                        )}
+                                    {user?.tenantName && (
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            display="flex"
+                                            alignItems="center"
+                                            gap={0.75}
+                                        >
+                                            <Building2 size={13} /> {user.tenantName}
+                                        </Typography>
+                                    )}
 
-                                        {user?.branchName && (
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                display="flex"
-                                                alignItems="center"
-                                                gap={0.5}
-                                            >
-                                                <Building size={12} /> {user.branchName}
-                                            </Typography>
-                                        )}
-                                    </Stack>
-                                </>
-                            )}
-                        </Box>
+                                    {user?.branchName && (
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            display="flex"
+                                            alignItems="center"
+                                            gap={0.75}
+                                        >
+                                            <Building size={13} /> {user.branchName}
+                                        </Typography>
+                                    )}
+                                </Stack>
+                            </>
+                        )}
+                    </Box>
 
-                        <Divider sx={{ my: 0.5 }} />
+                    <Divider />
 
-                        {/* Ações */}
-                        <MenuItem onClick={() => setAnchorEl(null)}>
-                            <User size={16} style={{ marginRight: 8 }} /> Ver perfil
+                    <Box sx={{ p: 0.75 }}>
+                        <MenuItem
+                            onClick={() => setAnchorEl(null)}
+                            sx={{ borderRadius: 1.25, fontSize: "0.875rem", py: 1 }}
+                        >
+                            <User size={16} style={{ marginRight: 10 }} /> Ver perfil
                         </MenuItem>
-                        <MenuItem onClick={useLogout}>
-                            <LogOut size={16} style={{ marginRight: 8 }} /> Sair
+                        <MenuItem
+                            onClick={useLogout}
+                            sx={{
+                                borderRadius: 1.25,
+                                fontSize: "0.875rem",
+                                py: 1,
+                                color: "error.main",
+                            }}
+                        >
+                            <LogOut size={16} style={{ marginRight: 10 }} /> Sair
                         </MenuItem>
-                    </Menu>
-                </Box>
+                    </Box>
+                </Menu>
             </Toolbar>
         </AppBar>
     );

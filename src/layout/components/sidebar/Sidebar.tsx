@@ -1,25 +1,23 @@
 import * as React from "react";
-import { Box, Drawer, List, Toolbar, useTheme } from "@mui/material";
+import { Box, Drawer, List, Stack, Toolbar, Typography } from "@mui/material";
 import { usePathname } from "@/routes/hooks/use-pathname";
 import { useRouter } from "@/routes/hooks";
-import SidebarLogo from "./components/SidebarLogo";
 import SidebarItem from "./components/SidebarItem";
-
 import * as LucideIcons from "lucide-react";
 
 export type LucideIconName = keyof typeof LucideIcons;
 
 export type NavChild = {
-  title: string;
-  path: string;
-  icon: LucideIconName;
+    title: string;
+    path: string;
+    icon: LucideIconName;
 };
 
 export type NavItem = {
-  title: string;
-  path?: string;
-  icon: LucideIconName;
-  children?: NavChild[];
+    title: string;
+    path?: string;
+    icon: LucideIconName;
+    children?: NavChild[];
 };
 
 export type PFSidebarProps = {
@@ -28,14 +26,13 @@ export type PFSidebarProps = {
     onCloseMobile?: () => void;
 };
 
-export const SIDEBAR_WIDTH = 260;
+export const SIDEBAR_WIDTH = 256;
 
 export default function Sidebar({
     navData,
     openMobile,
     onCloseMobile,
 }: PFSidebarProps) {
-    const theme = useTheme();
     const pathname = usePathname();
     const router = useRouter();
     const [active, setActive] = React.useState<string | null>(null);
@@ -47,25 +44,76 @@ export default function Sidebar({
 
     const handleNavigate = (path: string) => {
         router.push(path);
-        if (onCloseMobile) onCloseMobile(); // 🔥 fecha drawer ao navegar (mobile)
+        onCloseMobile?.();
     };
 
     const content = (
-        <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+        <Box
+            sx={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                bgcolor: "background.paper",
+            }}
+        >
+            {/* Marca incorporada diretamente */}
             <Toolbar
                 sx={{
-                    justifyContent: "center",
-                    py: 2,
-                    minHeight: 64,
+                    minHeight: { xs: 64, sm: 64 },
+                    px: 2.5,
                     borderBottom: "1px solid",
-                    borderColor: theme.palette.divider,
+                    borderColor: "divider",
                 }}
             >
-                <SidebarLogo />
+                <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={1.25}
+                    onClick={() => handleNavigate("/")}
+                    sx={{ cursor: "pointer", userSelect: "none" }}
+                >
+                    <Box
+                        sx={(theme) => ({
+                            width: 30,
+                            height: 30,
+                            borderRadius: 1.5,
+                            background: theme.palette.gradient?.prism ?? theme.palette.primary.main,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
+                        })}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M12 3L21 19H3L12 3Z"
+                                fill="#ffffff"
+                                fillOpacity="0.92"
+                            />
+                        </svg>
+                    </Box>
+
+                    <Typography
+                        variant="subtitle1"
+                        fontWeight={700}
+                        letterSpacing="-0.02em"
+                        color="text.primary"
+                    >
+                        PrismaFlow
+                    </Typography>
+                </Stack>
             </Toolbar>
 
-            <Box sx={{ flexGrow: 1, px: 1.5, pt: 2 }}>
-                <List disablePadding>
+            {/* Navegação */}
+            <Box
+                sx={{
+                    flexGrow: 1,
+                    overflowY: "auto",
+                    px: 1.5,
+                    py: 2,
+                }}
+            >
+                <List disablePadding sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                     {navData.map((item) => (
                         <SidebarItem
                             key={item.title}
@@ -82,6 +130,15 @@ export default function Sidebar({
         </Box>
     );
 
+    const drawerPaperSx = {
+        width: SIDEBAR_WIDTH,
+        boxSizing: "border-box",
+        borderRight: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
+        boxShadow: "none",
+    };
+
     return (
         <>
             {/* Mobile */}
@@ -92,14 +149,7 @@ export default function Sidebar({
                 ModalProps={{ keepMounted: true }}
                 sx={{
                     display: { xs: "block", md: "none" },
-                    "& .MuiDrawer-paper": {
-                        width: SIDEBAR_WIDTH,
-                        boxSizing: "border-box",
-                        borderRight: "1px solid",
-                        borderColor: theme.palette.divider,
-                        backgroundColor: theme.palette.background.paper,
-                        boxShadow: "none",
-                    },
+                    "& .MuiDrawer-paper": drawerPaperSx,
                 }}
             >
                 {content}
@@ -108,18 +158,11 @@ export default function Sidebar({
             {/* Desktop */}
             <Drawer
                 variant="permanent"
+                open
                 sx={{
                     display: { xs: "none", md: "block" },
-                    "& .MuiDrawer-paper": {
-                        width: SIDEBAR_WIDTH,
-                        boxSizing: "border-box",
-                        borderRight: "1px solid",
-                        borderColor: theme.palette.divider,
-                        backgroundColor: theme.palette.background.paper,
-                        boxShadow: "none",
-                    },
+                    "& .MuiDrawer-paper": drawerPaperSx,
                 }}
-                open
             >
                 {content}
             </Drawer>
