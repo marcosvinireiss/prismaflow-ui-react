@@ -22,7 +22,6 @@ const SalesForm = lazy(() => import('@/modules/sales/pages/CreateSalePage'));
 const SalesDetailsPage = lazy(() => import('@/modules/sales/pages/salesDetailsPage'));
 
 const PaymentPage = lazy(() => import('@/modules/payments/pages/PaymentsPage'));
-// const OverdueInstallmentsPage = lazy(() => import('@/modules/payments/pages/OverdueInstallmentsPage')); 
 const ExpensesPage = lazy(() => import('@/modules/expenses/ExpensesPage'));
 
 const DashboardPage = lazy(() => import('@/modules/dashboard/DashboardPage'));
@@ -43,12 +42,33 @@ const renderFallback = (
 export function PrivateRouter() {
     return useRoutes([
         {
-            path: '/landing',
+            path: '/',
             element: (
                 <Suspense fallback={renderFallback}>
                     <LandingPage />
                 </Suspense>
             ),
+        },
+        {
+            path: '/landing',
+            element: <Navigate to="/" replace />,
+        },
+        {
+            path: '/login',
+            element: <Navigate to="/admin" replace />,
+        },
+        {
+            path: '/admin',
+            element: (
+                <DashboardLayout>
+                    <Suspense fallback={renderFallback}>
+                        <Outlet />
+                    </Suspense>
+                </DashboardLayout>
+            ),
+            children: [
+                { index: true, element: <HomePage /> },
+            ],
         },
         {
             path: '/',
@@ -60,7 +80,6 @@ export function PrivateRouter() {
                 </DashboardLayout>
             ),
             children: [
-                { index: true, element: <HomePage /> },
                 { path: 'brands', element: <BrandPage /> },
                 { path: 'products', element: <ProductPage /> },
                 { path: 'services', element: <OpticalServicePage /> },
@@ -76,12 +95,11 @@ export function PrivateRouter() {
 
                 { path: 'payments', element: <PaymentPage /> },
                 { path: 'expenses', element: <ExpensesPage /> },
-                // { path: 'overdue-installments', element: <OverdueInstallmentsPage /> }, 
 
                 { path: 'dashboard', element: <DashboardPage /> },
             ],
         },
-        { path: '*', element: <Navigate to="/" replace /> },
+        { path: '*', element: <Navigate to="/admin" replace /> },
     ]);
 }
 
@@ -90,19 +108,27 @@ export function PublicRouter() {
         {
             path: '/',
             element: (
+                <Suspense fallback={renderFallback}>
+                    <LandingPage />
+                </Suspense>
+            ),
+        },
+        {
+            path: '/landing',
+            element: <Navigate to="/" replace />,
+        },
+        {
+            path: '/admin',
+            element: <Navigate to="/login" replace />,
+        },
+        {
+            path: '/login',
+            element: (
                 <BlankLayout>
                     <Suspense fallback={renderFallback}>
                         <SignInPage />
                     </Suspense>
                 </BlankLayout>
-            ),
-        },
-        {
-            path: '/landing',
-            element: (
-                <Suspense fallback={renderFallback}>
-                    <LandingPage />
-                </Suspense>
             ),
         },
         { path: '*', element: <Navigate to="/" replace /> },

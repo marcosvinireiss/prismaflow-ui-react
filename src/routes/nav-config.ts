@@ -1,7 +1,7 @@
 import type { NavItem } from "@/layout/components/sidebar/Sidebar";
 
 export const navData: NavItem[] = [
-  { title: "Início", path: "/", icon: "Home" },
+  { title: "Início", path: "/admin", icon: "Home" },
   { title: "Marcas", path: "/brands", icon: "Tag" },
   { title: "Produtos", path: "/products", icon: "Glasses" },
   { title: "Serviços", path: "/services", icon: "Wrench" },

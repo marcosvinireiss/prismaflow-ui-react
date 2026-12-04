@@ -82,10 +82,10 @@ export default function LandingFooter() {
                         <Button
                             size="small"
                             variant="text"
-                            onClick={() => router.push("/")}
+                            onClick={() => router.push("/login")}
                             sx={{ color: "text.secondary", fontWeight: 500 }}
                         >
-                            Entrar na loja
+                            Fazer Login
                         </Button>
 
                         <Button

@@ -79,7 +79,7 @@ export default function Sidebar({
                 }}
             >
                 <Box
-                    onClick={() => handleNavigate("/")}
+                    onClick={() => handleNavigate("/admin")}
                     sx={{
                         display: "flex",
                         alignItems: "center",
