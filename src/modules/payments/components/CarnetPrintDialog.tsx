@@ -10,6 +10,7 @@ import {
     Stack,
     Typography,
     CircularProgress,
+    Switch,
 } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
@@ -21,7 +22,7 @@ const COVER_LOGO_ASPECT = 16 / 9;
 type CarnetPrintDialogProps = {
     open: boolean;
     onClose: () => void;
-    onConfirm: (logoSrc: string | null) => void;
+    onConfirm: (logoSrc: string | null, showCover: boolean) => void;
 };
 
 export default function CarnetPrintDialog({
@@ -34,6 +35,7 @@ export default function CarnetPrintDialog({
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const [includeCover, setIncludeCover] = useState(true);
 
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -66,17 +68,13 @@ export default function CarnetPrintDialog({
         setZoom(1);
     };
 
-    const handlePrintWithoutLogo = () => {
-        onConfirm(null);
-    };
-
+    const handlePrintWithoutLogo = () => onConfirm(null, includeCover);
     const handlePrintWithLogo = async () => {
         if (!imageSrc || !croppedAreaPixels) return;
-
         try {
             setSubmitting(true);
             const croppedLogo = await getCroppedImageDataUrl(imageSrc, croppedAreaPixels);
-            onConfirm(croppedLogo);
+            onConfirm(croppedLogo, includeCover);
         } finally {
             setSubmitting(false);
         }
@@ -113,6 +111,32 @@ export default function CarnetPrintDialog({
             </DialogTitle>
 
             <DialogContent dividers>
+                <Box
+                    sx={{
+                        p: 1.5,
+                        mb: 2,
+                        borderRadius: 1.5,
+                        bgcolor: "action.hover",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                    }}
+                >
+                    <Box>
+                        <Typography variant="body2" fontWeight={600}>
+                            Incluir capa do carnê
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            Exibe um resumo do plano de pagamento antes da 1ª parcela
+                        </Typography>
+                    </Box>
+                    <Switch
+                        checked={includeCover}
+                        onChange={(e) => setIncludeCover(e.target.checked)}
+                        disabled={submitting}
+                    />
+                </Box>
+
                 <input
                     ref={fileInputRef}
                     type="file"

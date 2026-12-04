@@ -46,6 +46,7 @@ export default function PaymentView({
         useState<PaymentInstallmentItem | null>(null);
     const [printDialogOpen, setPrintDialogOpen] = useState(false);
     const [carnetCoverLogoSrc, setCarnetCoverLogoSrc] = useState<string | null>(null);
+    const [showCarnetCover, setShowCarnetCover] = useState(true);
 
     const carnetRef = useRef<HTMLDivElement>(null);
 
@@ -77,8 +78,9 @@ export default function PaymentView({
         `,
     });
 
-    const handleConfirmCarnetPrint = (logoSrc: string | null) => {
+    const handleConfirmCarnetPrint = (logoSrc: string | null, showCover: boolean) => {
         setCarnetCoverLogoSrc(logoSrc);
+        setShowCarnetCover(showCover);
         setPrintDialogOpen(false);
         window.setTimeout(() => handlePrint(), 50);
     };
@@ -443,6 +445,7 @@ export default function PaymentView({
                     ref={carnetRef}
                     payment={payment}
                     coverLogoSrc={carnetCoverLogoSrc}
+                    showCover={showCarnetCover}
                 />
             </Box>
         </>
