@@ -1,21 +1,40 @@
-import { useState } from "react";
 import {
-    Box, Typography, ToggleButton, ToggleButtonGroup, TextField
+    Box,
+    Chip,
+    Paper,
+    Stack,
+    TextField,
+    ToggleButton,
+    ToggleButtonGroup,
+    Typography,
 } from "@mui/material";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import {
-    startOfWeek, endOfWeek,
-    startOfMonth, endOfMonth,
-    startOfYear, endOfYear,
+    endOfMonth,
+    endOfWeek,
+    endOfYear,
+    startOfMonth,
+    startOfWeek,
+    startOfYear,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CalendarRange } from "lucide-react";
+import { useState } from "react";
+import { formatLocalIsoDate } from "../hooks/useDashboardController";
 import type { DashboardFilters } from "../types/dashboardTypes";
 
 type PeriodPreset = "week" | "month" | "year" | "custom";
 
-const fmt = (d: Date) => d.toISOString().substring(0, 10);
+function formatDisplayRange(start?: string, end?: string): string | null {
+    if (!start || !end) return null;
+    const formatPart = (iso: string) => {
+        const [y, m, d] = iso.split("-");
+        return d && m && y ? `${d}/${m}/${y}` : iso;
+    };
+    return `${formatPart(start)} até ${formatPart(end)}`;
+}
 
 type Props = {
     filters: DashboardFilters;
@@ -24,26 +43,35 @@ type Props = {
 
 export default function DashboardFiltersBar({ filters, onChange }: Props) {
     const [preset, setPreset] = useState<PeriodPreset>("month");
-
-    // valores dos pickers como Date para o MUI
     const [monthValue, setMonthValue] = useState<Date | null>(new Date());
     const [yearValue, setYearValue] = useState<Date | null>(new Date());
     const [weekValue, setWeekValue] = useState<Date | null>(new Date());
 
-    const handlePreset = (_: React.MouseEvent<HTMLElement>, value: PeriodPreset | null) => {
+    const handlePreset = (
+        _: React.MouseEvent<HTMLElement>,
+        value: PeriodPreset | null,
+    ) => {
         if (!value) return;
         setPreset(value);
 
-        // ao trocar o preset, aplica o range atual do picker correspondente
         const now = new Date();
         if (value === "month") {
-            onChange({ startDate: fmt(startOfMonth(now)), endDate: fmt(endOfMonth(now)) });
+            onChange({
+                startDate: formatLocalIsoDate(startOfMonth(now)),
+                endDate: formatLocalIsoDate(endOfMonth(now)),
+            });
             setMonthValue(now);
         } else if (value === "year") {
-            onChange({ startDate: fmt(startOfYear(now)), endDate: fmt(endOfYear(now)) });
+            onChange({
+                startDate: formatLocalIsoDate(startOfYear(now)),
+                endDate: formatLocalIsoDate(endOfYear(now)),
+            });
             setYearValue(now);
         } else if (value === "week") {
-            onChange({ startDate: fmt(startOfWeek(now, { locale: ptBR })), endDate: fmt(endOfWeek(now, { locale: ptBR })) });
+            onChange({
+                startDate: formatLocalIsoDate(startOfWeek(now, { locale: ptBR })),
+                endDate: formatLocalIsoDate(endOfWeek(now, { locale: ptBR })),
+            });
             setWeekValue(now);
         }
     };
@@ -51,125 +79,189 @@ export default function DashboardFiltersBar({ filters, onChange }: Props) {
     const handleMonthChange = (date: Date | null) => {
         if (!date) return;
         setMonthValue(date);
-        onChange({ startDate: fmt(startOfMonth(date)), endDate: fmt(endOfMonth(date)) });
+        onChange({
+            startDate: formatLocalIsoDate(startOfMonth(date)),
+            endDate: formatLocalIsoDate(endOfMonth(date)),
+        });
     };
 
     const handleYearChange = (date: Date | null) => {
         if (!date) return;
         setYearValue(date);
-        onChange({ startDate: fmt(startOfYear(date)), endDate: fmt(endOfYear(date)) });
+        onChange({
+            startDate: formatLocalIsoDate(startOfYear(date)),
+            endDate: formatLocalIsoDate(endOfYear(date)),
+        });
     };
 
     const handleWeekChange = (date: Date | null) => {
         if (!date) return;
         setWeekValue(date);
         onChange({
-            startDate: fmt(startOfWeek(date, { locale: ptBR })),
-            endDate: fmt(endOfWeek(date, { locale: ptBR })),
+            startDate: formatLocalIsoDate(startOfWeek(date, { locale: ptBR })),
+            endDate: formatLocalIsoDate(endOfWeek(date, { locale: ptBR })),
         });
     };
 
+    const activeRangeLabel = formatDisplayRange(
+        filters.startDate,
+        filters.endDate,
+    );
+
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ptBR}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap", mb: 3 }}>
-                <Typography variant="body2" sx={{ color: "text.secondary", fontWeight: 500 }}>
-                    Período:
-                </Typography>
-
-                <ToggleButtonGroup
-                    value={preset}
-                    exclusive
-                    onChange={handlePreset}
-                    size="small"
-                    sx={{ height: 40 }}
+            <Paper
+                elevation={0}
+                sx={{
+                    p: { xs: 2, sm: 2.5 },
+                    mb: 3,
+                    borderRadius: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    bgcolor: "background.paper",
+                }}
+            >
+                <Stack
+                    direction={{ xs: "column", md: "row" }}
+                    alignItems={{ xs: "flex-start", md: "center" }}
+                    justifyContent="space-between"
+                    gap={2}
                 >
-                    <ToggleButton value="week">Semana</ToggleButton>
-                    <ToggleButton value="month">Mês</ToggleButton>
-                    <ToggleButton value="year">Ano</ToggleButton>
-                    <ToggleButton value="custom">Personalizado</ToggleButton>
-                </ToggleButtonGroup>
+                    <Stack
+                        direction="row"
+                        alignItems="center"
+                        gap={1.5}
+                        flexWrap="wrap"
+                    >
+                        <Stack direction="row" alignItems="center" spacing={0.75}>
+                            <CalendarRange size={16} style={{ opacity: 0.7 }} />
+                            <Typography
+                                variant="subtitle2"
+                                fontWeight={600}
+                                color="text.secondary"
+                            >
+                                Período:
+                            </Typography>
+                        </Stack>
 
-                {/* Semana — picker de dia, mas mostra range da semana */}
-                {preset === "week" && (
-                    <DatePicker
-                        label="Selecione a semana"
-                        value={weekValue}
-                        onChange={handleWeekChange}
-                        slotProps={{
-                            textField: { size: "small", sx: { width: 200 } },
-                            // destaca a semana inteira no calendário
-                            day: (ownerState) => {
-                                const isInWeek =
-                                    weekValue &&
-                                    ownerState.day >= startOfWeek(weekValue, { locale: ptBR }) &&
-                                    ownerState.day <= endOfWeek(weekValue, { locale: ptBR });
-                                return {
-                                    sx: isInWeek
-                                        ? { backgroundColor: "primary.light", borderRadius: 0, color: "primary.contrastText" }
-                                        : {},
-                                };
-                            },
-                        }}
-                    />
-                )}
-
-                {/* Mês — picker com views year + month */}
-                {preset === "month" && (
-                    <DatePicker
-                        label="Mês"
-                        value={monthValue}
-                        onChange={handleMonthChange}
-                        views={["year", "month"]}
-                        openTo="month"
-                        format="MM/yyyy"
-                        slotProps={{ textField: { size: "small", sx: { width: 160 } } }}
-                    />
-                )}
-
-                {/* Ano — picker com view year apenas */}
-                {preset === "year" && (
-                    <DatePicker
-                        label="Ano"
-                        value={yearValue}
-                        onChange={handleYearChange}
-                        views={["year"]}
-                        openTo="year"
-                        format="yyyy"
-                        slotProps={{ textField: { size: "small", sx: { width: 120 } } }}
-                    />
-                )}
-
-                {/* Personalizado — dois campos de data livres */}
-                {preset === "custom" && (
-                    <>
-                        <TextField
-                            label="Data inicial"
-                            type="date"
+                        <ToggleButtonGroup
+                            value={preset}
+                            exclusive
+                            onChange={handlePreset}
                             size="small"
-                            value={filters.startDate ?? ""}
-                            onChange={(e) => onChange({ startDate: e.target.value })}
-                            InputLabelProps={{ shrink: true }}
-                            sx={{ width: 180 }}
-                        />
-                        <TextField
-                            label="Data final"
-                            type="date"
-                            size="small"
-                            value={filters.endDate ?? ""}
-                            onChange={(e) => onChange({ endDate: e.target.value })}
-                            InputLabelProps={{ shrink: true }}
-                            sx={{ width: 180 }}
-                        />
-                    </>
-                )}
+                            sx={{ height: 36 }}
+                        >
+                            <ToggleButton value="week">Semana</ToggleButton>
+                            <ToggleButton value="month">Mês</ToggleButton>
+                            <ToggleButton value="year">Ano</ToggleButton>
+                            <ToggleButton value="custom">Personalizado</ToggleButton>
+                        </ToggleButtonGroup>
 
-                {/* Exibe o range ativo como feedback */}
-                {filters.startDate && filters.endDate && (
-                    <Typography variant="caption" sx={{ color: "text.disabled" }}>
-                        {filters.startDate} → {filters.endDate}
-                    </Typography>
-                )}
-            </Box>
+                        {preset === "week" && (
+                            <DatePicker
+                                label="Semana"
+                                value={weekValue}
+                                onChange={handleWeekChange}
+                                slotProps={{
+                                    textField: { size: "small", sx: { width: 185 } },
+                                    day: (ownerState) => {
+                                        const isInWeek =
+                                            weekValue &&
+                                            ownerState.day >=
+                                            startOfWeek(weekValue, { locale: ptBR }) &&
+                                            ownerState.day <=
+                                            endOfWeek(weekValue, { locale: ptBR });
+                                        return {
+                                            sx: isInWeek
+                                                ? {
+                                                    bgcolor: "primary.main",
+                                                    borderRadius: 0,
+                                                    color: "primary.contrastText",
+                                                }
+                                                : {},
+                                        };
+                                    },
+                                }}
+                            />
+                        )}
+
+                        {preset === "month" && (
+                            <DatePicker
+                                label="Mês"
+                                value={monthValue}
+                                onChange={handleMonthChange}
+                                views={["year", "month"]}
+                                openTo="month"
+                                format="MM/yyyy"
+                                slotProps={{
+                                    textField: { size: "small", sx: { width: 155 } },
+                                }}
+                            />
+                        )}
+
+                        {preset === "year" && (
+                            <DatePicker
+                                label="Ano"
+                                value={yearValue}
+                                onChange={handleYearChange}
+                                views={["year"]}
+                                openTo="year"
+                                format="yyyy"
+                                slotProps={{
+                                    textField: { size: "small", sx: { width: 120 } },
+                                }}
+                            />
+                        )}
+
+                        {preset === "custom" && (
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                    flexWrap: "wrap",
+                                }}
+                            >
+                                <TextField
+                                    label="Data inicial"
+                                    type="date"
+                                    size="small"
+                                    value={filters.startDate ?? ""}
+                                    onChange={(e) =>
+                                        onChange({ startDate: e.target.value })
+                                    }
+                                    slotProps={{ inputLabel: { shrink: true } }}
+                                    sx={{ width: 165 }}
+                                />
+                                <TextField
+                                    label="Data final"
+                                    type="date"
+                                    size="small"
+                                    value={filters.endDate ?? ""}
+                                    onChange={(e) =>
+                                        onChange({ endDate: e.target.value })
+                                    }
+                                    slotProps={{ inputLabel: { shrink: true } }}
+                                    sx={{ width: 165 }}
+                                />
+                            </Box>
+                        )}
+                    </Stack>
+
+                    {activeRangeLabel && (
+                        <Chip
+                            size="small"
+                            variant="outlined"
+                            label={activeRangeLabel}
+                            sx={{
+                                fontWeight: 500,
+                                color: "text.secondary",
+                                borderColor: "divider",
+                            }}
+                        />
+                    )}
+                </Stack>
+            </Paper>
         </LocalizationProvider>
     );
 }

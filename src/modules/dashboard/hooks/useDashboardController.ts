@@ -1,25 +1,32 @@
-import { useState, useMemo, useCallback } from "react";
+import { useCallback, useState } from "react";
 import type { DashboardFilters } from "../types/dashboardTypes";
 import {
-  useGetBalance,
-  useGetSalesSummary,
-  useGetPaymentsByStatus,
-  useGetTopProducts,
-  useGetTopClients,
-  useGetOverdueInstallments,
+  useGetCrmMetrics,
+  useGetErpMetrics,
+  useGetFinancialMetrics,
 } from "./useDashboard";
+
+export type DashboardTab = "financial" | "erp" | "crm";
+
+export function formatLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function getCurrentMonthRange() {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), 1);
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   return {
-    startDate: start.toISOString().substring(0, 10),
-    endDate: end.toISOString().substring(0, 10),
+    startDate: formatLocalIsoDate(start),
+    endDate: formatLocalIsoDate(end),
   };
 }
 
 export function useDashboardController() {
+  const [activeTab, setActiveTab] = useState<DashboardTab>("financial");
   const [filters, setFilters] = useState<DashboardFilters>({
     ...getCurrentMonthRange(),
     branchId: undefined,
@@ -32,64 +39,38 @@ export function useDashboardController() {
     [],
   );
 
-  const { data: balanceData, isLoading: loadingBalance } =
-    useGetBalance(filters);
-  const { data: salesSummaryData, isLoading: loadingSales } =
-    useGetSalesSummary(filters);
-  const { data: paymentsByStatusData, isLoading: loadingPayments } =
-    useGetPaymentsByStatus(filters);
-  const { data: topProductsData, isLoading: loadingTopProducts } =
-    useGetTopProducts({ ...filters, limit: 5 });
-  const { data: topClientsData, isLoading: loadingTopClients } =
-    useGetTopClients({ ...filters, limit: 5 });
-  const { data: overdueData, isLoading: loadingOverdue } =
-    useGetOverdueInstallments({ branchId: filters.branchId });
+  const {
+    data: financialRes,
+    isLoading: loadingFinancial,
+    isFetching: fetchingFinancial,
+  } = useGetFinancialMetrics(filters, activeTab === "financial");
 
-  const balance = balanceData?.data ?? null;
-  const salesSummary = salesSummaryData?.data ?? null;
-  const paymentsByStatus = paymentsByStatusData?.data ?? [];
-  const topProducts = topProductsData?.data ?? [];
-  const topClients = topClientsData?.data ?? [];
-  const overdueInstallments = overdueData?.data ?? [];
+  const {
+    data: erpRes,
+    isLoading: loadingErp,
+    isFetching: fetchingErp,
+  } = useGetErpMetrics(filters, activeTab === "erp");
 
-  const isLoading =
-    loadingBalance ||
-    loadingSales ||
-    loadingPayments ||
-    loadingTopProducts ||
-    loadingTopClients ||
-    loadingOverdue;
-
-  const overdueCount = overdueInstallments.length;
-  const overdueTotal = useMemo(
-    () =>
-      overdueInstallments.reduce(
-        (acc, i) => acc + (i.amount - i.paidAmount),
-        0,
-      ),
-    [overdueInstallments],
-  );
+  const {
+    data: crmRes,
+    isLoading: loadingCrm,
+    isFetching: fetchingCrm,
+  } = useGetCrmMetrics(filters, activeTab === "crm");
 
   return {
+    activeTab,
+    setActiveTab,
     filters,
     handleFilterChange,
 
-    balance,
-    salesSummary,
-    paymentsByStatus,
-    topProducts,
-    topClients,
-    overdueInstallments,
+    financial: financialRes?.data ?? null,
+    erp: erpRes?.data ?? null,
+    crm: crmRes?.data ?? null,
 
-    overdueCount,
-    overdueTotal,
-    isLoading,
+    loadingFinancial,
+    loadingErp,
+    loadingCrm,
 
-    loadingBalance,
-    loadingSales,
-    loadingPayments,
-    loadingTopProducts,
-    loadingTopClients,
-    loadingOverdue,
+    isFetching: fetchingFinancial || fetchingErp || fetchingCrm,
   };
 }
