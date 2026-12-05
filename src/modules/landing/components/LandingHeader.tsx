@@ -23,7 +23,7 @@ const NAV_LINKS = [
     { label: "Dúvidas", href: "#faq" },
 ];
 
-export default function LandingNavbar() {
+export default function LandingHeader() {
     const theme = useTheme();
     const router = useRouter();
     const { mode, toggleMode } = useThemeMode();

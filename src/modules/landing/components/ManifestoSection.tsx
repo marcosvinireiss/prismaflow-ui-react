@@ -22,7 +22,7 @@ const PRISMAFLOW_ROUTINE = [
     "Lista pronta de receitas vencidas e aniversariantes para chamar no WhatsApp",
 ];
 
-export default function EditorialManifestoSection() {
+export default function ManifestoSection() {
     return (
         <Box
             id="manifesto"

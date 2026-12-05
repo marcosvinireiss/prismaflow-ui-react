@@ -27,7 +27,7 @@ const SIMULATION_STEPS = [
     { index: 3, shortLabel: "3. Caixa e Retorno" },
 ];
 
-export default function HeroInteractiveSection() {
+export default function HeroSection() {
     const [activeStep, setActiveStep] = useState(0);
 
     const handleScrollToForm = () => {
