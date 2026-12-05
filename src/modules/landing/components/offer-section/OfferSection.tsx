@@ -34,7 +34,7 @@ import {
     type LeadPayload,
     submitFounderLead,
     validateBusinessEmail,
-} from "../services/leadService";
+} from "../../services/leadService";
 
 const EMAIL_DOMAINS = [
     "gmail.com",
@@ -68,7 +68,7 @@ function formatBrazilianPhone(value: string): string {
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
-export default function FoundersOfferFormSection() {
+export default function OfferSection() {
     const { addNotification } = useNotification();
     const formOpenedAtRef = useRef<number>(Date.now());
 

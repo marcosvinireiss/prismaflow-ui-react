@@ -3,7 +3,7 @@ import LandingLayout from "../layout/LandingLayout";
 import LandingNavbar from "../components/LandingNavbar";
 import HeroInteractiveSection from "../components/hero-interactive-section/HeroInteractiveSection.tsx";
 import EditorialManifestoSection from "../components/EditorialManifestoSection";
-import FoundersOfferFormSection from "../components/FoundersOfferFormSection";
+import OfferSection from "../components/offer-section/OfferSection.tsx";
 import FaqSection from "../components/FaqSection";
 import FounderStorySection from "../components/FounderStorySection";
 import LandingFooter from "../components/LandingFooter";
@@ -22,7 +22,7 @@ export default function LandingPage() {
             <Box component="main" sx={{ flexGrow: 1 }}>
                 <HeroInteractiveSection />
                 <EditorialManifestoSection />
-                <FoundersOfferFormSection />
+                <OfferSection />
                 <FaqSection />
                 <FounderStorySection />
             </Box>

@@ -1,29 +1,29 @@
 import emailjs from "@emailjs/browser";
 
 export type LeadPayload = {
-  name?: string;
-  opticalName?: string;
-  whatsapp?: string;
+  ownerName: string;
+  opticalStoreName: string;
+  whatsapp: string;
   email?: string;
-  storesCount?: string;
-  mainPain?: string;
   /** Campo honeypot invisível para capturar bots */
   website?: string;
   /** Timestamp (ms) de quando o formulário foi renderizado */
   formOpenedAt?: number;
 };
 
-export const FOUNDERS_WHATSAPP_NUMBER = "5598984316503";
+export const FOUNDERS_WHATSAPP_NUMBER = "5598989133135";
 export const FOUNDERS_TOTAL_SLOTS = 15;
 export const FOUNDERS_REMAINING_SLOTS = 13;
-export const LAUNCH_YEAR = 2026;
+export const LAUNCH_YEAR = 2027;
 export const FOUNDER_PORTFOLIO_URL = "https://marcosvinireiss.vercel.app/";
 
-const RATE_LIMIT_STORAGE_KEY = "prismaflow_lead_submissions_v1";
-const MIN_FORM_FILL_TIME_MS = 2500; // 2.5s mínimos para preencher
-const COOLDOWN_BETWEEN_SUBMITS_MS = 60 * 1000; // 1 minuto entre envios
-const WINDOW_MS = 15 * 60 * 1000; // Janela de 15 minutos
-const MAX_SUBMITS_PER_WINDOW = 2; // Máximo 2 envios a cada 15 min
+const RATE_LIMIT_STORAGE_KEY = "prismaflow_lead_submissions_v2";
+const MIN_FORM_FILL_TIME_MS = 2500;
+const COOLDOWN_BETWEEN_SUBMITS_MS = 60 * 1000;
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_SUBMITS_PER_WINDOW = 2;
+
+let isDispatchInFlight = false;
 
 const BLOCKED_EMAIL_LOCAL_PARTS = new Set([
   "email",
@@ -94,13 +94,70 @@ const BLOCKED_EMAIL_DOMAINS = new Set([
   "outlok.com",
 ]);
 
+export function validateOwnerName(rawName?: string): {
+  valid: boolean;
+  message?: string;
+} {
+  const name = (rawName ?? "").trim();
+  if (!name) {
+    return { valid: false, message: "Informe o seu nome." };
+  }
+  if (name.length < 3) {
+    return {
+      valid: false,
+      message: "Digite seu nome com pelo menos 3 letras.",
+    };
+  }
+  if (/^\d+$/.test(name)) {
+    return { valid: false, message: "Digite um nome válido." };
+  }
+  return { valid: true };
+}
+
+export function validateOpticalStoreName(rawStore?: string): {
+  valid: boolean;
+  message?: string;
+} {
+  const store = (rawStore ?? "").trim();
+  if (!store) {
+    return { valid: false, message: "Informe o nome da sua ótica." };
+  }
+  if (store.length < 2) {
+    return { valid: false, message: "Digite o nome da ótica." };
+  }
+  return { valid: true };
+}
+
+export function validateBrazilianWhatsApp(rawPhone?: string): {
+  valid: boolean;
+  message?: string;
+} {
+  const digits = (rawPhone ?? "").replace(/\D/g, "");
+  if (!digits) {
+    return { valid: false, message: "Informe seu WhatsApp com DDD." };
+  }
+  if (digits.length < 10 || digits.length > 11) {
+    return {
+      valid: false,
+      message: "Digite um WhatsApp válido com DDD (ex.: (98) 99999-9999).",
+    };
+  }
+  if (/^(\d)\1+$/.test(digits.slice(2))) {
+    return {
+      valid: false,
+      message:
+        "Esse número de WhatsApp parece inválido. Verifique a digitação.",
+    };
+  }
+  return { valid: true };
+}
+
 export function validateBusinessEmail(rawEmail?: string): {
   valid: boolean;
   message?: string;
 } {
   const email = (rawEmail ?? "").trim().toLowerCase();
 
-  // Campo é opcional: vazio é permitido
   if (!email) {
     return { valid: true };
   }
@@ -123,7 +180,6 @@ export function validateBusinessEmail(rawEmail?: string): {
   const [localPart, domain] = email.split("@");
   const domainRoot = domain.split(".")[0];
 
-  // Bloqueia espelhos como email@email.com, contato@contato.com.br, abc@abc.com
   if (localPart === domainRoot) {
     return {
       valid: false,
@@ -131,7 +187,6 @@ export function validateBusinessEmail(rawEmail?: string): {
     };
   }
 
-  // Bloqueia sequências repetidas como aaaa@gmail.com ou 1111@hotmail.com
   if (/^(.)\1{2,}$/.test(localPart)) {
     return {
       valid: false,
@@ -157,25 +212,25 @@ export function validateBusinessEmail(rawEmail?: string): {
   return { valid: true };
 }
 
-function checkAndRegisterRateLimit(): void {
-  if (typeof window === "undefined") return;
-
-  const now = Date.now();
-  let timestamps: number[] = [];
+function getValidRateLimitTimestamps(now: number): number[] {
+  if (typeof window === "undefined") return [];
 
   try {
     const raw = window.localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        timestamps = parsed.filter(
-          (ts): ts is number => typeof ts === "number" && now - ts < WINDOW_MS,
-        );
-      }
-    }
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (ts): ts is number => typeof ts === "number" && now - ts < WINDOW_MS,
+    );
   } catch {
-    // Ignora bloqueio de storage em navegação privada restrita
+    return [];
   }
+}
+
+function assertRateLimitAllowed(): void {
+  const now = Date.now();
+  const timestamps = getValidRateLimitTimestamps(now);
 
   const lastSubmit = timestamps[timestamps.length - 1];
   if (lastSubmit && now - lastSubmit < COOLDOWN_BETWEEN_SUBMITS_MS) {
@@ -183,15 +238,21 @@ function checkAndRegisterRateLimit(): void {
       (COOLDOWN_BETWEEN_SUBMITS_MS - (now - lastSubmit)) / 1000,
     );
     throw new Error(
-      `Você já enviou uma solicitação há pouco. Aguarde ${waitSeconds}s para tentar novamente.`,
+      `Você já enviou uma solicitação há pouco. Aguarde ${waitSeconds}s ou fale direto no WhatsApp.`,
     );
   }
 
   if (timestamps.length >= MAX_SUBMITS_PER_WINDOW) {
     throw new Error(
-      "Limite de envios atingido por segurança. Se precisar falar agora, clique no botão do WhatsApp.",
+      "Muitas tentativas seguidas detectadas. Para atendimento imediato, clique no botão do WhatsApp.",
     );
   }
+}
+
+function registerRateLimitSuccess(): void {
+  if (typeof window === "undefined") return;
+  const now = Date.now();
+  const timestamps = getValidRateLimitTimestamps(now);
 
   try {
     window.localStorage.setItem(
@@ -199,7 +260,7 @@ function checkAndRegisterRateLimit(): void {
       JSON.stringify([...timestamps, now]),
     );
   } catch {
-    // Segue normalmente se storage estiver indisponível
+    // Ignora bloqueio de storage em navegação privada restrita
   }
 }
 
@@ -210,10 +271,9 @@ export function buildWhatsAppUrl(customMessage?: string): string {
   return `https://wa.me/${FOUNDERS_WHATSAPP_NUMBER}?text=${text}`;
 }
 
-export function buildLeadWhatsAppUrl(lead: LeadPayload): string {
-  const cleanName = (lead.name ?? "").trim();
-  const cleanOptical = (lead.opticalName ?? "").trim();
-  const cleanStores = (lead.storesCount ?? "1 loja").trim();
+export function buildLeadWhatsAppUrl(lead: Partial<LeadPayload>): string {
+  const cleanName = (lead.ownerName ?? "").trim();
+  const cleanOptical = (lead.opticalStoreName ?? "").trim();
   const cleanEmail = (lead.email ?? "").trim();
   const firstName = cleanName.split(" ")[0] || cleanName;
 
@@ -222,7 +282,6 @@ export function buildLeadWhatsAppUrl(lead: LeadPayload): string {
     ``,
     firstName ? `• Nome: ${firstName}` : null,
     cleanOptical ? `• Ótica: ${cleanOptical}` : null,
-    cleanStores ? `• Unidades: ${cleanStores}` : null,
     cleanEmail ? `• E-mail: ${cleanEmail}` : null,
   ]
     .filter(Boolean)
@@ -232,10 +291,15 @@ export function buildLeadWhatsAppUrl(lead: LeadPayload): string {
 }
 
 export async function submitFounderLead(lead: LeadPayload): Promise<void> {
-  // 1. Proteção Honeypot: se o campo oculto foi preenchido por bot, descarta silenciosamente
+  if (isDispatchInFlight) {
+    throw new Error("Seu cadastro já está sendo enviado. Aguarde um instante.");
+  }
+
+  // 1. Proteção Honeypot (único caso intencionalmente descartado sem gastar cota)
   if ((lead.website ?? "").trim().length > 0) {
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    return;
+    throw new Error(
+      "Não foi possível validar o envio automático. Por favor, fale conosco direto pelo WhatsApp.",
+    );
   }
 
   // 2. Proteção contra submissão instantânea automatizada (< 2.5s)
@@ -248,82 +312,118 @@ export async function submitFounderLead(lead: LeadPayload): Promise<void> {
     );
   }
 
-  // 3. Validação de e-mail legítimo (se preenchido)
-  const emailCheck = validateBusinessEmail(lead.email);
-  if (!emailCheck.valid) {
-    throw new Error(emailCheck.message || "E-mail inválido.");
+  // 3. Validações de domínio
+  const nameCheck = validateOwnerName(lead.ownerName);
+  if (!nameCheck.valid) {
+    throw new Error(nameCheck.message);
   }
 
-  // 4. Rate limiting anti-flood / anti-abuso de cota
-  checkAndRegisterRateLimit();
+  const storeCheck = validateOpticalStoreName(lead.opticalStoreName);
+  if (!storeCheck.valid) {
+    throw new Error(storeCheck.message);
+  }
+
+  const phoneCheck = validateBrazilianWhatsApp(lead.whatsapp);
+  if (!phoneCheck.valid) {
+    throw new Error(phoneCheck.message);
+  }
+
+  const emailCheck = validateBusinessEmail(lead.email);
+  if (!emailCheck.valid) {
+    throw new Error(emailCheck.message);
+  }
+
+  // 4. Rate limiting anti-flood
+  assertRateLimitAllowed();
 
   const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
   const adminTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
   const autoReplyTemplateId = import.meta.env
     .VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID;
   const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-  const cleanName = (lead.name ?? "").trim();
-  const firstName = cleanName.split(" ")[0] || cleanName || "Parceiro(a)";
-  const cleanOptical = (lead.opticalName ?? "").trim();
-  const cleanWhatsapp = (lead.whatsapp ?? "").trim();
-  const cleanEmail = (lead.email ?? "").trim().toLowerCase();
-  const cleanStores = (lead.storesCount ?? "1 loja").trim();
-  const cleanPain = (lead.mainPain ?? "").trim();
+  const adminRecipientEmail = (
+    import.meta.env.VITE_ADMIN_EMAIL || "marcosvinireiss@gmail.com"
+  ).trim();
 
   if (!serviceId || !adminTemplateId || !publicKey) {
-    console.warn(
-      "[PrismaFlow Lead] Variáveis do EmailJS não configuradas. Lead capturado localmente:",
-      lead,
+    throw new Error(
+      "Nosso formulário passa por uma instabilidade técnica no momento. Por favor, entre em contato direto pelo WhatsApp para garantir sua vaga.",
     );
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    return;
   }
 
-  // 5. Notificação interna para você (Marcos)
-  const adminNotification = emailjs.send(
-    serviceId,
-    adminTemplateId,
-    {
-      lead_name: cleanName || "Não informado",
-      optical_name: cleanOptical || "Não informada",
-      lead_whatsapp: cleanWhatsapp || "Não informado",
-      lead_email: cleanEmail || "Não informado",
-      stores_count: cleanStores,
-      main_pain: cleanPain || "Não informada",
-      submitted_at: new Date().toLocaleString("pt-BR"),
-    },
-    { publicKey },
-  );
+  const cleanName = lead.ownerName.trim();
+  const firstName = cleanName.split(" ")[0] || cleanName;
+  const cleanOptical = lead.opticalStoreName.trim();
+  const cleanWhatsapp = lead.whatsapp.trim();
+  const cleanEmail = (lead.email ?? "").trim().toLowerCase();
+  const submittedAt = new Date().toLocaleString("pt-BR");
 
-  // 6. Auto-resposta de funil para o lead (somente se e-mail válido foi informado)
-  const leadAutoReply =
-    cleanEmail && autoReplyTemplateId
-      ? emailjs.send(
-          serviceId,
-          autoReplyTemplateId,
-          {
-            to_email: cleanEmail,
-            to_name: firstName,
-            full_name: cleanName,
-            optical_name: cleanOptical,
-            stores_count: cleanStores,
-            whatsapp_url: buildWhatsAppUrl(
-              `Olá, Marcos! Recebi seu e-mail de confirmação do PrismaFlow${cleanOptical ? ` para a ${cleanOptical}` : ""} e quero agendar uma conversa rápida.`,
-            ),
-            simulator_url: "https://prismaflow.vercel.app/#simulador",
-            founders_slots: String(FOUNDERS_TOTAL_SLOTS),
-          },
-          { publicKey },
-        )
-      : Promise.resolve();
+  isDispatchInFlight = true;
 
-  const [adminResult] = await Promise.allSettled([
-    adminNotification,
-    leadAutoReply,
-  ]);
+  try {
+    // 5. Notificação interna para você (Marcos) — variáveis exatas do template
+    const adminNotification = emailjs.send(
+      serviceId,
+      adminTemplateId,
+      {
+        to_email: adminRecipientEmail,
+        reply_to: cleanEmail || adminRecipientEmail,
+        owner_name: cleanName,
+        optical_store_name: cleanOptical,
+        whatsapp: cleanWhatsapp,
+        email: cleanEmail || "Não informado",
+        submitted_at: submittedAt,
+        founders_slots: String(FOUNDERS_TOTAL_SLOTS),
+        launch_year: String(LAUNCH_YEAR),
+      },
+      { publicKey },
+    );
 
-  if (adminResult.status === "rejected") {
-    throw adminResult.reason;
+    // 6. Auto-resposta de funil para o lead (somente se informou e-mail)
+    const leadAutoReply =
+      cleanEmail && autoReplyTemplateId
+        ? emailjs.send(
+            serviceId,
+            autoReplyTemplateId,
+            {
+              to_email: cleanEmail,
+              to_name: firstName,
+              owner_name: cleanName,
+              optical_store_name: cleanOptical,
+              whatsapp_url: buildWhatsAppUrl(
+                `Olá, Marcos! Recebi seu e-mail de confirmação do PrismaFlow para a ${cleanOptical} e quero agendar uma conversa rápida.`,
+              ),
+              founders_slots: String(FOUNDERS_TOTAL_SLOTS),
+              launch_year: String(LAUNCH_YEAR),
+            },
+            { publicKey },
+          )
+        : Promise.resolve();
+
+    const [adminResult, autoReplyResult] = await Promise.allSettled([
+      adminNotification,
+      leadAutoReply,
+    ]);
+
+    if (adminResult.status === "rejected") {
+      console.error(
+        "[PrismaFlow Lead] Falha ao enviar notificação interna:",
+        adminResult.reason,
+      );
+      throw new Error(
+        "Tivemos uma instabilidade ao registrar seu cadastro agora. Por favor, clique no botão do WhatsApp para falar comigo diretamente.",
+      );
+    }
+
+    if (autoReplyResult.status === "rejected") {
+      console.error(
+        "[PrismaFlow Lead] Falha ao enviar auto-resposta:",
+        autoReplyResult.reason,
+      );
+    }
+
+    registerRateLimitSuccess();
+  } finally {
+    isDispatchInFlight = false;
   }
 }

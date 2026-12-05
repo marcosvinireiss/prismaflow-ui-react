@@ -58,7 +58,7 @@ export default function HeroInteractiveSection() {
                     mb={{ xs: 4.5, md: 6 }}
                 >
                     <Chip
-                        label={`Lançamento ${LAUNCH_YEAR} • ${FOUNDERS_TOTAL_SLOTS} vagas fundadoras com desconto vitalício`}
+                        label={`Lançamento ${LAUNCH_YEAR} •  Desconto vitalício para as ${FOUNDERS_TOTAL_SLOTS} primeiras óticas`}
                         size="small"
                         sx={{
                             height: "auto",
@@ -97,12 +97,12 @@ export default function HeroInteractiveSection() {
                         sx={{
                             fontSize: { xs: "0.98rem", sm: "1.08rem", md: "1.15rem" },
                             lineHeight: 1.6,
-                            maxWidth: 660,
+                            maxWidth: 760,
                         }}
                     >
-                        Controle fichas de receita, vendas no balcão, crediário próprio com
-                        carnê pronto para imprimir e o caixa da loja sem planilhas e sem
-                        dor de cabeça.
+                        Controle vendas no balcão, fichas de receita, pagamentos atrasados,
+                         carnê pronto para imprimir e o caixa
+                        da loja sem planilhas e sem dor de cabeça.
                     </Typography>
 
                     {/* CTAs Mobile-First */}
@@ -123,7 +123,7 @@ export default function HeroInteractiveSection() {
                                 fontSize: "0.95rem",
                             }}
                         >
-                            Garantir vaga fundadora
+                            Garantir minha vaga
                         </Button>
 
                         <Button
