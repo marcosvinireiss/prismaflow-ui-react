@@ -1,10 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
-import Box from '@mui/material/Box';
-import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
 import BlankLayout from '../layout/blanckLayout';
 import DashboardLayout from '../layout/dashboardLayout';
+import LoadingScreen from '@/layout/components/LoadingScreen';
 
 const LandingPage = lazy(() => import('@/modules/landing/pages/LandingPage'));
 const SignInPage = lazy(() => import('@/modules/auth/pages/LoginPage'));
@@ -27,16 +26,7 @@ const ExpensesPage = lazy(() => import('@/modules/expenses/ExpensesPage'));
 const DashboardPage = lazy(() => import('@/modules/dashboard/DashboardPage'));
 
 const renderFallback = (
-    <Box display="flex" alignItems="center" justifyContent="center" flex="1 1 auto" minHeight="100vh">
-        <LinearProgress
-            sx={{
-                width: 1,
-                maxWidth: 320,
-                bgcolor: (theme) => theme.palette.grey[200],
-                [`& .${linearProgressClasses.bar}`]: { bgcolor: 'primary.main' },
-            }}
-        />
-    </Box>
+    <LoadingScreen />
 );
 
 export function PrivateRouter() {

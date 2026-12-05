@@ -1,15 +1,16 @@
-import { LinearProgress } from "@mui/material";
-import { useAuth } from "./context/AuthContext";
-import { PrivateRouter, PublicRouter } from "./routes/section";
+// src/App.tsx
+import "@/global.css";
 import ErrorBoundary from "./components/ErrorBoundary";
-import '@/global.css';
+import { useAuth } from "./context/AuthContext";
+import LoadingScreen from "./layout/components/LoadingScreen";
+import { PrivateRouter, PublicRouter } from "./routes/section";
 
 function App() {
   const { isAuthenticated } = useAuth();
   const auth = isAuthenticated();
 
   if (auth === null) {
-    return <LinearProgress />;
+    return <LoadingScreen />;
   }
 
   return (
