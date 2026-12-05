@@ -1,18 +1,23 @@
+// src/modules/home/HomePage.tsx
 import { Box, Stack, Typography } from "@mui/material";
+import { useGetHomeSummary } from "@/modules/dashboard/hooks/useDashboard";
 import HomeHeader from "@/modules/home/components/HomeHeader";
 import {
     HomeCadastros,
     HomeMainActions,
 } from "@/modules/home/components/HomeQuickLinks";
-import TodayCards from "@/modules/home/components/HomeTodayCards";
+import HomeTodayCards from "@/modules/home/components/HomeTodayCards";
 
 export default function HomePage() {
+    const { data: summaryRes, isLoading } = useGetHomeSummary();
+    const summary = summaryRes?.data ?? null;
+
     return (
         <Box id="homepage">
             <HomeHeader />
 
             <Stack spacing={3.5}>
-                {/* Lembretes do Dia */}
+                {/* Lembretes e Pendências do Dia */}
                 <Box component="section">
                     <Typography
                         variant="overline"
@@ -22,7 +27,7 @@ export default function HomePage() {
                     >
                         Atenção hoje
                     </Typography>
-                    <TodayCards />
+                    <HomeTodayCards summary={summary} loading={isLoading} />
                 </Box>
 
                 {/* Operação Diária */}
@@ -35,7 +40,7 @@ export default function HomePage() {
                     >
                         Operação do balcão
                     </Typography>
-                    <HomeMainActions />
+                    <HomeMainActions summary={summary} />
                 </Box>
 
                 {/* Catálogo e Cadastros */}
@@ -48,7 +53,7 @@ export default function HomePage() {
                     >
                         Catálogo e cadastros
                     </Typography>
-                    <HomeCadastros />
+                    <HomeCadastros lowStockCount={summary?.lowStockProductsCount} />
                 </Box>
             </Stack>
         </Box>

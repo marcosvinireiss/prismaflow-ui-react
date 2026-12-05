@@ -22,7 +22,7 @@ import {
     Percent,
 } from "lucide-react";
 import type { FinancialMetrics } from "../types/dashboardTypes";
-import { formatCurrencyBRL } from "../utils/format-currency";
+import { formatCurrencyBRL } from "../../../utils/format-currency";
 import DashboardMetricCard from "./DashboardMetricCard";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {

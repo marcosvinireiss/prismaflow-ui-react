@@ -24,7 +24,7 @@ import {
 import type { ErpMetrics } from "../types/dashboardTypes";
 import DashboardMetricCard, {
 } from "./DashboardMetricCard";
-import { formatCurrencyBRL } from "../utils/format-currency";
+import { formatCurrencyBRL } from "../../../utils/format-currency";
 
 const CATEGORY_LABELS: Record<string, string> = {
     FRAME: "Armações",
