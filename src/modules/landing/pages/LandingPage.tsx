@@ -3,11 +3,11 @@ import LandingLayout from "../layout/LandingLayout";
 import LandingNavbar from "../components/LandingNavbar";
 import HeroInteractiveSection from "../components/hero-interactive-section/HeroInteractiveSection.tsx";
 import EditorialManifestoSection from "../components/EditorialManifestoSection";
-import OfferSection from "../components/offer-section/OfferSection.tsx";
+import OfferSection from "../components/offer-section";
 import FaqSection from "../components/FaqSection";
 import FounderStorySection from "../components/FounderStorySection";
-import LandingFooter from "../components/LandingFooter";
 import FloatingWhatsAppButton from "../components/FloatingWhatsAppButton";
+import LandingFooter from "../components/LandingFooter";
 import { Analytics } from "@vercel/analytics/react";
 import { useEffect } from "react";
 
