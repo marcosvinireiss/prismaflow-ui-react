@@ -19,8 +19,8 @@ import {
 } from "lucide-react";
 import type { CrmMetrics } from "../types/dashboardTypes";
 import DashboardMetricCard, {
-    formatCurrencyBRL,
 } from "./DashboardMetricCard";
+import { formatCurrencyBRL } from "../utils/format-currency";
 
 function formatShortDate(iso: string | null): string {
     if (!iso) return "—";

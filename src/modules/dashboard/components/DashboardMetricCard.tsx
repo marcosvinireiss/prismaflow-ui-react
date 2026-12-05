@@ -22,13 +22,6 @@ export type DashboardMetricCardProps = {
     loading?: boolean;
 };
 
-export function formatCurrencyBRL(value: number): string {
-    return value.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-    });
-}
-
 export default function DashboardMetricCard({
     label,
     value,

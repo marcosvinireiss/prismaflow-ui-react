@@ -23,8 +23,8 @@ import {
 } from "lucide-react";
 import type { ErpMetrics } from "../types/dashboardTypes";
 import DashboardMetricCard, {
-    formatCurrencyBRL,
 } from "./DashboardMetricCard";
+import { formatCurrencyBRL } from "../utils/format-currency";
 
 const CATEGORY_LABELS: Record<string, string> = {
     FRAME: "Armações",
