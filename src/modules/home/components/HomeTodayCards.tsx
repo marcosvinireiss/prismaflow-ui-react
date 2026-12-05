@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { HomeSummary } from "@/modules/dashboard/types/dashboardTypes";
-import { formatCurrencyBRL } from "@/modules/dashboard/components";
+import { formatCurrencyBRL } from "@/utils/format-currency";
 
 type Props = {
     summary: HomeSummary | null;
