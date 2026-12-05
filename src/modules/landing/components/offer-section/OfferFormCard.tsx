@@ -358,7 +358,7 @@ export default function OfferFormCard({ onSuccess }: OfferFormCardProps) {
                 >
                     {isSubmitting
                         ? "Reservando sua vaga..."
-                        : "Garantir minha vaga fundadora"}
+                        : "Garantir minha vaga"}
                 </Button>
 
                 {/* Segurança / LGPD */}
