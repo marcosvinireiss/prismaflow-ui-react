@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { useDashboardController } from "./hooks/useDashboardController";
-import DashboardMetricCards from "./components/DashboardMetricCards";
+import DashboardMetricCards from "./components/DashboardMetricCard";
 import DashboardFiltersBar from "./components/DashboardFilters";
 
 export default function DashboardPage() {
