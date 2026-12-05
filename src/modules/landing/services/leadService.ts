@@ -390,6 +390,7 @@ export async function submitFounderLead(lead: LeadPayload): Promise<void> {
               to_name: firstName,
               owner_name: cleanName,
               optical_store_name: cleanOptical,
+              optical_name: cleanOptical,
               whatsapp_url: buildWhatsAppUrl(
                 `Olá, Marcos! Recebi seu e-mail de confirmação do PrismaFlow para a ${cleanOptical} e quero agendar uma conversa rápida.`,
               ),
