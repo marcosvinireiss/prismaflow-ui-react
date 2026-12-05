@@ -1,151 +1,200 @@
-// src/modules/dashboard/components/DashboardQuickLinks.tsx
-import { useNavigate } from "react-router-dom";
 import {
     Box,
     Card,
     CardActionArea,
     CardContent,
     Typography,
-    useTheme,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
-    ShoppingCart,
-    DollarSign,
-    CreditCard,
-    Users,
-    Cake,
     AlertTriangle,
-    ShoppingCart as ProductIcon,
+    BarChart3,
+    Cake,
+    ChevronRight,
+    CreditCard,
+    DollarSign,
+    Glasses,
+    ShoppingCart,
     Tag,
-    Box as BoxIcon,
+    Users,
+    Wallet,
+    Wrench,
 } from "lucide-react";
+import type { ComponentType } from "react";
+import { useNavigate } from "react-router-dom";
 
 type QuickLink = {
     label: string;
     description: string;
     path: string;
-    Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    Icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 };
 
 const mainActions: QuickLink[] = [
     {
         label: "Nova Venda",
-        description: "Registrar uma nova venda",
+        description: "Registrar atendimento no balcão",
         path: "/sales/new",
         Icon: ShoppingCart,
     },
     {
         label: "Vendas",
-        description: "Consultar histórico de vendas",
+        description: "Consultar histórico e pedidos",
         path: "/sales",
         Icon: DollarSign,
     },
     {
         label: "Pagamentos",
-        description: "Acompanhar parcelas e recebimentos",
+        description: "Parcelas do crediário e recebimentos",
         path: "/payments",
         Icon: CreditCard,
     },
     {
         label: "Clientes",
-        description: "Lista completa de clientes",
+        description: "Cadastro completo e receitas salvas",
         path: "/clients",
         Icon: Users,
     },
     {
         label: "Aniversariantes",
-        description: "Clientes que fazem aniversário hoje",
+        description: "Clientes fazendo aniversário hoje",
         path: "/clients-birthday",
         Icon: Cake,
     },
     {
         label: "Receitas a vencer",
-        description: "Receitas que vencem nos próximos 7 dias",
+        description: "Prescrições dos próximos 7 dias",
         path: "/expiring-prescriptions",
         Icon: AlertTriangle,
+    },
+    {
+        label: "Despesas",
+        description: "Lançamentos e custos da loja",
+        path: "/expenses",
+        Icon: Wallet,
+    },
+    {
+        label: "Dashboard",
+        description: "Indicadores financeiros e faturamento",
+        path: "/dashboard",
+        Icon: BarChart3,
     },
 ];
 
 const cadastros: QuickLink[] = [
     {
         label: "Produtos",
-        description: "Cadastrar e gerenciar produtos",
+        description: "Armações, lentes e estoque",
         path: "/products",
-        Icon: ProductIcon,
+        Icon: Glasses,
     },
     {
         label: "Marcas",
-        description: "Cadastrar e gerenciar marcas",
+        description: "Fabricantes e grifes cadastradas",
         path: "/brands",
         Icon: Tag,
     },
     {
         label: "Serviços",
-        description: "Cadastrar e gerenciar serviços ópticos",
+        description: "Montagem, ajustes e serviços ópticos",
         path: "/services",
-        Icon: BoxIcon,
+        Icon: Wrench,
     },
 ];
 
 function QuickCard({ item }: { item: QuickLink }) {
     const navigate = useNavigate();
     const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
     const { label, description, path, Icon } = item;
 
     return (
         <Card
-            key={path}
-            variant="outlined"
+            elevation={0}
             sx={{
-                borderRadius: 2,
-                borderColor: "grey.200",
+                borderRadius: 2.5,
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "background.paper",
                 height: "100%",
-                transition: "box-shadow 0.2s ease, border-color 0.2s ease, transform 0.1s ease",
+                transition: "border-color 0.2s ease, background-color 0.2s ease",
                 "&:hover": {
-                    boxShadow: "0 4px 18px rgba(15,23,42,0.08)",
                     borderColor: "primary.main",
-                    transform: "translateY(-1px)",
+                    bgcolor: alpha(theme.palette.primary.main, isDark ? 0.06 : 0.025),
+                    "& .quick-card-arrow": {
+                        opacity: 1,
+                        transform: "translateX(2px)",
+                    },
                 },
-                backgroundColor: "grey.100",
             }}
         >
             <CardActionArea onClick={() => navigate(path)} sx={{ height: "100%" }}>
                 <CardContent
                     sx={{
                         display: "flex",
-                        alignItems: "flex-start",
-                        gap: 2,
-                        p: 2.5,
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                        p: 2,
                     }}
                 >
                     <Box
                         sx={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: 2,
                             display: "flex",
                             alignItems: "center",
-                            justifyContent: "center",
-                            backgroundColor: "primary.main",
+                            gap: 1.5,
+                            minWidth: 0,
                         }}
                     >
-                        <Icon height={20} width={20} color={theme.palette.common?.white ?? "#ffffff"} />
+                        <Box
+                            sx={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 2,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                bgcolor: alpha(
+                                    theme.palette.primary.main,
+                                    isDark ? 0.16 : 0.09
+                                ),
+                                color: "primary.main",
+                                flexShrink: 0,
+                            }}
+                        >
+                            <Icon size={18} strokeWidth={2} />
+                        </Box>
+
+                        <Box sx={{ minWidth: 0 }}>
+                            <Typography
+                                variant="subtitle2"
+                                fontWeight={600}
+                                color="text.primary"
+                                noWrap
+                            >
+                                {label}
+                            </Typography>
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                noWrap
+                                sx={{ display: "block" }}
+                            >
+                                {description}
+                            </Typography>
+                        </Box>
                     </Box>
 
-                    <Box>
-                        <Typography
-                            variant="h6"
-                            sx={{ mb: 0.5, color: "text.primary" }}
-                        >
-                            {label}
-                        </Typography>
-                        <Typography
-                            variant="body2"
-                            sx={{ color: "text.secondary" }}
-                        >
-                            {description}
-                        </Typography>
-                    </Box>
+                    <ChevronRight
+                        className="quick-card-arrow"
+                        size={16}
+                        color={theme.palette.text.secondary}
+                        style={{
+                            flexShrink: 0,
+                            opacity: 0.45,
+                            transition: "opacity 0.2s ease, transform 0.2s ease",
+                        }}
+                    />
                 </CardContent>
             </CardActionArea>
         </Card>
@@ -160,9 +209,9 @@ export function HomeMainActions() {
                 gridTemplateColumns: {
                     xs: "1fr",
                     sm: "repeat(2, 1fr)",
-                    md: "repeat(3, 1fr)",
+                    lg: "repeat(4, 1fr)",
                 },
-                gap: 2,
+                gap: 1.75,
             }}
         >
             {mainActions.map((item) => (
@@ -182,7 +231,7 @@ export function HomeCadastros() {
                     sm: "repeat(2, 1fr)",
                     md: "repeat(3, 1fr)",
                 },
-                gap: 2,
+                gap: 1.75,
             }}
         >
             {cadastros.map((item) => (

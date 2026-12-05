@@ -1,22 +1,34 @@
-// src/modules/dashboard/components/DashboardTodayCards.tsx
+import {
+    Box,
+    Card,
+    CardActionArea,
+    CardContent,
+    Skeleton,
+    Stack,
+    Typography,
+} from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import { AlertTriangle, ArrowUpRight, Cake } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Card, CardActionArea, CardContent, Typography } from "@mui/material";
-import { Cake, AlertTriangle } from "lucide-react";
 import { useGetBirthdays } from "@/modules/clients/hooks/useClient";
 import { useGetExpiringPrescriptions } from "@/modules/clients/hooks/usePrescription";
 
-const TODAY_LIMIT = 1; // só precisamos da contagem
+const TODAY_LIMIT = 1;
 
-function formatToday(): string {
-    const d = new Date();
-    // formato YYYY-MM-DD, compatível com o que você comentou no hook
-    return d.toISOString().substring(0, 10); // [web:28]
+function formatLocalToday(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
 }
 
 export default function HomeTodayCards() {
     const navigate = useNavigate();
-    const today = useMemo(() => formatToday(), []);
+    const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
+    const today = useMemo(() => formatLocalToday(), []);
 
     const { data: birthdaysData, isLoading: loadingBirthdays } = useGetBirthdays({
         page: 1,
@@ -24,30 +36,39 @@ export default function HomeTodayCards() {
         date: today,
     });
 
-    const { data: expiringData, isLoading: loadingExpiring } = useGetExpiringPrescriptions({
-        page: 1,
-        limit: TODAY_LIMIT,
-        date: today,
-    });
+    const { data: expiringData, isLoading: loadingExpiring } =
+        useGetExpiringPrescriptions({
+            page: 1,
+            limit: TODAY_LIMIT,
+            date: today,
+        });
 
     const birthdaysCount = birthdaysData?.data?.totalElements ?? 0;
     const expiringCount = expiringData?.data?.totalElements ?? 0;
 
-    const loading = loadingBirthdays || loadingExpiring;
-
     const cards = [
         {
             label: "Aniversariantes de hoje",
-            value: loading ? "…" : birthdaysCount.toString(),
-            description: "Clientes com aniversário na data de hoje",
+            value: birthdaysCount,
+            loading: loadingBirthdays,
+            description:
+                birthdaysCount === 1
+                    ? "1 cliente fazendo aniversário hoje"
+                    : "Clientes fazendo aniversário hoje",
             icon: Cake,
+            accentColor: theme.palette.primary.main,
             onClick: () => navigate("/clients-birthday"),
         },
         {
             label: "Receitas a vencer (7 dias)",
-            value: loading ? "…" : expiringCount.toString(),
-            description: "Prescrições que vencem nos próximos 7 dias",
+            value: expiringCount,
+            loading: loadingExpiring,
+            description:
+                expiringCount === 1
+                    ? "1 receita próxima do vencimento"
+                    : "Prescrições vencendo nos próximos 7 dias",
             icon: AlertTriangle,
+            accentColor: theme.palette.warning.main,
             onClick: () => navigate("/expiring-prescriptions"),
         },
     ];
@@ -56,63 +77,97 @@ export default function HomeTodayCards() {
         <Box
             sx={{
                 display: "grid",
-                gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
+                gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(2, 1fr)",
+                },
                 gap: 2,
             }}
         >
             {cards.map((card) => {
                 const Icon = card.icon;
+                const hasItems = !card.loading && card.value > 0;
+
                 return (
                     <Card
                         key={card.label}
-                        variant="outlined"
+                        elevation={0}
                         sx={{
-                            borderRadius: 2,
-                            borderColor: "grey.200",
-                            backgroundColor: "grey.100",
-                            transition: "box-shadow 0.2s ease, border-color 0.2s ease, transform 0.1s ease",
+                            borderRadius: 2.5,
+                            border: "1px solid",
+                            borderColor: hasItems
+                                ? alpha(card.accentColor, 0.4)
+                                : "divider",
+                            bgcolor: "background.paper",
+                            transition:
+                                "border-color 0.2s ease, background-color 0.2s ease",
                             "&:hover": {
-                                boxShadow: "0 4px 18px rgba(15,23,42,0.08)",
-                                borderColor: "primary.main",
-                                transform: "translateY(-1px)",
+                                borderColor: card.accentColor,
+                                bgcolor: alpha(
+                                    card.accentColor,
+                                    isDark ? 0.06 : 0.025
+                                ),
                             },
                         }}
                     >
-                        <CardActionArea onClick={card.onClick}>
+                        <CardActionArea onClick={card.onClick} sx={{ height: "100%" }}>
                             <CardContent sx={{ p: 2.5 }}>
-                                <Box
-                                    sx={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "space-between",
-                                        mb: 1,
-                                    }}
+                                <Stack
+                                    direction="row"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                    mb={1.5}
                                 >
-                                    <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                                        {card.label}
-                                    </Typography>
-                                    <Box
-                                        sx={{
-                                            width: 32,
-                                            height: 32,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            backgroundColor: "primary.main",
-                                        }}
-                                    >
-                                        <Icon size={18} color="#ffffff" />
-                                    </Box>
-                                </Box>
+                                    <Stack direction="row" alignItems="center" spacing={1.25}>
+                                        <Box
+                                            sx={{
+                                                width: 34,
+                                                height: 34,
+                                                borderRadius: 1.75,
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                bgcolor: alpha(
+                                                    card.accentColor,
+                                                    isDark ? 0.18 : 0.1
+                                                ),
+                                                color: card.accentColor,
+                                            }}
+                                        >
+                                            <Icon size={18} strokeWidth={2.1} />
+                                        </Box>
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={600}
+                                            color="text.secondary"
+                                        >
+                                            {card.label}
+                                        </Typography>
+                                    </Stack>
 
-                                <Typography variant="h4" sx={{ color: "text.primary" }}>
-                                    {card.value}
-                                </Typography>
+                                    <ArrowUpRight
+                                        size={16}
+                                        color={theme.palette.text.secondary}
+                                    />
+                                </Stack>
+
+                                {card.loading ? (
+                                    <Skeleton variant="text" width={56} height={42} />
+                                ) : (
+                                    <Typography
+                                        variant="h4"
+                                        fontWeight={800}
+                                        letterSpacing="-0.02em"
+                                        color="text.primary"
+                                    >
+                                        {card.value}
+                                    </Typography>
+                                )}
 
                                 <Typography
-                                    variant="body2"
-                                    sx={{ color: "text.secondary", mt: 0.5 }}
+                                    variant="caption"
+                                    color="text.secondary"
+                                    sx={{ display: "block", mt: 0.5 }}
                                 >
                                     {card.description}
                                 </Typography>
