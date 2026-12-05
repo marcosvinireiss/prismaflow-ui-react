@@ -1,114 +1,97 @@
-// src/modules/dashboard/hooks/useDashboard.ts
-
 import { useQuery } from "@tanstack/react-query";
 import api from "@/utils/axios";
-import type { DashboardFilters } from "../types/dashboardTypes";
 import type {
-  BalanceResponse,
-  SalesSummaryResponse,
-  PaymentsByStatusResponse,
-  TopProductsResponse,
-  TopClientsResponse,
-  OverdueInstallmentsResponse,
+  CrmMetricsResponse,
+  DashboardFilters,
+  ErpMetricsResponse,
+  FinancialMetricsResponse,
+  HomeSummaryResponse,
 } from "../types/dashboardTypes";
 
 const DASHBOARD_ENDPOINT = "/api/dashboard";
 
-// ==============================
-// 🔹 BALANÇO
-// ==============================
-export function useGetBalance(filters?: DashboardFilters) {
-  return useQuery<BalanceResponse>({
-    queryKey: ["dashboard", "balance", filters],
-    queryFn: async () => {
-      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/balance`, {
-        params: filters,
-      });
-      return data;
-    },
-  });
+function sanitizeFilters(filters?: DashboardFilters) {
+  if (!filters) return undefined;
+  return {
+    ...(filters.startDate ? { startDate: filters.startDate } : {}),
+    ...(filters.endDate ? { endDate: filters.endDate } : {}),
+    ...(filters.branchId ? { branchId: filters.branchId } : {}),
+  };
 }
 
 // ==============================
-// 🔹 RESUMO DE VENDAS
+// 🔹 RESUMO DIÁRIO (TELA INICIAL)
 // ==============================
-export function useGetSalesSummary(filters?: DashboardFilters) {
-  return useQuery<SalesSummaryResponse>({
-    queryKey: ["dashboard", "sales-summary", filters],
-    queryFn: async () => {
-      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/sales-summary`, {
-        params: filters,
-      });
-      return data;
-    },
-  });
-}
-
-// ==============================
-// 🔹 PAGAMENTOS POR STATUS
-// ==============================
-export function useGetPaymentsByStatus(filters?: DashboardFilters) {
-  return useQuery<PaymentsByStatusResponse>({
-    queryKey: ["dashboard", "payments-status", filters],
-    queryFn: async () => {
-      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/payments-status`, {
-        params: filters,
-      });
-      return data;
-    },
-  });
-}
-
-// ==============================
-// 🔹 TOP PRODUTOS
-// ==============================
-export function useGetTopProducts(
-  filters?: DashboardFilters & { limit?: number },
-) {
-  return useQuery<TopProductsResponse>({
-    queryKey: ["dashboard", "top-products", filters],
-    queryFn: async () => {
-      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/top-products`, {
-        params: filters,
-      });
-      return data;
-    },
-  });
-}
-
-// ==============================
-// 🔹 TOP CLIENTES
-// ==============================
-export function useGetTopClients(
-  filters?: DashboardFilters & { limit?: number },
-) {
-  return useQuery<TopClientsResponse>({
-    queryKey: ["dashboard", "top-clients", filters],
-    queryFn: async () => {
-      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/top-clients`, {
-        params: filters,
-      });
-      return data;
-    },
-  });
-}
-
-// ==============================
-// 🔹 PARCELAS EM ATRASO
-// ==============================
-export function useGetOverdueInstallments(
+export function useGetHomeSummary(
   filters?: Pick<DashboardFilters, "branchId">,
 ) {
-  return useQuery<OverdueInstallmentsResponse>({
-    queryKey: ["dashboard", "overdue-installments", filters],
+  const cleanParams = sanitizeFilters(filters);
+
+  return useQuery<HomeSummaryResponse>({
+    queryKey: ["dashboard", "home-summary", cleanParams],
     queryFn: async () => {
-      const { data } = await api.get(
-        `${DASHBOARD_ENDPOINT}/overdue-installments`,
-        {
-          params: filters,
-        },
-      );
+      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/home-summary`, {
+        params: cleanParams,
+      });
       return data;
     },
+    staleTime: 1000 * 60 * 2, // 2 minutos
+  });
+}
+
+// ==============================
+// 🔹 PILAR FINANCEIRO
+// ==============================
+export function useGetFinancialMetrics(
+  filters?: DashboardFilters,
+  enabled = true,
+) {
+  const cleanParams = sanitizeFilters(filters);
+
+  return useQuery<FinancialMetricsResponse>({
+    queryKey: ["dashboard", "financial", cleanParams],
+    queryFn: async () => {
+      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/financial`, {
+        params: cleanParams,
+      });
+      return data;
+    },
+    enabled,
+  });
+}
+
+// ==============================
+// 🔹 PILAR ERP & ESTOQUE
+// ==============================
+export function useGetErpMetrics(filters?: DashboardFilters, enabled = true) {
+  const cleanParams = sanitizeFilters(filters);
+
+  return useQuery<ErpMetricsResponse>({
+    queryKey: ["dashboard", "erp", cleanParams],
+    queryFn: async () => {
+      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/erp`, {
+        params: cleanParams,
+      });
+      return data;
+    },
+    enabled,
+  });
+}
+
+// ==============================
+// 🔹 PILAR CRM & RETENÇÃO
+// ==============================
+export function useGetCrmMetrics(filters?: DashboardFilters, enabled = true) {
+  const cleanParams = sanitizeFilters(filters);
+
+  return useQuery<CrmMetricsResponse>({
+    queryKey: ["dashboard", "crm", cleanParams],
+    queryFn: async () => {
+      const { data } = await api.get(`${DASHBOARD_ENDPOINT}/crm`, {
+        params: cleanParams,
+      });
+      return data;
+    },
+    enabled,
   });
 }

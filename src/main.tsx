@@ -42,7 +42,7 @@ createRoot(document.getElementById('root')!).render(
           </ThemeModeProvider>
         </AuthProvider>
       </BrowserRouter>
-      <ReactQueryDevtools initialIsOpen={false} />
+      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
     </QueryClientProvider>
   // </StrictMode>
 );
