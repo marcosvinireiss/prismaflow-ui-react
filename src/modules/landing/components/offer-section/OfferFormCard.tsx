@@ -128,7 +128,7 @@ export default function OfferFormCard({ onSuccess }: OfferFormCardProps) {
             <Stack spacing={2.25}>
                 <Box>
                     <Typography variant="h6" fontWeight={800}>
-                        Reserve sua vaga fundadora
+                        Reserve sua vaga
                     </Typography>
                     <Typography variant="body2" color="text.secondary" mt={0.25}>
                         Leva menos de 30 segundos. Sem cartão de crédito e sem
@@ -144,7 +144,7 @@ export default function OfferFormCard({ onSuccess }: OfferFormCardProps) {
                             <Button
                                 component="a"
                                 href={buildWhatsAppUrl(
-                                    "Olá, Marcos! Tentei reservar minha vaga fundadora pelo formulário do PrismaFlow mas ocorreu um erro técnico. Pode me ajudar?"
+                                    "Olá, Marcos! Tentei reservar minha vaga pelo formulário do PrismaFlow mas ocorreu um erro técnico. Pode me ajudar?"
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -322,7 +322,7 @@ export default function OfferFormCard({ onSuccess }: OfferFormCardProps) {
                                         error={!!errors.email}
                                         helperText={
                                             errors.email?.message ||
-                                            "Enviaremos o resumo da sua vaga fundadora por e-mail"
+                                            "Enviaremos o resumo da sua vaga por e-mail"
                                         }
                                     />
                                 )}

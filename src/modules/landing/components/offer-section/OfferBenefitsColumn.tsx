@@ -12,7 +12,7 @@ export default function OfferBenefitsColumn() {
         <Stack spacing={2.5}>
             <Chip
                 icon={<Sparkles size={14} />}
-                label={`Turma Fundadora ${LAUNCH_YEAR} • ${FOUNDERS_REMAINING_SLOTS} de ${FOUNDERS_TOTAL_SLOTS} vagas disponíveis`}
+                label={`Turma Pioneira ${LAUNCH_YEAR} • ${FOUNDERS_REMAINING_SLOTS} de ${FOUNDERS_TOTAL_SLOTS} vagas disponíveis`}
                 size="small"
                 sx={{
                     alignSelf: "flex-start",

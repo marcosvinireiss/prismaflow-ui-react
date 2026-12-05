@@ -9,7 +9,7 @@
             "name": "landing_page",
             "type": "webpage",
             "url": "https://prismaflow.vercel.app/",
-            "description": "Página oficial do PrismaFlow com simulador interativo e cadastro para óticas fundadoras."
+            "description": "Página oficial do PrismaFlow com simulador interativo e cadastro para óticas."
         },
         {
             "name": "app_login",

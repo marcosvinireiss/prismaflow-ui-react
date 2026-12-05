@@ -320,7 +320,7 @@ export default function FounderStorySection() {
 
                             <Divider sx={{ my: 0.5 }} />
 
-                            {/* Compromisso Pessoal com os 15 Fundadores */}
+                            {/* Compromisso Pessoal com os 15 Pioneiros */}
                             <Box>
                                 <Typography
                                     variant="subtitle2"
@@ -329,7 +329,7 @@ export default function FounderStorySection() {
                                     mb={2}
                                 >
                                     Meu compromisso pessoal com as {FOUNDERS_TOTAL_SLOTS} óticas
-                                    fundadoras ({LAUNCH_YEAR}):
+                                    pioneiras ({LAUNCH_YEAR}):
                                 </Typography>
 
                                 <Stack spacing={1.75}>

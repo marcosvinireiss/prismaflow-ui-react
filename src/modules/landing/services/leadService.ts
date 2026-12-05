@@ -278,7 +278,7 @@ export function buildLeadWhatsAppUrl(lead: Partial<LeadPayload>): string {
   const firstName = cleanName.split(" ")[0] || cleanName;
 
   const message = [
-    `Olá, Marcos! Acabei de me cadastrar para uma das ${FOUNDERS_TOTAL_SLOTS} vagas fundadoras do PrismaFlow.`,
+    `Olá, Marcos! Acabei de me cadastrar para uma das ${FOUNDERS_TOTAL_SLOTS} vagas pioneiras do PrismaFlow.`,
     ``,
     firstName ? `• Nome: ${firstName}` : null,
     cleanOptical ? `• Ótica: ${cleanOptical}` : null,

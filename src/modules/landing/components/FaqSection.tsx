@@ -14,7 +14,7 @@ import { FOUNDERS_TOTAL_SLOTS, LAUNCH_YEAR } from "../services/leadService";
 const FAQ_ITEMS = [
     {
         question: "Como funciona o desconto vitalício para as 15 primeiras óticas?",
-        answer: `As primeiras ${FOUNDERS_TOTAL_SLOTS} óticas que confirmarem participação na turma fundadora de ${LAUNCH_YEAR} garantem uma mensalidade reduzida congelada para sempre — enquanto mantiverem a assinatura ativa, nunca pagam o valor cheio de tabela.`,
+        answer: `As primeiras ${FOUNDERS_TOTAL_SLOTS} óticas que confirmarem participação na turma pioneira de ${LAUNCH_YEAR} garantem uma mensalidade reduzida congelada para sempre — enquanto mantiverem a assinatura ativa, nunca pagam o valor cheio de tabela.`,
     },
     {
         question: "Preciso instalar algum programa nos computadores da loja?",
@@ -30,7 +30,7 @@ const FAQ_ITEMS = [
     },
     {
         question: "Preencher o formulário gera alguma cobrança agora?",
-        answer: "Nenhuma. O cadastro serve apenas para guardar seu lugar na fila das 15 vagas fundadoras e abrir uma conversa rápida pelo WhatsApp.",
+        answer: "Nenhuma. O cadastro serve apenas para guardar seu lugar na fila das 15 vagas pioneiras e abrir uma conversa rápida pelo WhatsApp.",
     },
 ];
 
